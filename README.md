@@ -104,6 +104,22 @@ app (name, logo text, colors, domain, footer note). Brand changes persist to
 | `GET`       | `/api/adgroups?campaignId=`       | Ad groups under a campaign       |
 | `GET`       | `/api/snapshots`                  | Attribution snapshots            |
 | `GET`       | `/api/summary`                    | Aggregated dashboard KPIs        |
+| `GET`       | `/api/platforms`                  | Google/Meta/TikTok/LinkedIn health board (cached) |
+| `POST`      | `/api/ops/platforms/check`        | Run real authenticated GHL probes (ops token) |
+| `GET`       | `/api/catalog`                    | Orderable service catalog        |
+| `POST`      | `/api/orders`                     | Client places a custom request   |
+| `GET`       | `/api/orders?email=`              | Client's orders (public timeline)|
+| `POST`      | `/api/orders/{id}/comment`        | Client message / tweak request   |
+| `POST`      | `/api/orders/{id}/confirm`        | Client confirms + rates (⭐ closes order) |
+| `GET`       | `/api/ops/orders`                 | Full queue incl. internal checklists (ops) |
+| `POST`      | `/api/ops/orders/{id}/advance`    | Move stage: body `{"status":"QUEUED"|"IN_PROGRESS"|"REVIEW"|"DELIVERED","message":..,"deliveryNote":..}` |
+| `POST`      | `/api/ops/orders/{id}/cancel`     | Cancel with reason               |
+| `GET`       | `/api/ops/stats`                  | Revenue / SLA / rating stats     |
+
+> **Order lifecycle:** `NEW → QUEUED → IN_PROGRESS → REVIEW → DELIVERED → COMPLETED`.
+> Delivery happens via `advance` to `DELIVERED` (there is no separate `/deliver` route).
+> A client tweak (`comment` on a delivered order) automatically reopens it to `IN_PROGRESS` and bumps `revisionCount`.
+> Ops routes require the `X-Ops-Token` header when `OPS_TOKEN` is set.
 
 ## 5. Deploying for production / resale
 

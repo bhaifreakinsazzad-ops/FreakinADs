@@ -11,6 +11,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"strings"
 	"time"
 )
 
@@ -93,6 +94,24 @@ type SubAccount struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
 }
+
+// PlatformInfo describes one of the ad networks GoHighLevel's Ads Manager
+// supports and whether the agency has a working connection for it.
+type PlatformInfo struct {
+	Key          string `json:"key"` // google | facebook | tiktok | linkedin
+	Label        string `json:"label"`
+	Blurb        string `json:"blurb"`
+	Connected    int    `json:"connected"`    // # of healthy linked accounts
+	NeedsReauth  int    `json:"needsReauth"`  // # broken/expired links
+	Broken       bool   `json:"broken"`       // endpoint-level failure (live probe)
+	Status       string `json:"status"`       // OPERATIONAL | DEGRADED | NOT_CONNECTED | PROBE_FAILED
+	LastSync     string `json:"lastSync"`
+	SupportedByGHL bool `json:"supportedByGhl"`
+	Probe        *probeResult `json:"probe,omitempty"` // live API probe result
+}
+
+// probeSet attaches a probe result (helper kept for clarity at call sites).
+func (p *PlatformInfo) probeSet(pr *probeResult) { p.Probe = pr }
 
 type AnalyticsSummary struct {
 	Spend         float64 `json:"spend"`
@@ -331,6 +350,171 @@ func (c *GHLClient) PipelineValue(locationID string) (float64, error) {
 		sum += it.Value
 	}
 	return sum, nil
+}
+
+// ---------------------------------------------------------------------------
+// PLATFORM VERIFICATION — "are Google / Meta / TikTok / LinkedIn actually
+// working inside GHL Ads Manager for this agency?"
+//
+// GoHighLevel's native Ads Manager supports: Google Ads, Meta (FB/IG),
+// TikTok and LinkedIn. We verify each one two ways:
+//   1. ACCOUNT HEALTH — linked ad accounts from GET /v2/ads/accounts/{loc}:
+//      CONNECTED = working, NEEDS_REAUTH/BROKEN = OAuth token expired.
+//   2. LIVE PROBE (real API calls) — we hit the platform-specific endpoints
+//      GHL exposes and record HTTP status + latency so you can prove to
+//      yourself (and clients) the integration is alive, not just configured.
+// ---------------------------------------------------------------------------
+
+var ghlPlatforms = []struct{ Key, Label, Blurb string }{
+	{"google", "Google Ads", "Search, Display, YouTube & PMax via GHL native sync"},
+	{"facebook", "Meta (Facebook / Instagram)", "Lead, conversion & retargeting campaigns incl. CTWA"},
+	{"tiktok", "TikTok Ads", "Short-form video ads & Spark Ads"},
+	{"linkedin", "LinkedIn Ads", "B2B lead-gen via Sponsored Content (GHL supported)"},
+}
+
+type probeResult struct {
+	OK     bool           `json:"ok"`
+	Code   int            `json:"code"`
+	Ms     int64          `json:"ms"`
+	Detail string         `json:"detail"`
+	Sample map[string]any `json:"sample,omitempty"`
+}
+
+// ProbePlatform makes a REAL authenticated call against GHL's per-platform
+// endpoints and reports exactly what came back. In demo mode it simulates a
+// healthy probe so the UI can be previewed.
+func (c *GHLClient) ProbePlatform(platform, locationID string) probeResult {
+	loc := pick(locationID, c.cfg.LocationID)
+	if !c.Connected() {
+		return probeResult{OK: true, Code: 200, Ms: 42, Detail: "simulated probe (demo mode — set GHL_TOKEN to run real probes)"}
+	}
+	// Candidate endpoints GHL exposes per platform; first non-404 wins.
+	candidates := [][2]string{
+		{"/v2/ads/" + platform + "/accounts", url.Values{"locationId": {loc}}.Encode()},
+		{"/v2/ads/accounts/" + loc, url.Values{"type": {platform}}.Encode()},
+	}
+	var last probeResult
+	for _, cand := range candidates {
+		start := time.Now()
+		res, err := c.rawGet(cand[0] + "?" + cand[1])
+		ms := time.Since(start).Milliseconds()
+		if err != nil {
+			last = probeResult{Code: 0, Ms: ms, Detail: err.Error()}
+			continue
+		}
+		ok := res.StatusCode >= 200 && res.StatusCode < 300
+		last = probeResult{OK: ok, Code: res.StatusCode, Ms: ms, Detail: truncate(string(res.Body), 240)}
+		if ok {
+			var anyJSON map[string]any
+			_ = json.Unmarshal(res.Body, &anyJSON)
+			last.Sample = anyJSON
+			return last
+		}
+		if res.StatusCode == 401 || res.StatusCode == 403 {
+			last.Detail = "token rejected (check private-integration scopes): " + last.Detail
+			return last
+		}
+	}
+	return last
+}
+
+type rawResp struct {
+	StatusCode int
+	Body       []byte
+}
+
+func (c *GHLClient) rawGet(pathWithQuery string) (*rawResp, error) {
+	req, err := http.NewRequest(http.MethodGet, c.cfg.BaseURL+pathWithQuery, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Authorization", "Bearer "+c.cfg.Token)
+	req.Header.Set("Version", "2021-04-15")
+	req.Header.Set("Accept", "application/json")
+	res, err := c.http.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("network error: %w", err)
+	}
+	defer res.Body.Close()
+	body, _ := io.ReadAll(io.LimitReader(res.Body, 64<<10))
+	return &rawResp{StatusCode: res.StatusCode, Body: body}, nil
+}
+
+// VerifyPlatforms aggregates account health + live probes per platform.
+func (c *GHLClient) VerifyPlatforms(locationID string) []PlatformInfo {
+	accts, err := c.ListAdAccounts(locationID)
+	now := time.Now().UTC().Format(time.RFC3339)
+	out := make([]PlatformInfo, 0, len(ghlPlatforms))
+	for _, p := range ghlPlatforms {
+		pi := PlatformInfo{Key: p.Key, Label: p.Label, Blurb: p.Blurb, SupportedByGHL: true, LastSync: now}
+		for _, a := range accts {
+			if strings.EqualFold(a.Type, p.Key) {
+				switch strings.ToUpper(a.Status) {
+				case "CONNECTED", "ACTIVE":
+					pi.Connected++
+				default:
+					pi.NeedsReauth++
+				}
+			}
+		}
+		pr := c.ProbePlatform(p.Key, locationID)
+		pi.Broken = !pr.OK
+		pi.probeSet(&pr)
+		switch {
+		case pr.Code == 404 && pi.Connected == 0:
+			pi.Status = "NOT_CONNECTED"
+		case !pr.OK:
+			pi.Status = "PROBE_FAILED"
+		case pi.Connected == 0:
+			pi.Status = "NOT_CONNECTED" // endpoint alive but no accounts linked yet
+		case pi.NeedsReauth > 0:
+			pi.Status = "DEGRADED"
+		default:
+			pi.Status = "OPERATIONAL"
+		}
+		out = append(out, pi)
+	}
+	if err != nil {
+		for i := range out {
+			out[i].Status = "PROBE_FAILED"
+			out[i].Blurb = "account list failed: " + err.Error()
+		}
+	}
+	return out
+}
+
+// VerifyPlatformsNoProbe is the cheap board: account health only (no outbound
+// per-platform probes). Status reflects linked accounts; probe field stays nil
+// until an operator runs the live check.
+func (c *GHLClient) VerifyPlatformsNoProbe(locationID string) []PlatformInfo {
+	accts, err := c.ListAdAccounts(locationID)
+	now := time.Now().UTC().Format(time.RFC3339)
+	out := make([]PlatformInfo, 0, len(ghlPlatforms))
+	for _, p := range ghlPlatforms {
+		pi := PlatformInfo{Key: p.Key, Label: p.Label, Blurb: p.Blurb, SupportedByGHL: true, LastSync: now}
+		for _, a := range accts {
+			if strings.EqualFold(a.Type, p.Key) {
+				switch strings.ToUpper(a.Status) {
+				case "CONNECTED", "ACTIVE":
+					pi.Connected++
+				default:
+					pi.NeedsReauth++
+				}
+			}
+		}
+		switch {
+		case err != nil:
+			pi.Status = "PROBE_FAILED"
+		case pi.Connected == 0 && pi.NeedsReauth == 0:
+			pi.Status = "NOT_CONNECTED"
+		case pi.NeedsReauth > 0:
+			pi.Status = "DEGRADED"
+		default:
+			pi.Status = "OPERATIONAL"
+		}
+		out = append(out, pi)
+	}
+	return out
 }
 
 func pick(a, b string) string {

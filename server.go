@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"strings"
 	"sync"
+	"time"
 )
 
 type Server struct {
@@ -92,7 +93,67 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("/api/ops/orders", methodGuard(map[string]http.HandlerFunc{"GET": s.opsGuard(s.handleOpsList)}))
 	mux.HandleFunc("/api/ops/orders/", s.opsGuard(s.opsOrderRouter))
 
+	// --- Platform verification (Google / Meta / TikTok / LinkedIn) ---
+	// Public read = cached health board; ops POST = run REAL live probes now.
+	mux.HandleFunc("/api/platforms", methodGuard(map[string]http.HandlerFunc{"GET": s.handlePlatforms}))
+	mux.HandleFunc("/api/ops/platforms/check", methodGuard(map[string]http.HandlerFunc{"POST": s.opsGuard(s.handlePlatformsCheck), "GET": s.opsGuard(s.handlePlatformsCheck)}))
+
 	return cors(mux)
+}
+
+// ---- platform verification --------------------------------------------------
+
+type platformBoard struct {
+	Mode        string         `json:"mode"`
+	CheckedAt   string         `json:"checkedAt"`
+	AllOperational bool        `json:"allOperational"`
+	Platforms   []PlatformInfo `json:"platforms"`
+}
+
+var (
+	boardMu     sync.Mutex
+	cachedBoard *platformBoard
+)
+
+func (s *Server) handlePlatforms(w http.ResponseWriter, _ *http.Request) {
+	boardMu.Lock()
+	b := cachedBoard
+	boardMu.Unlock()
+	if b == nil {
+		// First visitor gets a fresh (cheap, demo-simulated or account-health) board.
+		b = s.buildBoard(false)
+	}
+	writeJSON(w, 200, b)
+}
+
+// handlePlatformsCheck runs REAL authenticated API probes against every GHL
+// supported ad platform and caches the result as the public health board.
+func (s *Server) handlePlatformsCheck(w http.ResponseWriter, r *http.Request) {
+	b := s.buildBoard(true)
+	writeJSON(w, 200, b)
+}
+
+func (s *Server) buildBoard(liveProbes bool) *platformBoard {
+	loc := ""
+	var plats []PlatformInfo
+	if liveProbes {
+		plats = s.ghl.VerifyPlatforms(loc)
+	} else {
+		// Cheap path: account health only, no outbound probes beyond cache fill.
+		plats = s.ghl.VerifyPlatformsNoProbe(loc)
+	}
+	allOK := true
+	for _, p := range plats {
+		if p.Status != "OPERATIONAL" {
+			allOK = false
+		}
+	}
+	b := &platformBoard{Mode: modeOf(s.ghl), CheckedAt: time.Now().UTC().Format(time.RFC3339), AllOperational: allOK, Platforms: plats}
+	boardMu.Lock()
+	cachedBoard = b
+	boardMu.Unlock()
+	log.Printf("platforms: verified %d networks (live=%v)", len(plats), liveProbes)
+	return b
 }
 
 // ---- ops auth --------------------------------------------------------------

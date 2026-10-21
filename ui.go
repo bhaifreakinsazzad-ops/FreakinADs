@@ -63,6 +63,10 @@ const shellHTML = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>@@NAME@@ — Ads Manager</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>@@EMOJI@@</text></svg>">
+<!-- anime.js — UI motion engine (graceful no-op if offline) -->
+<script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
+<!-- Puter.js — auth, cloud storage & AI for the client portal -->
+<script src="https://js.puter.com/v2/"></script>
 <style>
 :root{
   --primary:@@PRIMARY@@; --accent:@@ACCENT@@; --sidebar:@@SIDEBAR@@; --bg:@@BG@@; --surface:@@SURFACE@@; --text:@@TEXT@@; --muted:@@MUTED@@;
@@ -152,6 +156,14 @@ h2.sec{font-size:14px;text-transform:uppercase;letter-spacing:1.2px;color:var(--
 .tlt{display:flex;flex-direction:column;gap:10px;margin-top:8px}
 .tlrow{display:flex;gap:10px;align-items:flex-start}
 .tldot{width:9px;height:9px;border-radius:50%;background:var(--accent);margin-top:5px;flex-shrink:0}
+/* Platform health board */
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.dot-ok{background:#4ade80;box-shadow:0 0 0 4px rgba(74,222,128,.18);animation:pulse 1.6s infinite}
+.dot-warn{background:#fbbf24;box-shadow:0 0 0 4px rgba(251,191,36,.15)}
+.dot-bad{background:#f87171;box-shadow:0 0 0 4px rgba(248,113,113,.15)}
+.rawjson{font-size:11px;background:rgba(0,0,0,.25);border-radius:8px;padding:10px;overflow:auto;color:var(--muted);white-space:pre-wrap;word-break:break-all}
+.plat-card{transition:transform .25s cubic-bezier(.16,1,.3,1),box-shadow .25s}
+.plat-card:hover{transform:translateY(-4px);box-shadow:0 14px 40px rgba(0,0,0,.5)}
 @media(max-width:860px){.rail{display:none}}
 </style>
 </head>
@@ -163,6 +175,7 @@ h2.sec{font-size:14px;text-transform:uppercase;letter-spacing:1.2px;color:var(--
     <button class="navbtn" data-view="campaigns">🚀 Campaigns</button>
     <button class="navbtn" data-view="accounts">🔗 Ad Accounts</button>
     <button class="navbtn" data-view="snapshots">🧾 Attribution</button>
+    <button class="navbtn" data-view="platforms">🛰 Platform Health</button>
     <button class="navbtn" data-view="orders">🛒 Order Desk</button>
     <button class="navbtn" data-view="ops">🛠 Ops Console</button>
     <button class="navbtn" data-view="branding">🎨 My Branding</button>
@@ -264,7 +277,7 @@ const esc=(s)=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":
 async function api(path,opts={}){const r=await fetch(path,{headers:{"Content-Type":"application/json"},...opts});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j;}
 async function opsApi(path,opts={}){opts.headers={"Content-Type":"application/json","X-Ops-Token":OPS_TOKEN,...(opts.headers||{})};const r=await fetch(path,opts);const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j;}
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600);}
-function openModal(id){$(id).classList.add("open")}function closeModal(id){$(id).classList.remove("open")}
+function openModal(id){$(id).classList.add("open");popModal(id);}function closeModal(id){$(id).classList.remove("open")}
 function roiClass(v){return v>=10?"roi-good":v>=4?"roi-mid":"roi-bad";}
 
 function applyBrand(b){BRAND=b;document.title=b.name+" — Ads Manager";
@@ -296,17 +309,60 @@ function locQ(){const v=$("locSel").value;return v?("?location="+encodeURICompon
 document.querySelectorAll(".navbtn").forEach(b=>b.onclick=()=>{VIEW=b.dataset.view;
   document.querySelectorAll(".navbtn").forEach(x=>x.classList.toggle("active",x===b));render();});
 
-function setViewTitle(){$("viewTitle").textContent={dashboard:"Dashboard",campaigns:"Campaigns",accounts:"Connected Ad Accounts",snapshots:"Attribution Snapshots",orders:"Order Desk — Request Custom Ads",ops:"Ops Console — Fulfillment (Agency Only)",branding:"My Branding — White-Label Studio"}[VIEW];}
+function setViewTitle(){$("viewTitle").textContent={dashboard:"Dashboard",campaigns:"Campaigns",accounts:"Connected Ad Accounts",snapshots:"Attribution Snapshots",platforms:"Platform Health — Google · Meta · TikTok · LinkedIn",orders:"Order Desk — Request Custom Ads",ops:"Ops Console — Fulfillment (Agency Only)",branding:"My Branding — White-Label Studio"}[VIEW];}
 
 function render(){setViewTitle();const c=$("content");
   if(VIEW==="dashboard")c.innerHTML=dashHTML();
   else if(VIEW==="campaigns")c.innerHTML=campsHTML();
   else if(VIEW==="accounts")c.innerHTML=accountsHTML();
   else if(VIEW==="snapshots")c.innerHTML=snapHTML();
+  else if(VIEW==="platforms"){platformsHTML();return;}
   else if(VIEW==="orders"){ordersHTML();return;}
   else if(VIEW==="ops"){opsHTML();return;}
   else c.innerHTML=brandHTML();
-  if(VIEW==="dashboard")drawCharts();}
+  if(VIEW==="dashboard")drawCharts();
+  animateIn(c);}
+
+/* ---------- anime.js motion layer (graceful no-op if CDN offline) ---------- */
+function hasAnime(){return typeof window.anime==="function";}
+function animateIn(scope){
+  if(!hasAnime())return;
+  const cards=(scope||document).querySelectorAll(".card,.kpi,.navbtn");
+  window.anime({targets:cards,opacity:[0,1],translateY:[16,0],scale:[.97,1],
+    delay:window.anime.stagger(28,{start:40}),duration:520,easing:"easeOutExpo"});
+}
+function pulse(el){if(hasAnime()&&el)window.anime({targets:el,scale:[1,1.06,1],duration:450,easing:"easeInOutQuad"});}
+function shake(el){if(hasAnime()&&el)window.anime({targets:el,translateX:[-8,8,-6,6,-3,3,0],duration:420,easing:"easeInOutSine"});}
+function popModal(id){if(!hasAnime())return;const m=document.querySelector("#"+id+" .modal");
+  if(m)window.anime({targets:m,opacity:[0,1],scale:[.9,1],translateY:[24,0],duration:420,easing:"easeOutExpo"});}
+function celebrate(){ // confetti burst on deliveries / order confirmations
+  if(!hasAnime()||!document.body)return;
+  const cols=["#7C3AED","#22D3EE","#f472b6","#facc15","#4ade80"];
+  for(let i=0;i<36;i++){
+    const d=document.createElement("div");
+    d.style.cssText="position:fixed;z-index:999;left:50%;top:40%;width:9px;height:14px;border-radius:2px;pointer-events:none;background:"+cols[i%5];
+    document.body.appendChild(d);
+    window.anime({targets:d,translateX:()=>window.anime.random(-420,420),translateY:()=>window.anime.random(-320,420),
+      rotate:()=>window.anime.random(-540,540),opacity:[1,0],duration:window.anime.random(900,1500),easing:"easeOutExpo",
+      complete:()=>d.remove()});
+  }
+}
+// KPI count-up + animated progress bars whenever content re-renders
+function fxKpis(){
+  if(!hasAnime())return;
+  document.querySelectorAll(".kpi .val").forEach(v=>{
+    const txt=v.textContent;if(v.dataset.counted)return;
+    const m=/^(\$?)[\d,.]+(?!\s*\/)/.exec(txt.replace(/[^\d.,]/g,"")); // skip ratio KPIs like "3 / 4"
+    if(!m)return;const num=parseFloat(m[0].replace(/,/g,""));if(isNaN(num)||num<=0)return;
+    v.dataset.counted="1";
+    const dec=(m[0].split(".")[1]||"").length,suf=txt.slice(txt.indexOf(m[0])+m[0].length);
+    const o={n:0};window.anime({targets:o,n:num,duration:900,easing:"easeOutExpo",round:dec?undefined:100,update:()=>{
+      v.textContent=m[1]+o.n.toLocaleString(undefined,{minimumFractionDigits:dec,maximumFractionDigits:dec})+suf;}});
+  });
+  document.querySelectorAll(".bar").forEach(b=>{const w=b.style.width;b.style.width="0%";requestAnimationFrame(()=>{b.style.transition="width 1s cubic-bezier(.16,1,.3,1)";b.style.width=w;});});
+}
+let FXQ=null;
+function startFxLoop(){if(FXQ)return;FXQ=setInterval(fxKpis,1400);}
 
 /* ---------- Dashboard ---------- */
 function totals(){return CAMPS.reduce((a,c)=>{a.spend+=c.spend;a.imp+=c.impressions;a.clicks+=c.clicks;a.leads+=c.leads;a.pipe+=c.pipelineValue;a.appt+=(c.appointments||0);return a;},{spend:0,imp:0,clicks:0,leads:0,pipe:0,appt:0});}
@@ -414,6 +470,68 @@ function snapHTML(){
   return ` + "`" + `<div class="card" style="overflow:auto"><h2 class="sec" style="margin-bottom:8px">Attribution Snapshots (GHL last-click pipeline reporting)</h2>
   <table><thead><tr><th>Snapshot</th><th>Date</th><th>Spend</th><th>Leads</th><th>Pipeline</th><th>ROAS</th></tr></thead><tbody>${rows||'<tr><td colspan=6 class="empty">No snapshots.</td></tr>'}</tbody></table></div>` + "`" + `;}
 
+/* ---------- Platform Health (Google / Meta / TikTok / LinkedIn verification) ---------- */
+let PLATFORMS=null,PLATERR="";
+async function loadPlatforms(){try{PLATFORMS=await api("/api/platforms");PLATERR="";}catch(e){PLATFORMS=null;PLATERR=e.message;}}
+const PLAT_ICON={google:"🟦",facebook:"🔵",tiktok:"🎵",linkedin:"💼"};
+const PLAT_STATUS_BADGE={OPERATIONAL:"ACTIVE",DEGRADED:"NEEDS_REAUTH",NOT_CONNECTED:"DRAFT",PROBE_FAILED:"NEEDS_REAUTH"};
+function platformsHTML(){
+  const c=$("content");c.innerHTML='<div class="empty">Checking every ad network GoHighLevel provides…</div>';
+  loadPlatforms().then(()=>{if(VIEW==="platforms")c.innerHTML=platformsInner();animateIn(c);fxKpis();});
+}
+function platformsInner(){
+  if(!PLATFORMS)return '<div class="card empty">⚠ Could not load platform board: '+esc(PLATERR)+"</div>";
+  const P=PLATFORMS.platforms||[];
+  const ok=P.filter(p=>p.status==="OPERATIONAL").length;
+  const kpi=(l,v,s)=>` + "`" + `<div class="card kpi"><div class="lbl">${l}</div><div class="val">${v}</div><div class="sub">${s||""}</div></div>` + "`" + `;
+  const cards=P.map(p=>` + "`" + `
+   <div class="card plat-card" data-plat="${esc(p.key)}">
+     <div class="flexrow"><span style="font-size:26px">${PLAT_ICON[p.key]||"📡"}</span>
+       <b style="font-size:15px">${esc(p.label)}</b>
+       <span class="badge ${PLAT_STATUS_BADGE[p.status]||"DRAFT"}">${esc(p.status.replace("_"," "))}</span>
+       <div class="spacer"></div>
+       <span class="dot ${p.status==="OPERATIONAL"?"dot-ok":p.status==="DEGRADED"?"dot-warn":"dot-bad"}"></span></div>
+     <div class="hint" style="margin-top:8px">${esc(p.blurb)}</div>
+     <div class="flexrow" style="margin-top:10px;font-size:12.5px">
+       <span>🔗 Linked accounts: <b class="roi-good">${p.connected}</b></span>
+       <span>🔑 Need re-auth: <b class="${p.needsReauth?'roi-bad':'roi-good'}">${p.needsReauth}</b></span>
+       <div class="spacer"></div><span class="hint">${p.probe?("⏱ "+p.probe.ms+"ms · HTTP "+p.probe.code):"probe pending"}</span></div>
+     ${p.probe?` + "`" + `<details style="margin-top:6px"><summary class="hint" style="cursor:pointer">Raw API probe response</summary>
+        <pre class="rawjson">${esc(JSON.stringify({code:p.probe.code,ok:p.probe.ok,detail:p.probe.detail},null,1))}</pre></details>` + "`" + `:''}
+     ${p.status==="DEGRADED"||p.status==="NOT_CONNECTED"?` + "`" + `<div class="hint" style="margin-top:8px;background:rgba(251,191,36,.07);border:1px solid #f59e0b33;border-radius:8px;padding:8px">🛠 Fix inside GHL: open the client sub-account → Settings → Integrations → ${esc(p.label)} → reconnect / re-authorize the ad account.</div>` + "`" + `:''}
+   </div>` + "`" + `).join("");
+  return ` + "`" + `
+  <div class="grid kpis">
+    ${kpi("Networks Verified",ok+" / "+P.length,"all GHL-supported ad platforms")}
+    ${kpi("Overall Status",PLATFORMS.allOperational?"✅ ALL GREEN":(ok>0?"⚠ PARTIAL":"🛑 DOWN"),"live from your agency token")}
+    ${kpi("Mode",PLATFORMS.mode.startsWith("LIVE")?"LIVE":"DEMO",PLATFORMS.mode)}
+    ${kpi("Last Check",new Date(PLATFORMS.checkedAt).toLocaleTimeString(),"click Run Live Probes to refresh")}
+  </div>
+  <div class="flexrow">
+    <button class="btn" id="platRunBtn" onclick="runLiveProbes()">🛰 Run Live Probes (real GHL API calls)</button>
+    <button class="btn ghost small" onclick="render()">⟳ Refresh</button>
+    <div class="spacer"></div>
+    <span class="hint">GoHighLevel Ads Manager supports Google, Meta, TikTok &amp; LinkedIn — this board proves each link is actually working with authenticated API probes against your private integration.</span></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">${cards}</div>
+  <div class="card"><h2 class="sec" style="margin-bottom:8px">What each status means</h2>
+    <table><thead><tr><th>Status</th><th>Meaning</th><th>Action</th></tr></thead><tbody>
+    <tr><td><span class="badge ACTIVE">OPERATIONAL</span></td><td>Endpoint responds AND ≥1 healthy linked ad account</td><td>None — ads are deliverable ✔</td></tr>
+    <tr><td><span class="badge NEEDS_REAUTH">DEGRADED</span></td><td>API alive but some accounts have expired OAuth tokens</td><td>Reconnect those accounts in GHL</td></tr>
+    <tr><td><span class="badge DRAFT">NOT CONNECTED</span></td><td>Integration works but no ad accounts linked for this network</td><td>Link an ad account under Settings → Integrations</td></tr>
+    <tr><td><span class="badge NEEDS_REAUTH">PROBE_FAILED</span></td><td>GHL rejected the call (token/scope/network)</td><td>Check private-integration scopes &amp; token validity</td></tr>
+    </tbody></table></div>` + "`" + `;
+}
+async function runLiveProbes(){
+  const b=$("platRunBtn");if(b){b.disabled=true;b.textContent="⏳ Probing GHL endpoints…";}
+  try{
+    await opsApi("/api/ops/platforms/check",{method:"POST"});
+    await loadPlatforms();
+    const c=$("content");if(VIEW==="platforms"){c.innerHTML=platformsInner();animateIn(c);}
+    toast("Live probes complete ✔");
+  }catch(e){toast("Probe failed: "+e.message+(OPS_TOKEN?"":" (ops token required — unlock Ops Console first)"));}
+  finally{if(b){b.disabled=false;b.textContent="🛰 Run Live Probes (real GHL API calls)";}}
+}
+
 /* ---------- Branding studio ---------- */
 function brandHTML(){const b=BRAND;
   const inp=(k,l,t="text")=>` + "`" + `<div class="frow"><label>${l}</label><input data-brand="${k}" type="${t}" value="${esc(b[k]||"")}"></div>` + "`" + `;
@@ -449,6 +567,34 @@ async function saveBrand(){const body={};document.querySelectorAll("[data-brand]
   try{const b=await api("/api/brand",{method:"POST",body:JSON.stringify(body)});applyBrand(b);toast("Branding saved & applied ✔");}catch(e){toast(e.message);}}
 async function resetBrand(){const b=await api("/api/brand/reset",{method:"POST"});applyBrand(b);render();toast("Reset to factory brand ✔");}
 
+/* ---------- Puter.js layer: client sign-in, brief AI, cloud-saved drafts ---------- */
+const HAS_PUTER=()=>typeof window.puter!=="undefined";
+let PU_USER=null;
+async function puSignIn(){ // silent if already signed in, popup otherwise
+  if(!HAS_PUTER())return null;
+  try{PU_USER=await puter.auth.getUser();return PU_USER;}
+  catch(e){try{PU_USER=await puter.auth.signUp();return PU_USER;}catch(e2){return null;}}
+}
+async function puSignOutUi(){if(HAS_PUTER()){try{await puter.auth.signOut();}catch(e){}}PU_USER=null;toast("Signed out of "+(BRAND.name||"portal"));}
+// AI helper — answers the client's question using this brand as system prompt.
+async function puAskAI(promptText){
+  if(!HAS_PUTER()||!puter.ai)throw new Error("Puter AI unavailable (offline?)");
+  const sys="You are the concierge bot for '"+(BRAND.name||"our agency")+"', a white-label ads agency running on GoHighLevel. Services: Google/Meta/TikTok/LinkedIn campaign builds, creative packs, audits, tracking setup, monthly management. Be concise (<80 words), friendly, push toward ordering via the Order Desk.";
+  return await puter.ai.chat([{role:"system",content:sys},{role:"user",content:promptText}],{model:"gpt-4o-mini"});
+}
+// Draft persistence — save the client's brief in their Puter cloud drive.
+async function puSaveDraft(obj){
+  if(!HAS_PUTER()||!obj)return false;
+  try{await puter.fs.mkdir("/freakinads",{createMissingParents:true});await puter.fs.mkdir("/freakinads/drafts");}catch(e){}
+  try{await puter.fs.write("/freakinads/drafts/brief-"+((obj.clientEmail||"anon").replace(/[^a-z0-9.@-]/gi,"_"))+".json",JSON.stringify(obj,null,2));return true;}
+  catch(e){return false;}
+}
+async function puLoadDraft(email){
+  if(!HAS_PUTER()||!email)return null;
+  try{const fh=await puter.fs.read("/freakinads/drafts/brief-"+email.replace(/[^a-z0-9.@-]/gi,"_")+".json");return JSON.parse(await fh.text());}
+  catch(e){return null;}
+}
+
 /* ---------- Order Desk (client-facing; looks fully automated) ---------- */
 const STAGE_ORDER=["NEW","QUEUED","IN_PROGRESS","REVIEW","DELIVERED","COMPLETED"];
 const STAGE_LABELS={NEW:"Request Received",QUEUED:"In Production Queue",IN_PROGRESS:"Specialist Working On It",REVIEW:"QA & Final Review",DELIVERED:"Delivered",COMPLETED:"Confirmed",CANCELLED:"Cancelled"};
@@ -458,12 +604,20 @@ async function loadOrders(){
   try{CATALOG=await api("/api/catalog");}catch(e){CATALOG=[];}
   if(email){try{MYORDERS=await api("/api/orders?email="+encodeURIComponent(email));}catch(e){MYORDERS=[];}}
   if(TRACK_ID&&email){try{const one=await api("/api/orders/"+TRACK_ID);if(one&&!MYORDERS.find(o=>o.id===one.id))MYORDERS.unshift(one);}catch(e){}}
+  // Puter.js: silently restore the signed-in client's identity (no typing needed)
+  if(HAS_PUTER()&&puter.auth&&puter.auth.isSignedIn){
+    try{if(await puter.auth.isSignedIn()){PU_USER=await puter.auth.getUser();
+      const em=(PU_USER&&PU_USER.email)||"";
+      if(em&&!localStorage.getItem("fad_client_email")){localStorage.setItem("fad_client_email",em);
+        try{const l=await api("/api/orders?email="+encodeURIComponent(em));if(l&&l.length)MYORDERS=l;}catch(e){}}}
+    }catch(e){}
+  }
 }
 function svcByKey(k){return CATALOG.find(s=>s.key===k)||{name:k,basePrice:0,unit:""}}
 function ordersHTML(){
   const c=$("content");c.innerHTML='<div class="empty">Loading Order Desk…</div>';
   loadOrders().then(()=>{
-    if(VIEW==="orders")c.innerHTML=ordersInner();
+    if(VIEW==="orders"){c.innerHTML=ordersInner();animateIn(c);}
   });
 }
 function ordersInner(){
@@ -476,16 +630,35 @@ function ordersInner(){
        <button class="btn small" onclick="openOrderModal('${esc(s.key)}')">Order →</button></div>
    </div>` + "`" + `).join("");
   const mine=MYORDERS.map(o=>orderCard(o)).join("")||'<div class="empty">No requests yet — order your first custom campaign above 🚀</div>';
+  const puBar=HAS_PUTER()?(PU_USER?` + "`" + `
+    <span class="pill live" title="Signed in with your Puter account — orders auto-tracked">👤 ${esc(PU_USER.username||PU_USER.email||"client")}</span>
+    <button class="btn ghost small" onclick="puSignOutUi()">Sign out</button>` + "`" + `
+    :` + "`" + `<button class="btn ghost small" onclick="puSignIn().then(u=>{if(u){toast('Signed in as '+(u.username||'client'));refreshOrdersNow();}})">🔐 Sign in (save briefs to your cloud)</button>` + "`" + `):"";
   return ` + "`" + `
   <div class="hint card">🛎 <b>Automated production pipeline.</b> Every request is instantly confirmed, routed to a specialist queue and tracked live below. You'll see each milestone exactly as it happens${TRACK_ID?' <span class="badge ACTIVE">tracking '+esc((MYORDERS[0]&&MYORDERS[0].ref)||'')+'</span>':''}.</div>
   <div class="flexrow"><button class="btn" onclick="openOrderModal('')">➕ New Custom Request</button>
     <input id="deskEmail" placeholder="🔍 track my orders by email…" value="${esc(localStorage.getItem('fad_client_email')||'')}" style="min-width:260px"
       onkeydown="if(event.key==='Enter'){localStorage.setItem('fad_client_email',this.value);refreshOrdersNow()}">
-    <button class="btn ghost small" onclick="localStorage.setItem('fad_client_email',document.getElementById('deskEmail').value);refreshOrdersNow()">Find My Orders</button></div>
+    <button class="btn ghost small" onclick="localStorage.setItem('fad_client_email',document.getElementById('deskEmail').value);refreshOrdersNow()">Find My Orders</button>
+    <div class="spacer"></div>${puBar}</div>
   <h2 class="sec">Service Menu</h2>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">${cards}</div>
   <h2 class="sec">My Requests & Live Status</h2>
-  <div style="display:flex;flex-direction:column;gap:14px">${mine}</div>` + "`" + `;
+  <div style="display:flex;flex-direction:column;gap:14px">${mine}</div>
+  <div class="card" style="margin-top:6px"><details><summary style="cursor:pointer;font-weight:700">🤖 Ask the ${esc(BRAND.name||"ads")} concierge (AI — powered by Puter.js)</summary>
+    <div class="flexrow" style="margin-top:10px"><input id="aiQ" placeholder="e.g. Which platform is best for a dental implant offer under $1k/mo?" style="flex:1"
+      onkeydown="if(event.key==='Enter')askConcierge()">
+      <button class="btn small" onclick="askConcierge()">Ask ✨</button></div>
+    <div id="aiA" class="hint" style="margin-top:8px;white-space:pre-wrap"></div></details></div>` + "`" + `;
+}
+async function askConcierge(){
+  const q=$("aiQ").value.trim();if(!q)return;const box=$("aiA");
+  if(!HAS_PUTER()||!puter.ai){box.textContent="AI needs an internet connection (Puter.js CDN).";return;}
+  box.innerHTML='<span class="hint">🧠 Thinking…</span>';pulse(box);
+  try{const resp=await puAskAI(q);
+    const txt=(resp&&resp.message&&resp.message.content)?(typeof resp.message.content==="string"?resp.message.content:(resp.message.content[0]&&resp.message.content[0].text)||JSON.stringify(resp)):String(resp);
+    box.textContent=txt;animateIn(box.parentElement);}
+  catch(e){box.textContent="AI unavailable: "+e.message;}
 }
 async function refreshOrdersNow(){const c=$("content");c.innerHTML='<div class="empty">Loading…</div>';await loadOrders();if(VIEW==="orders")c.innerHTML=ordersInner();}
 
@@ -537,29 +710,46 @@ function openOrderModal(key){
   sel.innerHTML=CATALOG.map(s=>` + "`" + `<option value="${esc(s.key)}" ${s.key===key?'selected':''}>${esc(s.name)}${s.basePrice?' — '+fmt$(s.basePrice)+'/'+esc(s.unit):' — custom quote'}</option>` + "`" + `).join("");
   const loc=$("o_loc");loc.innerHTML='<option value="">— not linked —</option>'+LOCS.map(l=>` + "`" + `<option value="${esc(l.id)}">${esc(l.name)}</option>` + "`" + `).join("");
   updatePreview();sel.onchange=updatePreview;
+  // Puter.js: prefill identity from the signed-in client account
+  if(PU_USER&&!$("o_email").value){$("o_email").value=localStorage.getItem("fad_client_email")||(PU_USER.email||"");if(PU_USER.username&&!$("o_name").value)$("o_name").value=PU_USER.username;}
+  // Puter.js: restore last cloud-saved brief (non-blocking)
+  const em2=$("o_email").value||localStorage.getItem("fad_client_email")||"";
+  if(em2&&HAS_PUTER()){puLoadDraft(em2).then(d=>{if(d&&!$("o_req").value){$("o_req").value=d.requirements||"";$("o_budget").value=d.budget||"";toast("Restored your saved brief from your cloud 🗂");}}).catch(()=>{});}
   openModal("orderModal");
 }
 function updatePreview(){
   const s=svcByKey($("o_service").value);const q=Math.max(1,Number($("o_qty").value)||1);
   $("o_preview").innerHTML=s.basePrice?` + "`" + `💰 Estimated service fee: <b>${fmt$(s.basePrice*q)}</b> (${q} × ${fmt$(s.basePrice)}) — ad spend billed directly by the platforms.` + "`" + `:` + "`" + `📐 Custom scope — we'll confirm pricing within hours of intake.` + "`" + `;
 }
+// One-click AI polish of the client's brief before submission (Puter.js AI)
+async function aiPolishBrief(){
+  const t=$("o_req");if(!t.value.trim())return toast("Write a rough brief first, then let AI polish it ✨");
+  if(!HAS_PUTER()||!puter.ai)return toast("AI needs internet (Puter CDN offline)");
+  t.disabled=true;const old=t.value;
+  try{const r=await puter.ai.chat("Rewrite this ad campaign brief as a crisp professional paragraph for an agency media team. Keep all facts. Under 70 words:\n"+old,{model:"gpt-4o-mini"});
+    const txt=(r&&r.message&&r.message.content)?(typeof r.message.content==="string"?r.message.content:(r.message.content[0]&&r.message.content[0].text)||old):String(r);
+    t.value=txt;pulse(t);toast("Brief polished by AI ✨");}
+  catch(e){t.value=old;toast("AI unavailable: "+e.message);}
+  finally{t.disabled=false;}
+}
 async function submitOrder(){
   const body={clientName:$("o_name").value,clientEmail:$("o_email").value,clientCompany:$("o_company").value,
     locationId:$("o_loc").value,serviceType:$("o_service").value,priority:$("o_prio").value,
     quantity:Number($("o_qty").value)||1,budget:Number($("o_budget").value)||0,
     requirements:$("o_req").value,attachments:$("o_files").value.split(",").map(x=>x.trim()).filter(Boolean)};
-  if(!body.clientName||!body.clientEmail||!body.requirements){toast("Name, email and your request brief are required.");return;}
+  if(!body.clientName||!body.clientEmail||!body.requirements){toast("Name, email and your request brief are required.");shake($("orderModal").querySelector(".modal"));return;}
   localStorage.setItem("fad_client_email",body.clientEmail);
+  puSaveDraft(body); // keep a copy in the client's own cloud drive (Puter.js)
   try{
     const res=await api("/api/orders",{method:"POST",body:JSON.stringify(body)});
-    closeModal("orderModal");toast(res.autoReply||"Order placed ✔");
+    closeModal("orderModal");toast(res.autoReply||"Order placed ✔");celebrate();
     TRACK_ID=res.order.id;history.replaceState(null,"","/?track="+res.order.id+"&email="+encodeURIComponent(body.clientEmail));
     await loadOrders();render();
   }catch(e){toast("Error: "+e.message);}
 }
 async function commentOrder(id){
   const msg=$("cm_"+id).value.trim();if(!msg)return;
-  try{await api("/api/orders/"+id+"/comment",{method:"POST",body:JSON.stringify({message:msg})});toast("Sent to the team ✔");await loadOrders();$("content").innerHTML=ordersInner();}catch(e){toast(e.message);}
+  try{await api("/api/orders/"+id+"/comment",{method:"POST",body:JSON.stringify({message:msg})});toast("Sent to the team ✔");$("cm_"+id).value="";await loadOrders();$("content").innerHTML=ordersInner();}catch(e){toast(e.message);}
 }
 async function askTweak(id){
   const msg=prompt("What should we tweak?");if(!msg)return;
@@ -567,7 +757,7 @@ async function askTweak(id){
 }
 async function confirmDelivery(id){
   const rating=Number(($("rate_"+id)||{}).value||5);
-  try{await api("/api/orders/"+id+"/confirm",{method:"POST",body:JSON.stringify({rating,feedback:""})});toast("Confirmed — thanks! ⭐");await loadOrders();$("content").innerHTML=ordersInner();}catch(e){toast(e.message);}
+  try{await api("/api/orders/"+id+"/confirm",{method:"POST",body:JSON.stringify({rating,feedback:""})});toast("Confirmed — thanks! ⭐");celebrate();await loadOrders();$("content").innerHTML=ordersInner();}catch(e){toast(e.message);}
 }
 
 /* ---------- Ops Console (agency-only manual fulfillment) ---------- */
@@ -674,6 +864,7 @@ async function opsAdvance(id,to){
 window.closeModal=closeModal;window.refreshAll=refreshAll;window.submitCampaign=submitCampaign;window.openDetail=openDetail;window.openNewCamp=openNewCamp;window.filterCamps=filterCamps;window.saveBrand=saveBrand;window.resetBrand=resetBrand;window.preset=preset;
 window.openOrderModal=openOrderModal;window.submitOrder=submitOrder;window.commentOrder=commentOrder;window.askTweak=askTweak;window.confirmDelivery=confirmDelivery;window.refreshOrdersNow=refreshOrdersNow;
 window.opsLogin=opsLogin;window.opsLogout=opsLogout;window.openOps=openOps;window.opsAdvance=opsAdvance;window.render=render;
+window.platformsHTML=platformsHTML;window.platformsInner=platformsInner;window.runLiveProbes=runLiveProbes;window.loadPlatforms=loadPlatforms;
 `
 
 const pageTail = `</script>
