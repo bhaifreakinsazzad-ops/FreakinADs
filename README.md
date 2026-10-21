@@ -7,7 +7,35 @@ A single-binary Go web app that sits on top of your GoHighLevel agency account
 Manager UI: dashboards, campaigns CRUD, ad accounts, attribution snapshots and
 a live **Branding Studio** to personalize everything.
 
+On top of that it runs your **Client Request Engine**: clients place customized
+ad requests through a branded **Order Desk** that looks fully automated — while
+everything is actually fulfilled by **you** behind the private **Ops Console**.
+
 Pure Go standard library — no external dependencies.
+
+## The "automated but manual" flow
+
+```
+CLIENT (Order Desk)                        YOU (Ops Console · X-Ops-Token protected)
+─────────────────────                      ─────────────────────────────────────────
+1. Pick service from your price menu       1. Card lands in Active Queue w/ SLA timer
+   (Google/Meta/TikTok builds, creative       + hidden 🔒 intake checklist per service
+   packs, audits, tracking setup, custom)  2. ▶ Next stage: QUEUED → IN_PROGRESS → REVIEW
+2. Submit brief, priority, budget             (client sees polished milestones like
+3. Instant branded auto-confirmation         "In Production Queue", "QA & Final Review")
+4. Live 6-step tracker + ETA countdown     3. Build it manually in Campaigns / GHL
+5. Message team / request a tweak          4. 📦 Deliver + pick the GHL campaign ID +
+   (auto-reopens production)                  delivery note → client portal updates
+6. Confirm ⭐ → order closed                    instantly; linked campaign shows LIVE
+                                                spend/leads/ROAS inside the ticket
+```
+
+Nothing is faked with timers — the tracker only moves when **you** act, yet each
+action emits smooth, human-sounding milestones on the client side. Internal
+events (intake checklists, rework nudges, assignee names) are stripped by
+`PublicView()` so clients never see the sausage being made. Orders persist
+crash-safe (atomic write + fsync) in `data/orders.json`. Delivery links the real
+GHL campaign you built, so the client's ticket shows its live performance.
 
 ---
 
@@ -38,6 +66,8 @@ app (name, logo text, colors, domain, footer note). Brand changes persist to
 | `GHL_LOCATION_ID` | optional | Default sub-account (location) ID. Agency tokens can also switch per-request via the location picker (`?location=`). |
 | `GHL_BASE_URL`    | optional | Defaults to `https://services.leadconnectorhq.com`                 |
 | `PORT`            | optional | Listen port, accepts `8080` or `:8080` (default `:8080`)           |
+| `OPS_TOKEN`       | prod     | Bearer secret required (`X-Ops-Token` header) for the `/api/ops/*` agency console. Unset = open console (dev only). |
+| `DATA_DIR`        | optional | Where `orders.json` is stored (default `./data`)                    |
 
 ## 3. GHL setup checklist (one time)
 
