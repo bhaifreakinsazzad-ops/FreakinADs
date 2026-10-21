@@ -446,10 +446,9 @@ func (st *OrderStore) Advance(id, to, actorMsg string, data map[string]any) (*Or
 	o.UpdatedAt = time.Now().UTC()
 
 	label := StageLabels[to]
-	internal := to == StQueued || to == StReview // queue/QA steps look automated but are ops-facing
-	if to == StInProgress {
-		internal = true // "assigned to specialist" is internal
-	}
+	// Every stage transition is a client-visible milestone (the tracker must
+	// actually move). Internal-only events are the intake checklist & rework nudges.
+	internal := false
 	clientMsg := actorMsg
 	if clientMsg == "" {
 		clientMsg = defaultStageMessage(to, o)
