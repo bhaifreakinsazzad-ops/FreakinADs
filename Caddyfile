@@ -1,0 +1,4 @@
+# Reverse proxy: HTTPS on your resale domain → FreakinADs
+ads.youragency.com {
+reverse_proxy 127.0.0.1:8080
+}

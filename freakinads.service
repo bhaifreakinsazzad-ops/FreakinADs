@@ -1,0 +1,13 @@
+[Unit]
+Description=FreakinADs white-label ads manager
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/freakinads
+EnvironmentFile=/etc/freakinads.env
+ExecStart=/opt/freakinads/freakinads
+Restart=always
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,19 @@
+{
+  "name": "FreakinADs",
+  "tagline": "Agency Ad Command Center",
+  "owner": "BhaiSazzaD",
+  "logoText": "F!ADs",
+  "faviconEmoji": "⚡",
+  "primaryColor": "#7C3AED",
+  "accentColor": "#22D3EE",
+  "sidebarBg": "#0F0B1E",
+  "backgroundColor": "#141021",
+  "surfaceColor": "#1D1730",
+  "textColor": "#EDE9FE",
+  "mutedColor": "#9A8FB8",
+  "domain": "freakinads.bhaisazzad.io",
+  "supportEmail": "support@bhaisazzad.io",
+  "websiteUrl": "https://bhaisazzad.io",
+  "resaleNote": "White-label ad management powered by GoHighLevel — built for agencies to manage \u0026 resell.",
+  "version": "1.0.0"
+}
