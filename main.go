@@ -17,9 +17,14 @@ func main() {
 		Token:      os.Getenv(envToken),
 		LocationID: os.Getenv(envLocation),
 		BaseURL:    os.Getenv(envBaseURL),
+		OpsToken:   os.Getenv(envOpsToken),
+		DataDir:    os.Getenv(envDataDir),
 	}
 	if cfg.BaseURL == "" {
 		cfg.BaseURL = defaultBase
+	}
+	if cfg.DataDir == "" {
+		cfg.DataDir = "data"
 	}
 
 	// PORT accepts "8080" or ":8080"; normalize so ListenAndServe never sees a bare number.
@@ -32,7 +37,11 @@ func main() {
 	}
 
 	ghl := NewGHLClient(cfg)
-	srv := NewServer(ghl, DefaultBrand)
+	orders, err := NewOrderStore(cfg.DataDir)
+	if err != nil {
+		log.Fatalf("orders store: %v", err)
+	}
+	srv := NewServer(ghl, DefaultBrand, orders)
 
 	log.Printf("======================================================")
 	log.Printf(" %s v%s — %s", DefaultBrand.Name, DefaultBrand.Version, DefaultBrand.Tagline)

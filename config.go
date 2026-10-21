@@ -68,6 +68,8 @@ type GHLConfig struct {
 	Token      string
 	LocationID string
 	BaseURL    string
+	OpsToken   string // OPS_TOKEN — bearer secret required for /api/ops/* (agency-only console)
+	DataDir    string // DATA_DIR — where orders.json lives (default ./data)
 }
 
 // Endpoints we proxy against the GHL REST API. The Ads endpoints are the core;
@@ -76,6 +78,8 @@ const (
 	envToken    = "GHL_TOKEN"
 	envLocation = "GHL_LOCATION_ID"
 	envBaseURL  = "GHL_BASE_URL"
+	envOpsToken = "OPS_TOKEN"
+	envDataDir  = "DATA_DIR"
 	defaultBase = "https://services.leadconnectorhq.com"
 	defaultPort = ":8080"
 	envPort     = "PORT"

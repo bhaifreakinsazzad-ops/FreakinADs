@@ -8,18 +8,20 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"net/url"
 	"strings"
 	"sync"
 )
 
 type Server struct {
-	ghl   *GHLClient
-	mu    sync.RWMutex
-	brand BrandConfig // live-editable brand (persisted to brand.json)
+	ghl    *GHLClient
+	orders *OrderStore
+	mu     sync.RWMutex
+	brand  BrandConfig // live-editable brand (persisted to brand.json)
 }
 
-func NewServer(ghl *GHLClient, brand BrandConfig) *Server {
-	s := &Server{ghl: ghl, brand: brand}
+func NewServer(ghl *GHLClient, brand BrandConfig, orders *OrderStore) *Server {
+	s := &Server{ghl: ghl, brand: brand, orders: orders}
 	s.loadBrand()
 	return s
 }
@@ -80,7 +82,215 @@ func (s *Server) Routes() http.Handler {
 	// --- Aggregated dashboard summary ---
 	mux.HandleFunc("/api/summary", methodGuard(map[string]http.HandlerFunc{"GET": s.handleSummary}))
 
+	// --- Client-facing Order Desk (looks fully automated) ---
+	mux.HandleFunc("/api/catalog", methodGuard(map[string]http.HandlerFunc{"GET": s.handleCatalog}))
+	mux.HandleFunc("/api/orders", s.ordersRouter)     // GET list (?email= for client), POST create
+	mux.HandleFunc("/api/orders/", s.orderItemRouter) // /api/orders/{id} , /{id}/comment , /{id}/confirm
+
+	// --- Agency Ops Console (manual fulfillment; protected by OPS_TOKEN) ---
+	mux.HandleFunc("/api/ops/stats", methodGuard(map[string]http.HandlerFunc{"GET": s.opsGuard(s.handleOpsStats)}))
+	mux.HandleFunc("/api/ops/orders", methodGuard(map[string]http.HandlerFunc{"GET": s.opsGuard(s.handleOpsList)}))
+	mux.HandleFunc("/api/ops/orders/", s.opsGuard(s.opsOrderRouter))
+
 	return cors(mux)
+}
+
+// ---- ops auth --------------------------------------------------------------
+
+// opsGuard requires header "X-Ops-Token" (or Authorization Bearer) to match
+// OPS_TOKEN. If OPS_TOKEN is unset, ops routes are open on localhost builds
+// but log a warning — set it in production!
+func (s *Server) opsGuard(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if s.ghl.cfg.OpsToken == "" {
+			log.Printf("ops: OPS_TOKEN not set — allowing console access (set it in production!)")
+		} else {
+			tok := r.Header.Get("X-Ops-Token")
+			if tok == "" {
+				tok = strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+			}
+			if !strings.EqualFold(tok, s.ghl.cfg.OpsToken) {
+				writeErr(w, http.StatusUnauthorized, "invalid or missing ops token")
+				return
+			}
+		}
+		next(w, r)
+	}
+}
+
+func (s *Server) opsOrderRouter(w http.ResponseWriter, r *http.Request) {
+	rest := strings.TrimPrefix(r.URL.Path, "/api/ops/orders/")
+	parts := strings.Split(rest, "/")
+	id := parts[0]
+	switch {
+	case len(parts) == 1 && r.Method == http.MethodGet:
+		o, ok := s.orders.Get(id)
+		if !ok {
+			writeErr(w, 404, "order not found")
+			return
+		}
+		writeJSON(w, 200, o) // full view incl. internal events
+	case len(parts) == 2 && parts[1] == "advance" && r.Method == http.MethodPost:
+		s.handleOpsAdvance(w, r, id)
+	case len(parts) == 2 && parts[1] == "cancel" && r.Method == http.MethodPost:
+		var body struct {
+			Reason string `json:"reason"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		o, err := s.orders.Cancel(id, body.Reason)
+		if err != nil {
+			writeErr(w, 400, err.Error())
+			return
+		}
+		writeJSON(w, 200, o)
+	default:
+		writeErr(w, 405, "method not allowed")
+	}
+}
+
+func (s *Server) handleOpsAdvance(w http.ResponseWriter, r *http.Request, id string) {
+	var body struct {
+		Status       string         `json:"status"`
+		Message      string         `json:"message"`
+		CampaignID   string         `json:"campaignId"`
+		DeliveryNote string         `json:"deliveryNote"`
+		Data         map[string]any `json:"data"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		writeErr(w, 400, "invalid payload")
+		return
+	}
+	data := body.Data
+	if data == nil {
+		data = map[string]any{}
+	}
+	if body.CampaignID != "" {
+		data["campaignId"] = body.CampaignID
+	}
+	if body.DeliveryNote != "" {
+		data["deliveryNote"] = body.DeliveryNote
+	}
+	o, err := s.orders.Advance(id, body.Status, body.Message, data)
+	if err != nil {
+		writeErr(w, 400, err.Error())
+		return
+	}
+	writeJSON(w, 200, o)
+}
+
+func (s *Server) handleOpsStats(w http.ResponseWriter, _ *http.Request) {
+	writeJSON(w, 200, s.orders.Stats())
+}
+
+func (s *Server) handleOpsList(w http.ResponseWriter, r *http.Request) {
+	q := r.URL.Query()
+	list := s.orders.List(ListFilter{
+		Status:     strings.ToUpper(q.Get("status")),
+		LocationID: q.Get("location"),
+		Search:     q.Get("q"),
+	})
+	writeJSON(w, 200, list) // ops sees EVERYTHING including internal notes
+}
+
+// ---- client order handlers ---------------------------------------------------
+
+func (s *Server) handleCatalog(w http.ResponseWriter, _ *http.Request) {
+	writeJSON(w, 200, s.orders.Catalog())
+}
+
+func (s *Server) ordersRouter(w http.ResponseWriter, r *http.Request) {
+	switch r.Method {
+	case http.MethodGet:
+		// Client lookup: /api/orders?email=jane@acme.com returns PUBLIC views only.
+		email := r.URL.Query().Get("email")
+		if email == "" {
+			// Without an email this endpoint serves public aggregate of NEW-ish states?
+			// Safer: require email so we never leak other clients' orders.
+			writeErr(w, 400, "email parameter required for client lookups (ops use /api/ops/orders)")
+			return
+		}
+		list := s.orders.List(ListFilter{ClientEmail: email})
+		pub := make([]*Order, 0, len(list))
+		for _, o := range list {
+			pub = append(pub, o.PublicView())
+		}
+		writeJSON(w, 200, pub)
+	case http.MethodPost:
+		s.handleCreateOrder(w, r)
+	default:
+		writeErr(w, 405, "method not allowed")
+	}
+}
+
+func (s *Server) handleCreateOrder(w http.ResponseWriter, r *http.Request) {
+	var in NewOrderReq
+	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
+		writeErr(w, 400, "invalid order payload: "+err.Error())
+		return
+	}
+	o, autoReply, err := s.orders.Create(in)
+	if err != nil {
+		writeErr(w, 400, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusCreated, map[string]any{
+		"order":     o.PublicView(),
+		"autoReply": autoReply,
+		"trackUrl":  "/?track=" + o.ID + "&email=" + url.QueryEscape(o.ClientEmail),
+	})
+}
+
+func (s *Server) orderItemRouter(w http.ResponseWriter, r *http.Request) {
+	rest := strings.TrimPrefix(r.URL.Path, "/api/orders/")
+	parts := strings.Split(rest, "/")
+	id := parts[0]
+	getPublic := func() (*Order, bool) {
+		o, ok := s.orders.Get(id)
+		if !ok {
+			writeErr(w, 404, "order not found")
+			return nil, false
+		}
+		return o, true
+	}
+	switch {
+	case len(parts) == 1 && r.Method == http.MethodGet:
+		o, ok := getPublic()
+		if !ok {
+			return
+		}
+		writeJSON(w, 200, o.PublicView())
+	case len(parts) == 2 && parts[1] == "comment" && r.Method == http.MethodPost:
+		var body struct {
+			Message string `json:"message"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			writeErr(w, 400, "invalid payload")
+			return
+		}
+		o, err := s.orders.ClientComment(id, body.Message)
+		if err != nil {
+			writeErr(w, 400, err.Error())
+			return
+		}
+		writeJSON(w, 200, o.PublicView())
+	case len(parts) == 2 && parts[1] == "confirm" && r.Method == http.MethodPost:
+		var body struct {
+			Rating   int    `json:"rating"`
+			Feedback string `json:"feedback"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			writeErr(w, 400, "invalid payload")
+			return
+		}
+		o, err := s.orders.RateAndClose(id, body.Rating, body.Feedback)
+		if err != nil {
+			writeErr(w, 400, err.Error())
+			return
+		}
+		writeJSON(w, 200, o.PublicView())
+	default:
+		writeErr(w, 405, "method not allowed")
+	}
 }
 
 func cors(h http.Handler) http.Handler {

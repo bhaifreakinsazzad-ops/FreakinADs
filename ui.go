@@ -139,6 +139,19 @@ tr:hover td{background:rgba(255,255,255,.03)}
 .empty{padding:34px;text-align:center;color:var(--muted)}
 h2.sec{font-size:14px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted)}
 .flexrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+/* Order tracker */
+.tracker{display:flex;align-items:flex-start;margin:16px 0 8px;overflow-x:auto;padding-bottom:6px}
+.tstep{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:92px;font-size:10px;font-weight:700;color:var(--muted);text-align:center}
+.tstep>span{max-width:96px;line-height:1.3}
+.tstep:before{content:"";width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.18);background:var(--surface);display:block;margin-bottom:2px}
+.tstep.done:before{background:linear-gradient(135deg,var(--primary),var(--accent));border-color:transparent}
+.tstep.cur{color:var(--text)}
+.tstep.cur:before{border-color:var(--accent);box-shadow:0 0 0 4px rgba(255,255,255,.06);animation:pulse 1.6s infinite}
+.tline{flex:1;min-width:18px;height:2px;background:rgba(255,255,255,.12);margin:13px 4px 0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.tlt{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.tlrow{display:flex;gap:10px;align-items:flex-start}
+.tldot{width:9px;height:9px;border-radius:50%;background:var(--accent);margin-top:5px;flex-shrink:0}
 @media(max-width:860px){.rail{display:none}}
 </style>
 </head>
@@ -150,6 +163,8 @@ h2.sec{font-size:14px;text-transform:uppercase;letter-spacing:1.2px;color:var(--
     <button class="navbtn" data-view="campaigns">🚀 Campaigns</button>
     <button class="navbtn" data-view="accounts">🔗 Ad Accounts</button>
     <button class="navbtn" data-view="snapshots">🧾 Attribution</button>
+    <button class="navbtn" data-view="orders">🛒 Order Desk</button>
+    <button class="navbtn" data-view="ops">🛠 Ops Console</button>
     <button class="navbtn" data-view="branding">🎨 My Branding</button>
     <div class="foot" id="railFoot"></div>
   </aside>
@@ -193,6 +208,43 @@ h2.sec{font-size:14px;text-transform:uppercase;letter-spacing:1.2px;color:var(--
   </div>
 </div></div>
 
+<!-- New order modal (client Order Desk) -->
+<div class="modal-bg" id="orderModal"><div class="modal" style="width:min(640px,94vw)">
+  <h3>🛒 Place a Custom Ad Request</h3>
+  <div class="hint" style="margin-bottom:12px">Pick a service, describe what you want — our production pipeline confirms instantly and you can track every step right here.</div>
+  <div class="f2">
+    <div class="frow"><label>Your name *</label><input id="o_name" placeholder="Jane Doe"></div>
+    <div class="frow"><label>Email * (used to track orders)</label><input id="o_email" type="email" placeholder="jane@company.com"></div>
+  </div>
+  <div class="f2">
+    <div class="frow"><label>Company</label><input id="o_company" placeholder="Acme Co."></div>
+    <div class="frow"><label>Client sub-account</label><select id="o_loc"><option value="">— not linked —</option></select></div>
+  </div>
+  <div class="frow"><label>Service *</label><select id="o_service"></select></div>
+  <div class="f2">
+    <div class="frow"><label>Quantity</label><input id="o_qty" type="number" min="1" value="1"></div>
+    <div class="frow"><label>Priority</label><select id="o_prio"><option value="LOW">Low (4 days)</option><option value="MEDIUM" selected>Medium (2 days)</option><option value="HIGH">High (24h)</option><option value="URGENT">Urgent (6h · express)</option></select></div>
+  </div>
+  <div class="frow"><label>Ad budget (monthly, $)</label><input id="o_budget" type="number" min="0" placeholder="e.g. 1500"></div>
+  <div class="frow"><label>Describe your custom request *</label><textarea id="o_req" rows="4" placeholder="Offer, target audience, geography, angles, deadlines, links to creatives…"></textarea></div>
+  <div class="frow"><label>Attachments / links (comma separated)</label><input id="o_files" placeholder="https://drive.google.com/…"></div>
+  <div class="card" id="o_preview" style="margin-bottom:12px;font-size:13px"></div>
+  <div class="flexrow"><button class="btn" onclick="submitOrder()">⚡ Submit Request</button><button class="btn ghost" onclick="closeModal('orderModal')">Cancel</button></div>
+</div></div>
+
+<!-- Ops fulfill modal -->
+<div class="modal-bg" id="opsModal"><div class="modal" style="width:min(760px,95vw)">
+  <h3 id="op_title">Order</h3>
+  <div id="op_body"></div>
+  <div class="flexrow" style="margin-top:14px">
+    <button class="btn small" id="op_next">▶ Next stage</button>
+    <button class="btn ghost small" id="op_deliver">📦 Deliver</button>
+    <button class="btn danger small" id="op_cancel">✖ Cancel</button>
+    <div class="spacer"></div>
+    <button class="btn ghost" onclick="closeModal('opsModal')">Close</button>
+  </div>
+</div></div>
+
 <div class="toast" id="toast"></div>
 
 <script>window.__BRAND__=JSON.parse(document.getElementById("branddata").textContent);applyBrand(window.__BRAND__);</script>
@@ -202,12 +254,15 @@ h2.sec{font-size:14px;text-transform:uppercase;letter-spacing:1.2px;color:var(--
 const jsCore = `
 "use strict";
 let BRAND={}, STATUS={}, CAMPS=[], ACCOUNTS=[], LOCS=[], SNAPSHOTS=[], VIEW="dashboard", CUR=null;
+let CATALOG=[], MYORDERS=[], OPSORDERS=[], OPSSTATS=null, OPS_TOKEN=localStorage.getItem("fad_ops_token")||"";
+let TRACK_ID=new URLSearchParams(location.search).get("track")||"";
 
 const $=id=>document.getElementById(id);
 const fmt$=(n)=>"$"+Number(n||0).toLocaleString(undefined,{maximumFractionDigits:2});
 const fmtN=(n)=>Number(n||0).toLocaleString();
 const esc=(s)=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function api(path,opts={}){const r=await fetch(path,{headers:{"Content-Type":"application/json"},...opts});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j;}
+async function opsApi(path,opts={}){opts.headers={"Content-Type":"application/json","X-Ops-Token":OPS_TOKEN,...(opts.headers||{})};const r=await fetch(path,opts);const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j;}
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600);}
 function openModal(id){$(id).classList.add("open")}function closeModal(id){$(id).classList.remove("open")}
 function roiClass(v){return v>=10?"roi-good":v>=4?"roi-mid":"roi-bad";}
@@ -241,13 +296,15 @@ function locQ(){const v=$("locSel").value;return v?("?location="+encodeURICompon
 document.querySelectorAll(".navbtn").forEach(b=>b.onclick=()=>{VIEW=b.dataset.view;
   document.querySelectorAll(".navbtn").forEach(x=>x.classList.toggle("active",x===b));render();});
 
-function setViewTitle(){$("viewTitle").textContent={dashboard:"Dashboard",campaigns:"Campaigns",accounts:"Connected Ad Accounts",snapshots:"Attribution Snapshots",branding:"My Branding — White-Label Studio"}[VIEW];}
+function setViewTitle(){$("viewTitle").textContent={dashboard:"Dashboard",campaigns:"Campaigns",accounts:"Connected Ad Accounts",snapshots:"Attribution Snapshots",orders:"Order Desk — Request Custom Ads",ops:"Ops Console — Fulfillment (Agency Only)",branding:"My Branding — White-Label Studio"}[VIEW];}
 
 function render(){setViewTitle();const c=$("content");
   if(VIEW==="dashboard")c.innerHTML=dashHTML();
   else if(VIEW==="campaigns")c.innerHTML=campsHTML();
   else if(VIEW==="accounts")c.innerHTML=accountsHTML();
   else if(VIEW==="snapshots")c.innerHTML=snapHTML();
+  else if(VIEW==="orders"){ordersHTML();return;}
+  else if(VIEW==="ops"){opsHTML();return;}
   else c.innerHTML=brandHTML();
   if(VIEW==="dashboard")drawCharts();}
 
@@ -392,9 +449,231 @@ async function saveBrand(){const body={};document.querySelectorAll("[data-brand]
   try{const b=await api("/api/brand",{method:"POST",body:JSON.stringify(body)});applyBrand(b);toast("Branding saved & applied ✔");}catch(e){toast(e.message);}}
 async function resetBrand(){const b=await api("/api/brand/reset",{method:"POST"});applyBrand(b);render();toast("Reset to factory brand ✔");}
 
+/* ---------- Order Desk (client-facing; looks fully automated) ---------- */
+const STAGE_ORDER=["NEW","QUEUED","IN_PROGRESS","REVIEW","DELIVERED","COMPLETED"];
+const STAGE_LABELS={NEW:"Request Received",QUEUED:"In Production Queue",IN_PROGRESS:"Specialist Working On It",REVIEW:"QA & Final Review",DELIVERED:"Delivered",COMPLETED:"Confirmed",CANCELLED:"Cancelled"};
+
+async function loadOrders(){
+  const email=localStorage.getItem("fad_client_email")||"";
+  try{CATALOG=await api("/api/catalog");}catch(e){CATALOG=[];}
+  if(email){try{MYORDERS=await api("/api/orders?email="+encodeURIComponent(email));}catch(e){MYORDERS=[];}}
+  if(TRACK_ID&&email){try{const one=await api("/api/orders/"+TRACK_ID);if(one&&!MYORDERS.find(o=>o.id===one.id))MYORDERS.unshift(one);}catch(e){}}
+}
+function svcByKey(k){return CATALOG.find(s=>s.key===k)||{name:k,basePrice:0,unit:""}}
+function ordersHTML(){
+  const c=$("content");c.innerHTML='<div class="empty">Loading Order Desk…</div>';
+  loadOrders().then(()=>{
+    if(VIEW==="orders")c.innerHTML=ordersInner();
+  });
+}
+function ordersInner(){
+  const cards=CATALOG.map(s=>` + "`" + `
+   <div class="card" style="display:flex;flex-direction:column;gap:8px">
+     <div style="font-weight:800;font-size:14px">${esc(s.name)}</div>
+     <div class="hint" style="flex:1">${esc(s.description)}</div>
+     <div class="flexrow"><b style="color:var(--accent)">${s.basePrice?fmt$(s.basePrice)+" / "+esc(s.unit):"custom quote"}</b>
+       <span class="tag">SLA ${s.defaultSlaHours}h</span><div class="spacer"></div>
+       <button class="btn small" onclick="openOrderModal('${esc(s.key)}')">Order →</button></div>
+   </div>` + "`" + `).join("");
+  const mine=MYORDERS.map(o=>orderCard(o)).join("")||'<div class="empty">No requests yet — order your first custom campaign above 🚀</div>';
+  return ` + "`" + `
+  <div class="hint card">🛎 <b>Automated production pipeline.</b> Every request is instantly confirmed, routed to a specialist queue and tracked live below. You'll see each milestone exactly as it happens${TRACK_ID?' <span class="badge ACTIVE">tracking '+esc((MYORDERS[0]&&MYORDERS[0].ref)||'')+'</span>':''}.</div>
+  <div class="flexrow"><button class="btn" onclick="openOrderModal('')">➕ New Custom Request</button>
+    <input id="deskEmail" placeholder="🔍 track my orders by email…" value="${esc(localStorage.getItem('fad_client_email')||'')}" style="min-width:260px"
+      onkeydown="if(event.key==='Enter'){localStorage.setItem('fad_client_email',this.value);refreshOrdersNow()}">
+    <button class="btn ghost small" onclick="localStorage.setItem('fad_client_email',document.getElementById('deskEmail').value);refreshOrdersNow()">Find My Orders</button></div>
+  <h2 class="sec">Service Menu</h2>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">${cards}</div>
+  <h2 class="sec">My Requests & Live Status</h2>
+  <div style="display:flex;flex-direction:column;gap:14px">${mine}</div>` + "`" + `;
+}
+async function refreshOrdersNow(){const c=$("content");c.innerHTML='<div class="empty">Loading…</div>';await loadOrders();if(VIEW==="orders")c.innerHTML=ordersInner();}
+
+function orderCard(o){
+  const pct=o.progressPct!==undefined?o.progressPct:stagePct(o.status);
+  const steps=STAGE_ORDER.map((st,i)=>{
+    const done=STAGE_ORDER.indexOf(o.status)>=i||o.status==="COMPLETED";
+    const cur=o.status===st;
+    return ` + "`" + `<div class="tstep ${done?'done':''} ${cur?'cur':''}" title="${esc(STAGE_LABELS[st])}">${done&&!cur?'✓':i+1}<span>${esc(STAGE_LABELS[st])}</span></div>` + "`" + `;}).join('<div class="tline"></div>');
+  const tl=(o.timeline||[]).map(e=>` + "`" + `
+    <div class="tlrow"><div class="tldot"></div><div><b>${esc(e.title)}</b>
+    <span style="font-size:11px;color:var(--muted)"> · ${new Date(e.at).toLocaleString()}</span>
+    <div class="hint">${esc(e.message)}</div></div></div>` + "`" + `).join("");
+  const deliv=(o.status==="DELIVERED")?` + "`" + `
+    <div class="card" style="background:rgba(34,197,94,.08);border-color:#22c55e55;margin-top:10px">
+      <b>📦 Delivery</b><div class="hint" style="margin-top:4px">${esc(o.deliveryNote||"Your campaign has been built and activated in the Ads Manager.")}</div>
+      ${o.deliverableCampaignId?deliverableBox(o.deliverableCampaignId):''}
+      <div class="flexrow" style="margin-top:10px">
+        <select id="rate_${esc(o.id)}"><option value="5">⭐⭐⭐⭐⭐ Amazing</option><option value="4">⭐⭐⭐⭐ Good</option><option value="3">⭐⭐⭐ OK</option><option value="2">⭐⭐ Poor</option><option value="1">⭐ Bad</option></select>
+        <button class="btn small" onclick="confirmDelivery('${esc(o.id)}')">✅ Confirm & Close</button>
+        <button class="btn ghost small" onclick="askTweak('${esc(o.id)}')">🔁 Request a tweak</button>
+      </div></div>` + "`" + `:'';
+  return ` + "`" + `
+  <div class="card">
+    <div class="flexrow"><b style="font-size:15px">${esc(svcByKey(o.serviceType).name)}</b>
+      <span class="tag">${esc(o.ref)}</span>
+      <span class="badge ${o.status==='DELIVERED'||o.status==='COMPLETED'?'ACTIVE':(o.status==='CANCELLED'?'NEEDS_REAUTH':'PAUSED')}">${esc(STAGE_LABELS[o.status]||o.status)}</span>
+      <div class="spacer"></div>
+      <span class="hint">ETA: ${new Date(o.dueAt||addHrs(o.createdAt,o.slaHours)).toLocaleDateString()}</span></div>
+    <div class="tracker">${steps}</div>
+    <div class="bar-wrap"><div class="bar" style="width:${stagePct(o.status)}%"></div></div>
+    ${o.requirements?'<div class="hint" style="margin-top:8px"><b>Your brief:</b> '+esc(o.requirements)+'</div>':''}
+    ${deliv}
+    <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Activity timeline (${(o.timeline||[]).length})</summary><div class="tlt">${tl}</div></details>
+    <div class="flexrow" style="margin-top:8px"><input id="cm_${esc(o.id)}" placeholder="Message the team / add details…" style="flex:1">
+      <button class="btn ghost small" onclick="commentOrder('${esc(o.id)}')">Send ➤</button></div>
+  </div>` + "`" + `;
+}
+function deliverableBox(cid){
+  const camp=CAMPS.find(x=>x.id===cid);
+  if(!camp)return '<div class="hint" style="margin-top:6px">🚀 Campaign <code>'+esc(cid)+'</code> is live in your Ads Manager.</div>';
+  return ` + "`" + `<div class="hint" style="margin-top:6px">🚀 Delivered campaign: <b>${esc(camp.name)}</b> — <span class="badge ${camp.status}">${camp.status}</span> · Spend ${fmt$(camp.spend)} · Leads ${fmtN(camp.leads)} · ROAS ${Number(camp.roi||0).toFixed(1)}×</div>` + "`" + `;
+}
+function stagePct(st){const i=STAGE_ORDER.indexOf(st);if(st==="COMPLETED")return 100;if(st==="CANCELLED")return 100;return i<0?0:Math.round(i/(STAGE_ORDER.length-1)*100);}
+function addHrs(iso,h){const d=new Date(iso);d.setHours(d.getHours()+(h||48));return d.toISOString();}
+
+function openOrderModal(key){
+  const sel=$("o_service");
+  sel.innerHTML=CATALOG.map(s=>` + "`" + `<option value="${esc(s.key)}" ${s.key===key?'selected':''}>${esc(s.name)}${s.basePrice?' — '+fmt$(s.basePrice)+'/'+esc(s.unit):' — custom quote'}</option>` + "`" + `).join("");
+  const loc=$("o_loc");loc.innerHTML='<option value="">— not linked —</option>'+LOCS.map(l=>` + "`" + `<option value="${esc(l.id)}">${esc(l.name)}</option>` + "`" + `).join("");
+  updatePreview();sel.onchange=updatePreview;
+  openModal("orderModal");
+}
+function updatePreview(){
+  const s=svcByKey($("o_service").value);const q=Math.max(1,Number($("o_qty").value)||1);
+  $("o_preview").innerHTML=s.basePrice?` + "`" + `💰 Estimated service fee: <b>${fmt$(s.basePrice*q)}</b> (${q} × ${fmt$(s.basePrice)}) — ad spend billed directly by the platforms.` + "`" + `:` + "`" + `📐 Custom scope — we'll confirm pricing within hours of intake.` + "`" + `;
+}
+async function submitOrder(){
+  const body={clientName:$("o_name").value,clientEmail:$("o_email").value,clientCompany:$("o_company").value,
+    locationId:$("o_loc").value,serviceType:$("o_service").value,priority:$("o_prio").value,
+    quantity:Number($("o_qty").value)||1,budget:Number($("o_budget").value)||0,
+    requirements:$("o_req").value,attachments:$("o_files").value.split(",").map(x=>x.trim()).filter(Boolean)};
+  if(!body.clientName||!body.clientEmail||!body.requirements){toast("Name, email and your request brief are required.");return;}
+  localStorage.setItem("fad_client_email",body.clientEmail);
+  try{
+    const res=await api("/api/orders",{method:"POST",body:JSON.stringify(body)});
+    closeModal("orderModal");toast(res.autoReply||"Order placed ✔");
+    TRACK_ID=res.order.id;history.replaceState(null,"","/?track="+res.order.id+"&email="+encodeURIComponent(body.clientEmail));
+    await loadOrders();render();
+  }catch(e){toast("Error: "+e.message);}
+}
+async function commentOrder(id){
+  const msg=$("cm_"+id).value.trim();if(!msg)return;
+  try{await api("/api/orders/"+id+"/comment",{method:"POST",body:JSON.stringify({message:msg})});toast("Sent to the team ✔");await loadOrders();$("content").innerHTML=ordersInner();}catch(e){toast(e.message);}
+}
+async function askTweak(id){
+  const msg=prompt("What should we tweak?");if(!msg)return;
+  try{await api("/api/orders/"+id+"/comment",{method:"POST",body:JSON.stringify({message:msg})});toast("Tweak requested — back in production ✔");await loadOrders();$("content").innerHTML=ordersInner();}catch(e){toast(e.message);}
+}
+async function confirmDelivery(id){
+  const rating=Number(($("rate_"+id)||{}).value||5);
+  try{await api("/api/orders/"+id+"/confirm",{method:"POST",body:JSON.stringify({rating,feedback:""})});toast("Confirmed — thanks! ⭐");await loadOrders();$("content").innerHTML=ordersInner();}catch(e){toast(e.message);}
+}
+
+/* ---------- Ops Console (agency-only manual fulfillment) ---------- */
+async function loadOps(){
+  OPS_TOKEN=localStorage.getItem("fad_ops_token")||"";
+  try{[OPSORDERS,OPSSTATS]=await Promise.all([opsApi("/api/ops/orders"),opsApi("/api/ops/stats")]);}
+  catch(e){OPSORDERS=null;OPSERROR=e.message;}
+}
+let OPSERROR="";
+function opsHTML(){
+  const c=$("content");
+  if(!OPS_TOKEN){
+    c.innerHTML=` + "`" + `<div class="card" style="max-width:520px;margin:40px auto">
+      <h2 class="sec" style="margin-bottom:12px">🔐 Agency Ops Login</h2>
+      <div class="hint" style="margin-bottom:12px">This console shows internal checklists and lets you move client orders through the pipeline. Enter the OPS_TOKEN you set in the server environment.</div>
+      <div class="frow"><label>Ops token</label><input id="opsTok" type="password" placeholder="your secret ops token"></div>
+      <button class="btn" onclick="opsLogin()">Unlock Console</button></div>` + "`" + `;
+    return;
+  }
+  c.innerHTML='<div class="empty">Loading ops data…</div>';
+  loadOps().then(()=>{if(VIEW==="ops")c.innerHTML=opsInner();});
+}
+function opsLogin(){OPS_TOKEN=$("opsTok").value.trim();localStorage.setItem("fad_ops_token",OPS_TOKEN);render();}
+function opsLogout(){localStorage.removeItem("fad_ops_token");OPS_TOKEN="";render();}
+function opsInner(){
+  if(OPSORDERS===null)return '<div class="card empty">⛔ Ops auth failed: '+esc(OPSERROR||"unauthorized")+' — <a href="#" onclick="opsLogout();return false">re-enter token</a></div>';
+  const st=OPSSTATS||{byStatus:{}};
+  const queue=OPSORDERS.filter(o=>o.status!=="DELIVERED"&&o.status!=="COMPLETED"&&o.status!=="CANCELLED");
+  const done=OPSORDERS.filter(o=>o.status==="DELIVERED"||o.status==="COMPLETED");
+  const kpi=(l,v,s)=>` + "`" + `<div class="card kpi"><div class="lbl">${l}</div><div class="val">${v}</div><div class="sub">${s||""}</div></div>` + "`" + `;
+  return ` + "`" + `
+  <div class="grid kpis">
+    ${kpi("Open Orders",st.open||0,(st.overdue||0)+" overdue 🔴")}
+    ${kpi("Delivered",st.delivered||0,"lifetime")}
+    ${kpi("Pipeline Revenue",fmt$(st.revenue||0),"service fees")}
+    ${kpi("Avg Rating",(st.avgRating?st.avgRating.toFixed(1):"—")+" ⭐","client satisfaction")}
+  </div>
+  <div class="flexrow"><span class="hint">⚙️ Manual work happens here — clients only ever see the polished tracker. Tip: build the actual campaign in <b>Campaigns</b>/GHL first, then link its ID when delivering.</span>
+   <div class="spacer"></div><button class="btn ghost small" onclick="render()">⟳ Refresh</button>
+   <button class="btn ghost small" onclick="opsLogout()">🚪 Lock</button></div>
+  <h2 class="sec">Active Queue (${queue.length})</h2>
+  <div class="card" style="overflow:auto"><table><thead><tr><th>Ref / Client</th><th>Service</th><th>Prio</th><th>Status</th><th>SLA</th><th>Value</th><th></th></tr></thead><tbody>
+  ${queue.map(o=>` + "`" + `<tr><td><b>${esc(o.ref)}</b><div style="font-size:11px;color:var(--muted)">${esc(o.clientName)} · ${esc(o.clientCompany||"")}</div></td>
+    <td>${esc(svcByKey(o.serviceType).name)}</td>
+    <td><span class="badge ${o.priority==='URGENT'?'NEEDS_REAUTH':(o.priority==='HIGH'?'PAUSED':'DRAFT')}">${esc(o.priority)}</span></td>
+    <td><span class="badge PAUSED">${esc(STAGE_LABELS[o.status]||o.status)}</span></td>
+    <td>${oOverdue(o)?'<span class="roi-bad">OVERDUE</span>':'<span class="roi-good">'+oLeft(o)+'</span>'}</td>
+    <td>${fmt$(oSubtotal(o))}</td>
+    <td><button class="btn small" onclick="openOps('${esc(o.id)}')">Fulfill →</button></td></tr>` + "`" + `).join("")||'<tr><td colspan=7 class="empty">Queue clear 🎉</td></tr>'}
+  </tbody></table></div>
+  <h2 class="sec">Recent Deliveries (${done.length})</h2>
+  <div class="card" style="overflow:auto"><table><thead><tr><th>Ref</th><th>Client</th><th>Service</th><th>Delivered</th><th>Linked Campaign</th><th>Rating</th><th></th></tr></thead><tbody>
+  ${done.map(o=>` + "`" + `<tr><td><b>${esc(o.ref)}</b></td><td>${esc(o.clientName)}</td><td>${esc(svcByKey(o.serviceType).name)}</td>
+    <td>${o.deliveredAt?new Date(o.deliveredAt).toLocaleDateString():"—"}</td>
+    <td>${o.deliverableCampaignId?esc(campName(o.deliverableCampaignId)):"—"}</td>
+    <td>${o.rating?"⭐".repeat(o.rating):"—"}</td>
+    <td><button class="btn ghost small" onclick="openOps('${esc(o.id)}')">View</button></td></tr>` + "`" + `).join("")||'<tr><td colspan=7 class="empty">Nothing delivered yet.</td></tr>'}
+  </tbody></table></div>` + "`" + `;
+}
+function campName(id){const c=CAMPS.find(x=>x.id===id);return c?c.name:id;}
+function oSubtotal(o){return (o.items||[]).reduce((s,i)=>s+i.qty*i.unitPrice,0);}
+function oDue(o){return new Date(new Date(o.createdAt).getTime()+(o.slaHours||48)*3600e3);}
+function oOverdue(o){return !["DELIVERED","COMPLETED","CANCELLED"].includes(o.status)&&new Date()>oDue(o);}
+function oLeft(o){const ms=oDue(o)-new Date();const h=Math.max(0,Math.floor(ms/3600e3));return h>48?Math.round(h/24)+"d left":h+"h left";}
+
+let CUR_OPS=null;
+async function openOps(id){
+  CUR_OPS=id;let o;try{o=await opsApi("/api/ops/orders/"+id);}catch(e){toast(e.message);return;}
+  $("op_title").textContent=o.ref+" — "+svcByKey(o.serviceType).name+" ("+o.clientName+")";
+  const internal=(o.timeline||[]).filter(e=>e.internal).map(e=>` + "`" + `<div class="hint" style="background:rgba(251,191,36,.07);border:1px solid #f59e0b33;border-radius:8px;padding:8px;margin-top:6px">🔒 INTERNAL · ${esc(e.title)}: ${esc(e.message)}</div>` + "`" + `).join("");
+  const publicTl=(o.timeline||[]).filter(e=>!e.internal).map(e=>` + "`" + `<div class="tlrow"><div class="tldot"></div><div><b>${esc(e.title)}</b> <span style="font-size:11px;color:var(--muted)">${new Date(e.at).toLocaleString()}</span><div class="hint">${esc(e.message)}</div></div></div>` + "`" + `).join("");
+  $("op_body").innerHTML=` + "`" + `
+    <div class="hint"><b>Brief:</b> ${esc(o.requirements||"—")} ${(o.attachments||[]).map(a=>'<a href="'+esc(a)+'" target="_blank">📎'+esc(a.slice(0,30))+'</a>').join(" ")}</div>
+    ${internal}
+    <div class="f2" style="margin-top:12px">
+      <div class="frow"><label>Link GHL campaign (from Campaigns view)</label><select id="op_camp"><option value="">— none —</option>${CAMPS.map(c=>` + "`" + `<option value="${esc(c.id)}">${esc(c.name)} · ${esc(c.locationName)}</option>` + "`" + `).join("")}</select></div>
+      <div class="frow"><label>Priority / SLA</label><div class="hint">${esc(o.priority)} · ${o.slaHours}h — due ${oDue(o).toLocaleString()} ${oOverdue(o)?'🔴 OVERDUE':''}</div></div>
+    </div>
+    <div class="frow"><label>Delivery note (client sees this)</label><textarea id="op_note" rows="2" placeholder="Campaign 'X' is live with $Y/day budget, tracking verified…"></textarea></div>
+    <div class="frow"><label>Custom status message (optional)</label><input id="op_msg" placeholder="Overrides the auto-generated client message"></div>
+    <h2 class="sec" style="margin:10px 0 6px">Client-visible timeline</h2><div class="tlt">${publicTl}</div>` + "`" + `;
+  const nextBtn=$("op_next");
+  const idx=STAGE_ORDER.indexOf(o.status);
+  const nxt=idx>=0&&idx<STAGE_ORDER.length-2?STAGE_ORDER[idx+1]:null;
+  nextBtn.style.display=nxt?"":"none";
+  if(nxt)nextBtn.onclick=()=>opsAdvance(o.id,nxt);
+  $("op_deliver").style.display=(o.status!=="DELIVERED"&&o.status!=="COMPLETED"&&o.status!=="CANCELLED")?"":"none";
+  $("op_deliver").onclick=()=>opsAdvance(o.id,"DELIVERED");
+  $("op_cancel").style.display=(o.status==="COMPLETED"||o.status==="CANCELLED")?"none":"";
+  $("op_cancel").onclick=async()=>{const reason=prompt("Cancellation reason (client sees this):")||"";
+    try{await opsApi("/api/ops/orders/"+o.id+"/cancel",{method:"POST",body:JSON.stringify({reason})});toast("Cancelled");closeModal("opsModal");render();}catch(e){toast(e.message);}};
+  openModal("opsModal");
+}
+async function opsAdvance(id,to){
+  const body={status:to,message:$("op_msg")?$("op_msg").value:"",campaignId:$("op_camp")?$("op_camp").value:"",deliveryNote:$("op_note")?$("op_note").value:""};
+  try{await opsApi("/api/ops/orders/"+id+"/advance",{method:"POST",body:JSON.stringify(body)});
+    toast(to==="DELIVERED"?"Delivered — client portal updated ✔":"Moved to "+STAGE_LABELS[to]+" ✔");
+    closeModal("opsModal");await loadOrders();render();}
+  catch(e){toast(e.message);}
+}
+
 /* ---------- boot ---------- */
 (async()=>{try{await loadShell();await refreshAll();}catch(e){$("content").innerHTML='<div class="empty">Startup error: '+esc(e.message)+'</div>';}})();
 window.closeModal=closeModal;window.refreshAll=refreshAll;window.submitCampaign=submitCampaign;window.openDetail=openDetail;window.openNewCamp=openNewCamp;window.filterCamps=filterCamps;window.saveBrand=saveBrand;window.resetBrand=resetBrand;window.preset=preset;
+window.openOrderModal=openOrderModal;window.submitOrder=submitOrder;window.commentOrder=commentOrder;window.askTweak=askTweak;window.confirmDelivery=confirmDelivery;window.refreshOrdersNow=refreshOrdersNow;
+window.opsLogin=opsLogin;window.opsLogout=opsLogout;window.openOps=openOps;window.opsAdvance=opsAdvance;window.render=render;
 `
 
 const pageTail = `</script>
