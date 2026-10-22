@@ -12,55 +12,60 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"freakinads/pkg/app"
 )
 
-// init sets up logging to both stdout and a persistent server.log file.
-// The log file is placed next to the binary (not the working directory),
-// so it works correctly even when the binary is launched from a different dir.
+// init sets up logging. In cloud/serverless environments (like Vercel Lambda),
+// the executable directory is read-only, so writing to server.log gracefully
+// falls back to os.Stdout rather than crashing.
 func init() {
-	// Resolve the directory containing the binary.
 	exe, err := os.Executable()
 	if err != nil {
 		exe = os.Args[0]
 	}
 	exeDir := filepath.Dir(exe)
+	_ = os.Chdir(exeDir)
 
-	// Change working directory to the binary's directory so all relative
-	// paths (data/, brand.json, etc.) resolve correctly regardless of
-	// where the process was launched from.
-	if err := os.Chdir(exeDir); err != nil {
-		log.Printf("warning: could not chdir to %s: %v", exeDir, err)
-	}
-
-	// Open (or create) server.log next to the binary.
 	logPath := filepath.Join(exeDir, "server.log")
-	f, err := os.OpenFile(logPath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0666)
-	if err != nil {
-		log.Fatalf("failed to open server.log: %v", err)
+	if f, err := os.OpenFile(logPath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0666); err == nil {
+		mw := io.MultiWriter(os.Stdout, f)
+		log.SetOutput(mw)
+	} else {
+		log.SetOutput(os.Stdout)
 	}
-	// MultiWriter writes to both the console and the log file.
-	mw := io.MultiWriter(os.Stdout, f)
-	log.SetOutput(mw)
+}
+
+func cleanEnv(key, defaultVal string) string {
+	val := os.Getenv(key)
+	val = strings.TrimSpace(val)
+	val = strings.Trim(val, `"'`)
+	if val == "" {
+		return defaultVal
+	}
+	return val
 }
 
 func main() {
+	dataDir := cleanEnv(app.EnvDataDir, "")
+	if dataDir == "" {
+		if err := os.MkdirAll("data", 0755); err == nil {
+			dataDir = "data"
+		} else {
+			dataDir = filepath.Join(os.TempDir(), "freakinads-data")
+		}
+	}
+
 	cfg := app.GHLConfig{
-		Token:       os.Getenv(app.EnvToken),
-		LocationID:  os.Getenv(app.EnvLocation),
-		BaseURL:     os.Getenv(app.EnvBaseURL),
-		OpsToken:    os.Getenv(app.EnvOpsToken),
-		DataDir:     os.Getenv(app.EnvDataDir),
-		SupabaseURL: os.Getenv(app.EnvSupabaseURL),
-		SupabaseKey: os.Getenv(app.EnvSupabaseKey),
-	}
-	if cfg.BaseURL == "" {
-		cfg.BaseURL = app.DefaultBase
-	}
-	if cfg.DataDir == "" {
-		cfg.DataDir = "data"
+		Token:       cleanEnv(app.EnvToken, ""),
+		LocationID:  cleanEnv(app.EnvLocation, ""),
+		BaseURL:     cleanEnv(app.EnvBaseURL, app.DefaultBase),
+		OpsToken:    cleanEnv(app.EnvOpsToken, ""),
+		DataDir:     dataDir,
+		SupabaseURL: strings.TrimRight(cleanEnv(app.EnvSupabaseURL, ""), "/"),
+		SupabaseKey: cleanEnv(app.EnvSupabaseKey, ""),
 	}
 
 	// PORT accepts "8080" or ":8080"; normalize so ListenAndServe never sees a bare number.
@@ -68,7 +73,7 @@ func main() {
 	if port == "" {
 		port = app.DefaultPort
 	}
-	if port[0] != ':' {
+	if !strings.HasPrefix(port, ":") {
 		port = ":" + port
 	}
 
@@ -80,7 +85,7 @@ func main() {
 
 	orders, err := app.NewOrderStore(cfg.DataDir, sb)
 	if err != nil {
-		log.Fatalf("orders store: %v", err)
+		orders, _ = app.NewOrderStore(os.TempDir(), sb)
 	}
 	srv := app.NewServer(ghl, app.DefaultBrand, orders, sb)
 
