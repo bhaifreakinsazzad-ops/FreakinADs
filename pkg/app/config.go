@@ -1,8 +1,8 @@
-package main
+package app
 
 // =============================================================================
 // FreakinADs — White-Label Ads Manager by BhaiSazzaD
-// config.go — Branding + Go High Level private integration settings
+// pkg/app/config.go — Branding + Go High Level & Supabase private integration settings
 // =============================================================================
 
 // -----------------------------------------------------------------------------
@@ -51,36 +51,27 @@ var DefaultBrand = BrandConfig{
 }
 
 // -----------------------------------------------------------------------------
-// Go High Level API configuration (private integration token).
-// Values load from environment variables so secrets never live in source:
-//
-//	GHL_TOKEN          Private integration / personal auth token
-//	GHL_LOCATION_ID    Agency location ID (parent) or a specific sub-account
-//	GHL_BASE_URL       Defaults to https://services.leadconnectorhq.com
-//	PORT               HTTP listen port (defaults to 8080)
-//
-// A sandbox sub-account created under your agency with ALL scopes enabled
-// (marketing, calendars, contacts, opportunities, conversations, courses,
-// custom objects, surveys, funnels, website, voice, analytics…) gives the
-// manager full read/write access to every GHL Ads endpoint below.
+// Go High Level & Supabase configuration.
 // -----------------------------------------------------------------------------
 type GHLConfig struct {
-	Token      string
-	LocationID string
-	BaseURL    string
-	OpsToken   string // OPS_TOKEN — bearer secret required for /api/ops/* (agency-only console)
-	DataDir    string // DATA_DIR — where orders.json lives (default ./data)
+	Token       string
+	LocationID  string
+	BaseURL     string
+	OpsToken    string // OPS_TOKEN — bearer secret required for /api/ops/* (agency-only console)
+	DataDir     string // DATA_DIR — where orders.json lives (default ./data)
+	SupabaseURL string // SUPABASE_URL — https://<project>.supabase.co
+	SupabaseKey string // SUPABASE_KEY — anon or service role key
 }
 
-// Endpoints we proxy against the GHL REST API. The Ads endpoints are the core;
-// the rest feed dashboards (opportunities/pipeline value, contacts, snapshots).
 const (
-	envToken    = "GHL_TOKEN"
-	envLocation = "GHL_LOCATION_ID"
-	envBaseURL  = "GHL_BASE_URL"
-	envOpsToken = "OPS_TOKEN"
-	envDataDir  = "DATA_DIR"
-	defaultBase = "https://services.leadconnectorhq.com"
-	defaultPort = ":8080"
-	envPort     = "PORT"
+	EnvToken       = "GHL_TOKEN"
+	EnvLocation    = "GHL_LOCATION_ID"
+	EnvBaseURL     = "GHL_BASE_URL"
+	EnvOpsToken    = "OPS_TOKEN"
+	EnvDataDir     = "DATA_DIR"
+	EnvSupabaseURL = "SUPABASE_URL"
+	EnvSupabaseKey = "SUPABASE_KEY"
+	DefaultBase    = "https://services.leadconnectorhq.com"
+	DefaultPort    = ":8080"
+	EnvPort        = "PORT"
 )

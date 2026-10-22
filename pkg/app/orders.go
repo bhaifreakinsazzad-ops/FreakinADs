@@ -1,20 +1,8 @@
-package main
+package app
 
 // =============================================================================
-// FreakinADs — orders.go : Client Request Engine (the "automated-looking,
-// manually-fulfilled" white-label service system).
-//
-//   CLIENTS SEE : branded portal -> submit custom ad request -> live progress
-//                 tracker, ETA, status updates & delivery notes. Looks fully
-//                 automatic.
-//   YOU (AGENCY)SEE : Ops Console -> queue by priority -> claim order ->
-//                 move through SLA stages -> each stage transition is logged
-//                 into a client-visible timeline -> mark delivered -> the
-//                 campaign you built in GHL Ads Manager is linked as the
-//                 deliverable and shows LIVE stats inside the client ticket.
-//
-// Persistence: JSON file (data/orders.json) with atomic writes + fsync so a
-// crash never corrupts an in-flight order.
+// FreakinADs — pkg/app/orders.go : Client Request Engine
+// Supports both local JSON (atomic write + fsync) and cloud Supabase syncing.
 // =============================================================================
 
 import (
@@ -209,13 +197,19 @@ type OrderStore struct {
 	seq     int64
 	catalog []ServiceDef
 	saveErr error
+	sb      *SupabaseClient
 }
 
-func NewOrderStore(dir string) (*OrderStore, error) {
+func NewOrderStore(dir string, sb ...*SupabaseClient) (*OrderStore, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return nil, err
+		// On read-only systems (like Vercel lambda outside /tmp), ignore error if dir is inaccessible
 	}
 	st := &OrderStore{path: filepath.Join(dir, "orders.json"), orders: map[string]*Order{}, catalog: DefaultCatalog()}
+	if len(sb) > 0 && sb[0] != nil && sb[0].IsConfigured() {
+		st.sb = sb[0]
+	}
+
+	// 1. Try loading from local disk
 	data, err := os.ReadFile(st.path)
 	if err == nil && len(data) > 0 {
 		var dump struct {
@@ -227,7 +221,27 @@ func NewOrderStore(dir string) (*OrderStore, error) {
 			st.seq = dump.Seq
 		}
 	}
+
+	// 2. If Supabase is connected, load/merge remote orders
+	if st.sb != nil {
+		if remote, err := st.sb.LoadOrders(); err == nil && len(remote) > 0 {
+			for id, ro := range remote {
+				if existing, ok := st.orders[id]; !ok || ro.UpdatedAt.After(existing.UpdatedAt) {
+					st.orders[id] = ro
+				}
+			}
+		}
+	}
+
 	return st, nil
+}
+
+func (st *OrderStore) syncOrderSupabase(o *Order) {
+	if st.sb != nil && st.sb.IsConfigured() && o != nil {
+		go func(orderCopy Order) {
+			_ = st.sb.SaveOrder(&orderCopy)
+		}(*o)
+	}
 }
 
 func (st *OrderStore) saveLocked() {
@@ -355,6 +369,7 @@ func (st *OrderStore) Create(in NewOrderReq) (*Order, string, error) {
 	// Internal note: what YOU actually need to do. Hidden from client.
 	st.addEventLocked(o, StNew, "Ops intake checklist", intakeChecklist(svc, o), "system", true, nil)
 	st.saveLocked()
+	st.syncOrderSupabase(o)
 	st.mu.Unlock()
 	return o, svc.AutoReply, nil
 }
@@ -477,6 +492,7 @@ func (st *OrderStore) Advance(id, to, actorMsg string, data map[string]any) (*Or
 		}
 	}
 	st.saveLocked()
+	st.syncOrderSupabase(o)
 	_ = prev
 	return o, nil
 }
@@ -517,6 +533,7 @@ func (st *OrderStore) Cancel(id, reason string) (*Order, error) {
 	}
 	st.addEventLocked(o, StCancelled, "Cancelled", reason, "agency", false, nil)
 	st.saveLocked()
+	st.syncOrderSupabase(o)
 	return o, nil
 }
 
@@ -541,6 +558,7 @@ func (st *OrderStore) ClientComment(id, msg string) (*Order, error) {
 		st.addEventLocked(o, StInProgress, "Rework started", "Tweak request accepted — back into production.", "agency", true, nil)
 	}
 	st.saveLocked()
+	st.syncOrderSupabase(o)
 	return o, nil
 }
 
@@ -564,6 +582,7 @@ func (st *OrderStore) RateAndClose(id string, rating int, feedback string) (*Ord
 	o.UpdatedAt = time.Now().UTC()
 	st.addEventLocked(o, StCompleted, "Confirmed ⭐", fmt.Sprintf("Client confirmed delivery (%d/5). %s", rating, feedback), "client", false, nil)
 	st.saveLocked()
+	st.syncOrderSupabase(o)
 	return o, nil
 }
 

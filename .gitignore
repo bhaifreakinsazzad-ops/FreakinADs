@@ -1,4 +1,7 @@
 *.log
 freakinads
+freakinads.exe
+*.pid
 .env
+freakinads.env
 data/

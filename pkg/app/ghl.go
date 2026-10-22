@@ -1,4 +1,4 @@
-package main
+package app
 
 // =============================================================================
 // FreakinADs — ghl.go : Go High Level API client (private integration token)
