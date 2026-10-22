@@ -6,6 +6,7 @@ package app
 // =============================================================================
 
 import (
+	_ "embed"
 	"encoding/json"
 	"log"
 	"net/http"
@@ -14,6 +15,9 @@ import (
 	"sync"
 	"time"
 )
+
+//go:embed payment-qr.jpg
+var paymentQRBytes []byte
 
 type Server struct {
 	ghl    *GHLClient
@@ -70,6 +74,14 @@ func (s *Server) Routes() http.Handler {
 
 	// --- Connection status ---
 	mux.HandleFunc("/api/status", methodGuard(map[string]http.HandlerFunc{"GET": s.handleStatus}))
+
+	// --- Payment QR code endpoint (Bangla QR / Pathao Pay) ---
+	mux.HandleFunc("/api/payment-qr", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "image/jpeg")
+		w.Header().Set("Cache-Control", "public, max-age=86400")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(paymentQRBytes)
+	})
 
 	// --- Agency locations (sub-accounts / clients) ---
 	mux.HandleFunc("/api/locations", methodGuard(map[string]http.HandlerFunc{"GET": s.handleLocations}))
@@ -200,6 +212,13 @@ func (s *Server) opsOrderRouter(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, o) // full view incl. internal events
 	case len(parts) == 2 && parts[1] == "advance" && r.Method == http.MethodPost:
 		s.handleOpsAdvance(w, r, id)
+	case len(parts) == 2 && parts[1] == "verify-payment" && r.Method == http.MethodPost:
+		o, err := s.orders.VerifyPayment(id)
+		if err != nil {
+			writeErr(w, 400, err.Error())
+			return
+		}
+		writeJSON(w, 200, o)
 	case len(parts) == 2 && parts[1] == "cancel" && r.Method == http.MethodPost:
 		var body struct {
 			Reason string `json:"reason"`
@@ -351,6 +370,22 @@ func (s *Server) orderItemRouter(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		o, err := s.orders.RateAndClose(id, body.Rating, body.Feedback)
+		if err != nil {
+			writeErr(w, 400, err.Error())
+			return
+		}
+		writeJSON(w, 200, o.PublicView())
+	case len(parts) == 2 && parts[1] == "payment" && r.Method == http.MethodPost:
+		var body struct {
+			TransactionID string  `json:"transactionId"`
+			SenderPhone   string  `json:"senderPhone"`
+			AmountBDT     float64 `json:"amountBdt"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			writeErr(w, 400, "invalid payload")
+			return
+		}
+		o, err := s.orders.SubmitPayment(id, body.TransactionID, body.SenderPhone, body.AmountBDT)
 		if err != nil {
 			writeErr(w, 400, err.Error())
 			return

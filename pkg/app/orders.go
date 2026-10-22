@@ -94,6 +94,11 @@ type Order struct {
 	RevisionCount         int             `json:"revisionCount"`
 	Rating                int             `json:"rating,omitempty"` // client 1-5 after completion
 	Feedback              string          `json:"feedback,omitempty"`
+	PaymentMethod         string          `json:"paymentMethod,omitempty"` // "bangla_qr" | "invoice" | "wallet"
+	PaymentStatus         string          `json:"paymentStatus,omitempty"` // "UNPAID" | "PENDING_VERIFICATION" | "PAID"
+	TransactionID         string          `json:"transactionId,omitempty"` // TrxID from Pathao Pay / bKash / Nagad / Bank
+	SenderPhone           string          `json:"senderPhone,omitempty"`   // Sender phone or account
+	AmountBDT             float64         `json:"amountBdt,omitempty"`     // Amount in Bangladeshi Taka
 }
 
 // Totals ---------------------------------------------------------------
@@ -351,6 +356,15 @@ func (st *OrderStore) Create(in NewOrderReq) (*Order, string, error) {
 	}
 
 	now := time.Now().UTC()
+	payMethod := in.PaymentMethod
+	if payMethod == "" {
+		payMethod = "bangla_qr"
+	}
+	payStatus := "UNPAID"
+	if strings.TrimSpace(in.TransactionID) != "" {
+		payStatus = "PENDING_VERIFICATION"
+	}
+
 	o := &Order{
 		ID: genID(), Ref: genRef(),
 		ClientName:    strings.TrimSpace(in.ClientName),
@@ -361,11 +375,19 @@ func (st *OrderStore) Create(in NewOrderReq) (*Order, string, error) {
 		Budget: in.Budget, Currency: orDefault(in.Currency, "USD"),
 		Items: items, Requirements: in.Requirements, Attachments: in.Attachments,
 		Status: StNew, CreatedAt: now, UpdatedAt: now,
-		SLAHours: SLAHours[prio],
+		SLAHours:      SLAHours[prio],
+		PaymentMethod: payMethod,
+		PaymentStatus: payStatus,
+		TransactionID: strings.TrimSpace(in.TransactionID),
+		SenderPhone:   strings.TrimSpace(in.SenderPhone),
+		AmountBDT:     in.AmountBDT,
 	}
 	st.mu.Lock()
 	st.orders[o.ID] = o
 	st.addEventLocked(o, StNew, "Order placed", "Client submitted "+svc.Name+" via the portal.", "client", false, nil)
+	if o.TransactionID != "" {
+		st.addEventLocked(o, StNew, "Payment submitted via Bangla QR", fmt.Sprintf("Client submitted Transaction ID: %s (Sender: %s, ৳%.2f BDT). Awaiting agency verification.", o.TransactionID, o.SenderPhone, o.AmountBDT), "client", false, nil)
+	}
 	// Internal note: what YOU actually need to do. Hidden from client.
 	st.addEventLocked(o, StNew, "Ops intake checklist", intakeChecklist(svc, o), "system", true, nil)
 	st.saveLocked()
@@ -586,6 +608,48 @@ func (st *OrderStore) RateAndClose(id string, rating int, feedback string) (*Ord
 	return o, nil
 }
 
+// SubmitPayment allows client to submit/update their Bangla QR Transaction ID
+func (st *OrderStore) SubmitPayment(id, trxID, senderPhone string, amountBDT float64) (*Order, error) {
+	st.mu.Lock()
+	defer st.mu.Unlock()
+	o, ok := st.orders[id]
+	if !ok {
+		return nil, fmt.Errorf("order not found")
+	}
+	trxID = strings.TrimSpace(trxID)
+	if trxID == "" {
+		return nil, fmt.Errorf("transaction ID cannot be empty")
+	}
+	o.TransactionID = trxID
+	o.SenderPhone = strings.TrimSpace(senderPhone)
+	o.PaymentMethod = "bangla_qr"
+	o.PaymentStatus = "PENDING_VERIFICATION"
+	if amountBDT > 0 {
+		o.AmountBDT = amountBDT
+	}
+	o.UpdatedAt = time.Now().UTC()
+	st.addEventLocked(o, o.Status, "Payment submitted via Bangla QR", fmt.Sprintf("Client submitted Transaction ID: %s (Sender: %s, ৳%.2f BDT). Awaiting agency verification.", o.TransactionID, o.SenderPhone, o.AmountBDT), "client", false, nil)
+	st.saveLocked()
+	st.syncOrderSupabase(o)
+	return o, nil
+}
+
+// VerifyPayment allows agency operator to confirm verified receipt of payment
+func (st *OrderStore) VerifyPayment(id string) (*Order, error) {
+	st.mu.Lock()
+	defer st.mu.Unlock()
+	o, ok := st.orders[id]
+	if !ok {
+		return nil, fmt.Errorf("order not found")
+	}
+	o.PaymentStatus = "PAID"
+	o.UpdatedAt = time.Now().UTC()
+	st.addEventLocked(o, o.Status, "Payment verified ✅", fmt.Sprintf("Agency confirmed receipt of payment (TrxID: %s).", o.TransactionID), "agency", false, nil)
+	st.saveLocked()
+	st.syncOrderSupabase(o)
+	return o, nil
+}
+
 // Stats powers the ops KPI strip.
 type StoreStats struct {
 	Total     int            `json:"total"`
@@ -649,6 +713,10 @@ type NewOrderReq struct {
 	Requirements  string      `json:"requirements"`
 	Attachments   []string    `json:"attachments"`
 	Items         []OrderItem `json:"items"`
+	PaymentMethod string      `json:"paymentMethod"`
+	TransactionID string      `json:"transactionId"`
+	SenderPhone   string      `json:"senderPhone"`
+	AmountBDT     float64     `json:"amountBdt"`
 }
 
 type ListFilter struct {
