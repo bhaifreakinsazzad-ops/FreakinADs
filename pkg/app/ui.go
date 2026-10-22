@@ -313,7 +313,6 @@ h2.sec{font-size:14px;text-transform:uppercase;letter-spacing:1.2px;color:var(--
 
 <div class="toast" id="toast"></div>
 
-<script>window.__BRAND__=JSON.parse(document.getElementById("branddata").textContent);applyBrand(window.__BRAND__);</script>
 <script type="application/json" id="branddata">@@BRANDJSON@@</script>
 <script>`
 
@@ -327,37 +326,69 @@ const $=id=>document.getElementById(id);
 const fmt$=(n)=>"$"+Number(n||0).toLocaleString(undefined,{maximumFractionDigits:2});
 const fmtN=(n)=>Number(n||0).toLocaleString();
 const esc=(s)=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-async function api(path,opts={}){const r=await fetch(path,{headers:{"Content-Type":"application/json"},...opts});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j;}
-async function opsApi(path,opts={}){opts.headers={"Content-Type":"application/json","X-Ops-Token":OPS_TOKEN,...(opts.headers||{})};const r=await fetch(path,opts);const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j;}
-function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600);}
-function openModal(id){$(id).classList.add("open");popModal(id);}function closeModal(id){$(id).classList.remove("open")}
+async function api(path,opts={}){
+  const ctrl=new AbortController();
+  const tid=setTimeout(()=>ctrl.abort(),12000);
+  try{
+    const r=await fetch(path,{headers:{"Content-Type":"application/json"},signal:ctrl.signal,...opts});
+    clearTimeout(tid);
+    const j=await r.json();
+    if(!r.ok)throw new Error(j.error||r.status);
+    return j;
+  }catch(err){
+    clearTimeout(tid);
+    throw err;
+  }
+}
+async function opsApi(path,opts={}){opts.headers={"Content-Type":"application/json","X-Ops-Token":OPS_TOKEN,...(opts.headers||{})};return api(path,opts);}
+function toast(msg){const t=$("toast");if(!t)return;t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600);}
+function openModal(id){const el=$(id);if(el)el.classList.add("open");popModal(id);}function closeModal(id){const el=$(id);if(el)el.classList.remove("open")}
 function roiClass(v){return v>=10?"roi-good":v>=4?"roi-mid":"roi-bad";}
 
-function applyBrand(b){BRAND=b;document.title=b.name+" — Ads Manager";
-  $("brandName").textContent=b.name;$("brandTag").textContent=b.tagline;$("logoMark").textContent=b.logoText||b.name.slice(0,2);
-  $("railFoot").innerHTML=` + "`" + `<b>${esc(b.owner)}</b><br>${esc(b.resaleNote)}<br><a href="${esc(b.websiteUrl)}" target="_blank">${esc(b.domain)}</a><br>v${esc(b.version)} · ${esc(b.supportEmail)}` + "`" + `;
+function applyBrand(b){if(!b)return;BRAND=b;document.title=b.name+" — Ads Manager";
+  const bn=$("brandName");if(bn)bn.textContent=b.name;
+  const bt=$("brandTag");if(bt)bt.textContent=b.tagline;
+  const lm=$("logoMark");if(lm)lm.textContent=b.logoText||(b.name?b.name.slice(0,2):"FA");
+  const rf=$("railFoot");if(rf)rf.innerHTML=` + "`" + `<b>${esc(b.owner)}</b><br>${esc(b.resaleNote)}<br><a href="${esc(b.websiteUrl)}" target="_blank">${esc(b.domain)}</a><br>v${esc(b.version)} · ${esc(b.supportEmail)}` + "`" + `;
   const root=document.documentElement.style;
-  root.setProperty("--primary",b.primaryColor);root.setProperty("--accent",b.accentColor);
-  root.setProperty("--sidebar",b.sidebarBg);root.setProperty("--bg",b.backgroundColor);
-  root.setProperty("--surface",b.surfaceColor);root.setProperty("--text",b.textColor);root.setProperty("--muted",b.mutedColor);}
+  if(b.primaryColor)root.setProperty("--primary",b.primaryColor);
+  if(b.accentColor)root.setProperty("--accent",b.accentColor);
+  if(b.sidebarBg)root.setProperty("--sidebar",b.sidebarBg);
+  if(b.backgroundColor)root.setProperty("--bg",b.backgroundColor);
+  if(b.surfaceColor)root.setProperty("--surface",b.surfaceColor);
+  if(b.textColor)root.setProperty("--text",b.textColor);
+  if(b.mutedColor)root.setProperty("--muted",b.mutedColor);}
+try{const bd=$("branddata");if(bd&&bd.textContent){BRAND=JSON.parse(bd.textContent);applyBrand(BRAND);}}catch(_){}
 
 async function loadShell(){
-  BRAND=await api("/api/brand");applyBrand(BRAND);
-  STATUS=await api("/api/status");
-  const p=$("connPill");p.textContent=STATUS.connected?"● LIVE · GHL":"● DEMO MODE";p.className="pill "+(STATUS.connected?"live":"demo");
-  LOCS=await api("/api/locations");
-  const sel=$("locSel");sel.innerHTML='<option value="">All Clients (Agency)</option>'+LOCS.map(l=>` + "`" + `<option value="${esc(l.id)}">${esc(l.name)}</option>` + "`" + `).join("");
-  sel.onchange=refreshAll;
+  try{BRAND=await api("/api/brand");applyBrand(BRAND);}catch(e){console.warn(e);}
+  try{
+    STATUS=await api("/api/status");
+    const p=$("connPill");if(p){p.textContent=STATUS.connected?"● LIVE · GHL":"● DEMO MODE";p.className="pill "+(STATUS.connected?"live":"demo");}
+  }catch(e){console.warn(e);}
+  try{
+    LOCS=await api("/api/locations");
+    const sel=$("locSel");if(sel){sel.innerHTML='<option value="">All Clients (Agency)</option>'+(LOCS||[]).map(l=>` + "`" + `<option value="${esc(l.id)}">${esc(l.name)}</option>` + "`" + `).join("");
+    sel.onchange=refreshAll;}
+  }catch(e){console.warn(e);}
 }
 
 async function refreshAll(){
   const q=locQ();
   try{
-    [CAMPS,ACCOUNTS,SNAPSHOTS]=await Promise.all([api("/api/campaigns"+q),api("/api/adaccounts"+q),api("/api/snapshots"+q)]);
+    const [c,a,s]=await Promise.allSettled([api("/api/campaigns"+q),api("/api/adaccounts"+q),api("/api/snapshots"+q)]);
+    CAMPS=c.status==="fulfilled"&&Array.isArray(c.value)?c.value:[];
+    ACCOUNTS=a.status==="fulfilled"&&Array.isArray(a.value)?a.value:[];
+    SNAPSHOTS=s.status==="fulfilled"&&Array.isArray(s.value)?s.value:[];
   }catch(e){toast("API error: "+e.message);}
-  render();
+  try{
+    render();
+  }catch(err){
+    console.error("render error:",err);
+    const c=$("content");if(c)c.innerHTML='<div class="card"><h3>Display error</h3><p class="hint">'+esc(err.message)+'</p><button class="btn small" onclick="refreshAll()">Retry</button></div>';
+  }
 }
-function locQ(){const v=$("locSel").value;return v?("?location="+encodeURIComponent(v)):"";}
+function locQ(){const el=$("locSel");const v=el?el.value:"";return v?("?location="+encodeURIComponent(v)):"";}
 
 document.querySelectorAll(".navbtn").forEach(b=>b.onclick=()=>{VIEW=b.dataset.view;
   document.querySelectorAll(".navbtn").forEach(x=>x.classList.toggle("active",x===b));render();});
@@ -755,7 +786,7 @@ function orderCard(o){
     <div class="tracker">${steps}</div>
     <div class="bar-wrap"><div class="bar" style="width:${stagePct(o.status)}%"></div></div>
     ${o.requirements?'<div class="hint" style="margin-top:8px"><b>Your brief:</b> '+esc(o.requirements)+'</div>':''}
-    ${o.transactionId?` + "`" + `<div class="hint" style="margin-top:6px;font-size:12px"><b>Payment Info:</b> TrxID <code>${esc(o.transactionId)}</code> (Sender: ${esc(o.senderPhone||'—')}) · Method: ${esc(o.paymentMethod||'bangla_qr')} ${o.amountBdt?' · ৳'+o.amountBdt.toLocaleString()+' BDT':''}</div>` + "`" + `:''}` + "`" + `;
+    ${o.transactionId?` + "`" + `<div class="hint" style="margin-top:6px;font-size:12px"><b>Payment Info:</b> TrxID <code>${esc(o.transactionId)}</code> (Sender: ${esc(o.senderPhone||'—')}) · Method: ${esc(o.paymentMethod||'bangla_qr')} ${o.amountBdt?' · ৳'+o.amountBdt.toLocaleString()+' BDT':''}</div>` + "`" + `:''}
     ${deliv}
     <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Activity timeline (${(o.timeline||[]).length})</summary><div class="tlt">${tl}</div></details>
     <div class="flexrow" style="margin-top:8px"><input id="cm_${esc(o.id)}" placeholder="Message the team / add details…" style="flex:1">
@@ -1096,7 +1127,16 @@ function walletHTML(){
 }
 
 /* ---------- boot ---------- */
-(async()=>{try{await loadShell();await refreshAll();}catch(e){$("content").innerHTML='<div class="empty">Startup error: '+esc(e.message)+'</div>';}})();
+(async()=>{
+  try{
+    await loadShell();
+    await refreshAll();
+  }catch(e){
+    console.error("Startup error:",e);
+    const c=$("content");
+    if(c)c.innerHTML='<div class="empty"><b>Could not load data</b><div class="hint" style="margin-top:8px">'+esc(e.message||e)+'</div><div style="margin-top:14px"><button class="btn small" onclick="refreshAll()">Retry</button></div></div>';
+  }
+})();
 window.closeModal=closeModal;window.refreshAll=refreshAll;window.submitCampaign=submitCampaign;window.openDetail=openDetail;window.openNewCamp=openNewCamp;window.filterCamps=filterCamps;window.saveBrand=saveBrand;window.resetBrand=resetBrand;window.preset=preset;
 window.openOrderModal=openOrderModal;window.submitOrder=submitOrder;window.commentOrder=commentOrder;window.askTweak=askTweak;window.confirmDelivery=confirmDelivery;window.refreshOrdersNow=refreshOrdersNow;
 window.opsLogin=opsLogin;window.opsLogout=opsLogout;window.openOps=openOps;window.opsAdvance=opsAdvance;window.render=render;
