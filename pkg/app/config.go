@@ -1,7 +1,8 @@
 package app
 
 // =============================================================================
-// FreakinADs — White-Label Ads Manager by BhaiSazzaD
+// FreakinADs — Universal Ads Manager by Hoooplaaa Incorporated
+// Developed & Powered by NotRealEngine, LLC & BhaiSazzaD
 // pkg/app/config.go — Branding + Go High Level & Supabase private integration settings
 // =============================================================================
 

@@ -1,4 +1,16 @@
-# ⚡ FreakinADs — White-Label Ads Manager for GoHighLevel
+# ⚡ FreakinADs — Universal Ads Manager
+
+> **Official Live Platform:** [https://freakinads.hoooplaaa.space](https://freakinads.hoooplaaa.space)  
+> **Agency Owner:** **Hoooplaaa Incorporated** · *Digital Sales & Marketing Agency* ([https://hoooplaaa.space](https://hoooplaaa.space))  
+> **AI Technology Provider:** **Hamoodi SyntheTech Intelligence**  
+> **Developed & Powered By:** **NotRealEngine, LLC & BhaiSazzaD**  
+> **Support:** [hoooplaaaincorporated@gmail.com](mailto:hoooplaaaincorporated@gmail.com) · `+8801778307704`  
+> **GitHub Repository:** [https://github.com/bhaifreakinsazzad-ops/FreakinADs](https://github.com/bhaifreakinsazzad-ops/FreakinADs)  
+> **Production Vercel:** [https://vercel.com/notrealengine/freakinads](https://vercel.com/notrealengine/freakinads)  
+> **Supabase Cloud Database:** `https://zggbcdhpfyrsuiqmfhzh.supabase.co`
+
+---
+
 
 ## Quick Start (Development)
 
@@ -101,7 +113,7 @@ Edit `brand.json` via the UI (**My Branding** tab) or manually replace the file.
 
 Feel free to raise an issue if you need Docker or Linux systemd examples.
 
-**Agency Ad Command Center · by BhaiSazzaD**
+**Agency Ad Command Center · by Hoooplaaa Incorporated · Developed & Powered by NotRealEngine, LLC & BhaiSazzaD**
 
 A single-binary Go web app that sits on top of your GoHighLevel agency account
 (private integration token) and gives you a fully branded, resellable Ads
