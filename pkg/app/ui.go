@@ -42,7 +42,7 @@ var hexColorRx = regexp.MustCompile(`^#[0-9a-fA-F]{3,8}$`)
 
 func sanitizeHex(c string) string {
 	if !hexColorRx.MatchString(c) {
-		return "#7C3AED"
+		return "#A855F7"
 	}
 	return c
 }
@@ -61,8 +61,21 @@ const shellHTML = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>@@NAME@@ — Ads Manager</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>@@EMOJI@@</text></svg>">
+<title>@@NAME@@ — Universal Ads Manager</title>
+<meta name="description" content="FreakinADs — Universal Ads Manager. Launch Google, Meta, TikTok & LinkedIn campaigns with Zero-Login Puter.js v2 AI Studio, GoHighLevel attribution & Bangla QR OCR.">
+<meta name="theme-color" content="#151B28">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="@@NAME@@ — Universal Ads Manager">
+<meta property="og:title" content="@@NAME@@ — Universal Ads Manager · Autonomous AI Ad Command Center">
+<meta property="og:description" content="Multi-channel AI Ad Studio, 1080p Creative & Voiceover Generator, Live 6-Stage Order Tracker, GoHighLevel ROAS Attribution & Instant Bangla QR OCR.">
+<meta property="og:image" content="https://freakinads.hoooplaaa.space/og-image.jpg">
+<meta property="og:url" content="https://freakinads.hoooplaaa.space">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="@@NAME@@ — Universal Ads Manager">
+<meta name="twitter:description" content="Launch high-ROAS Google, Meta, TikTok & LinkedIn ad campaigns with Zero-Login AI Studio & live GHL attribution.">
+<meta name="twitter:image" content="https://freakinads.hoooplaaa.space/og-image.jpg">
+<link rel="icon" type="image/jpeg" href="/api/brand-logo">
+<link rel="apple-touch-icon" href="/api/brand-logo">
 <!-- anime.js — Choreography, SVG & Timeline Engine -->
 <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
 <!-- three.js — Interactive 3D WebGL Ad Attribution Globe & GPU Nebula Engine -->
@@ -183,7 +196,15 @@ const shellBodyHTML = `
 <canvas id="bgWebGL" aria-hidden="true"></canvas>
 <div id="app">
   <aside class="rail">
-    <div class="logo"><div class="mark" id="logoMark">F!</div><div><div class="nm" id="brandName">…</div><div class="tg" id="brandTag">…</div></div></div>
+    <div class="logo">
+      <div class="mark" id="logoMark" style="width:44px;height:44px;border-radius:12px;padding:1.5px;background:linear-gradient(135deg,#38BDF8,#A855F7,#FF7E5F)">
+        <img src="/api/brand-logo" alt="FreakinADs — Universal Ads Manager" width="41" height="41" fetchpriority="high" style="width:100%;height:100%;object-fit:cover;border-radius:10.5px;display:block">
+      </div>
+      <div>
+        <div class="nm" id="brandName">Freakin<span class="brand-ads-grad">ADs</span></div>
+        <div class="tg" id="brandTag" style="letter-spacing:.14em;text-transform:uppercase;color:#7DD3FC;font-weight:700;font-size:9.5px">UNIVERSAL ADS MANAGER</div>
+      </div>
+    </div>
     <div style="font-size:9.5px;font-weight:800;letter-spacing:1.1px;color:var(--muted);padding:4px 12px 2px;text-transform:uppercase">Client Growth Suite</div>
     <button class="navbtn active" data-view="dashboard">📊 Dashboard</button>
     <button class="navbtn" data-view="aistudio">✨ AI Ad Studio <span class="pill" style="font-size:9px;padding:2px 6px;margin-left:auto;color:#4ade80;border-color:#22c55e44;background:#22c55e14">FREE AI</span></button>
@@ -303,7 +324,7 @@ const shellBodyHTML = `
       <div id="bangla_qr_box" style="margin-top:10px;padding:12px;background:rgba(0,0,0,.3);border-radius:10px;border:1px solid rgba(255,255,255,.06)">
         <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center">
           <div style="background:#fff;padding:6px;border-radius:10px;display:inline-block;box-shadow:0 6px 20px rgba(0,0,0,.5);flex-shrink:0">
-            <img src="/api/payment-qr" alt="Bangla QR" style="width:125px;height:125px;display:block;border-radius:6px;object-fit:cover">
+            <img src="/api/payment-qr" alt="Bangla QR" width="125" height="125" fetchpriority="low" style="width:125px;height:125px;display:block;border-radius:6px;object-fit:cover">
           </div>
           <div style="flex:1;min-width:200px;font-size:12px;line-height:1.5">
             <div style="font-weight:700;color:#EDE9FE;font-size:13px;margin-bottom:2px">Scan &amp; Pay with Any Bangladeshi App</div>
@@ -345,7 +366,7 @@ const shellBodyHTML = `
   <h3>⚡ Scan &amp; Pay via Bangla QR</h3>
   <div class="hint" style="margin-bottom:12px">Works with <b>Pathao Pay, bKash, Nagad, Rocket</b>, and all Bangladeshi bank apps.</div>
   <div style="background:#fff;padding:8px;border-radius:12px;margin:0 auto 12px;width:fit-content;box-shadow:0 8px 24px rgba(0,0,0,.5)">
-    <img src="/api/payment-qr" alt="Bangla QR" style="width:180px;height:180px;display:block;border-radius:8px;object-fit:cover">
+    <img src="/api/payment-qr" alt="Bangla QR" width="180" height="180" fetchpriority="low" style="width:180px;height:180px;display:block;border-radius:8px;object-fit:cover">
   </div>
   <div id="pay_modal_amount" style="text-align:center;font-size:14.5px;font-weight:800;color:#4ADE80;margin-bottom:12px"></div>
   <input type="hidden" id="p_order_id">
@@ -454,10 +475,24 @@ function toast(msg){const t=$("toast");if(!t)return;t.textContent=msg;t.classLis
 function openModal(id){const el=$(id);if(el)el.classList.add("open");popModal(id);}function closeModal(id){const el=$(id);if(el)el.classList.remove("open")}
 function roiClass(v){return v>=10?"roi-good":v>=4?"roi-mid":"roi-bad";}
 
-function applyBrand(b){if(!b)return;BRAND=b;document.title=b.name+" — Ads Manager";
-  const bn=$("brandName");if(bn)bn.textContent=b.name;
-  const bt=$("brandTag");if(bt)bt.textContent=b.tagline;
-  const lm=$("logoMark");if(lm)lm.textContent=b.logoText||(b.name?b.name.slice(0,2):"FA");
+function formatBrandWordmark(name){
+  const n=String(name||"FreakinADs");
+  if(/ads$/i.test(n)&&n.length>3){
+    return esc(n.slice(0,-3))+'<span class="brand-ads-grad">'+esc(n.slice(-3))+'</span>';
+  }
+  return esc(n);
+}
+function applyBrand(b){if(!b)return;BRAND=b;document.title=b.name+" — "+(b.tagline||"Universal Ads Manager");
+  const bn=$("brandName");if(bn)bn.innerHTML=formatBrandWordmark(b.name);
+  const bt=$("brandTag");if(bt)bt.textContent=(b.tagline||"UNIVERSAL ADS MANAGER").toUpperCase();
+  const lm=$("logoMark");
+  if(lm){
+    if(b.name==="FreakinADs"||!b.logoText||b.logoText==="∞↗"||b.logoText==="F!ADs"){
+      lm.innerHTML='<img src="/api/brand-logo" alt="'+esc(b.name)+' Logo" width="41" height="41" fetchpriority="high" style="width:100%;height:100%;object-fit:cover;border-radius:10.5px;display:block">';
+    }else{
+      lm.textContent=b.logoText.slice(0,4);
+    }
+  }
   const rf=$("railFoot");if(rf)rf.innerHTML=` + "`" + `<b>${esc(b.owner)}</b><br>${esc(b.resaleNote)}<br><a href="${esc(b.websiteUrl)}" target="_blank">${esc(b.domain)}</a><br>v${esc(b.version)} · ${esc(b.supportEmail)}` + "`" + `;
   const root=document.documentElement.style;
   if(b.primaryColor)root.setProperty("--primary",b.primaryColor);

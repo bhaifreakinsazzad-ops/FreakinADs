@@ -32,22 +32,22 @@ type BrandConfig struct {
 // DefaultBrand is the FreakinADs / BhaiSazzaD identity baked into the build.
 var DefaultBrand = BrandConfig{
 	Name:            "FreakinADs",
-	Tagline:         "Agency Ad Command Center",
+	Tagline:         "Universal Ads Manager",
 	Owner:           "BhaiSazzaD",
-	LogoText:        "F!ADs",
-	FaviconEmoji:    "⚡",
-	PrimaryColor:    "#7C3AED", // electric violet
-	AccentColor:     "#22D3EE", // neon cyan
-	SidebarBg:       "#0F0B1E",
-	BackgroundColor: "#141021",
-	SurfaceColor:    "#1D1730",
-	TextColor:       "#EDE9FE",
-	MutedColor:      "#9A8FB8",
+	LogoText:        "∞↗",
+	FaviconEmoji:    "🚀",
+	PrimaryColor:    "#A855F7", // electric orchid-violet (logo center/right loop)
+	AccentColor:     "#38BDF8", // luminous sky-cyan (logo left 'F' circuit loop & subtitle)
+	SidebarBg:       "#101522", // deep midnight navy-slate rail
+	BackgroundColor: "#151B28", // exact midnight slate canvas from the official logo
+	SurfaceColor:    "#1D2536", // elevated midnight slate card surface
+	TextColor:       "#F8FAFC", // metallic silver-white ("Freakin" wordmark)
+	MutedColor:      "#94A3B8", // cool ice-slate muted text
 	Domain:          "freakinads.hoooplaaa.space",
 	SupportEmail:    "support@bhaisazzad.io",
 	WebsiteURL:      "https://bhaisazzad.io",
-	ResaleNote:      "Autonomous AI Ad Management, Creative Studio & Multi-Channel Revenue Attribution.",
-	Version:         "2.0.0",
+	ResaleNote:      "Universal Ads Manager — Autonomous AI Ad Creation, Multi-Channel Attribution & Instant Campaign Launch.",
+	Version:         "2.1.0",
 }
 
 // -----------------------------------------------------------------------------

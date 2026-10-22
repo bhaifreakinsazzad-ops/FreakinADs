@@ -522,11 +522,21 @@ func TestMillionDollarMotionAnd3DUI(t *testing.T) {
 		"o_custom_quote_notice",
 		"askGlassConfirm",
 		"triggerOCRLaser",
+		"/api/brand-logo",
+		"brand-ads-grad",
 	}
 	for _, tok := range requiredTokens {
 		if !strings.Contains(body, tok) {
 			t.Fatalf("SPA HTML missing expected interactive UI token %q", tok)
 		}
+	}
+
+	// Verify embedded branded logo endpoint (/api/brand-logo & /og-image.jpg)
+	req = httptest.NewRequest("GET", "/api/brand-logo", nil)
+	rr = httptest.NewRecorder()
+	handler.ServeHTTP(rr, req)
+	if rr.Code != http.StatusOK || rr.Body.Len() < 1000 {
+		t.Fatalf("GET /api/brand-logo failed: status=%d len=%d", rr.Code, rr.Body.Len())
 	}
 
 	// Verify sample showcase orders for first-time potential clients

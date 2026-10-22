@@ -115,7 +115,7 @@ CREATE POLICY "Allow read vault" ON public.vault FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Allow write vault" ON public.vault;
 CREATE POLICY "Allow write vault" ON public.vault FOR ALL USING (true) WITH CHECK (true);
 
--- 6. Seed default v2.0.0 FreakinADs brand identity
+-- 6. Seed default v2.1.0 FreakinADs — Universal Ads Manager brand identity
 INSERT INTO public.brand (
     id, name, tagline, owner, logo_text, favicon_emoji,
     primary_color, accent_color, sidebar_bg, background_color, surface_color,
@@ -124,23 +124,31 @@ INSERT INTO public.brand (
 VALUES (
     'default',
     'FreakinADs',
-    'Agency Ad Command Center',
+    'Universal Ads Manager',
     'BhaiSazzaD',
-    'F!ADs',
-    '⚡',
-    '#7C3AED',
-    '#22D3EE',
-    '#0F0B1E',
-    '#141021',
-    '#1D1730',
-    '#EDE9FE',
-    '#9A8FB8',
+    '∞↗',
+    '🚀',
+    '#A855F7',
+    '#38BDF8',
+    '#101522',
+    '#151B28',
+    '#1D2536',
+    '#F8FAFC',
+    '#94A3B8',
     'freakinads.hoooplaaa.space',
     'support@bhaisazzad.io',
     'https://bhaisazzad.io',
-    'Autonomous AI Ad Management, Creative Studio & Multi-Channel Revenue Attribution.',
-    '2.0.0'
+    'Universal Ads Manager — Autonomous AI Ad Creation, Multi-Channel Attribution & Instant Campaign Launch.',
+    '2.1.0'
 ) ON CONFLICT (id) DO UPDATE SET
+    tagline = EXCLUDED.tagline,
+    primary_color = EXCLUDED.primary_color,
+    accent_color = EXCLUDED.accent_color,
+    sidebar_bg = EXCLUDED.sidebar_bg,
+    background_color = EXCLUDED.background_color,
+    surface_color = EXCLUDED.surface_color,
+    text_color = EXCLUDED.text_color,
+    muted_color = EXCLUDED.muted_color,
     domain = EXCLUDED.domain,
     resale_note = EXCLUDED.resale_note,
     version = EXCLUDED.version,

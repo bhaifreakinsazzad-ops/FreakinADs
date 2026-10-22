@@ -19,6 +19,9 @@ import (
 //go:embed payment-qr.jpg
 var paymentQRBytes []byte
 
+//go:embed brand-logo.jpg
+var brandLogoBytes []byte
+
 type Server struct {
 	ghl    *GHLClient
 	orders *OrderStore
@@ -83,6 +86,17 @@ func (s *Server) Routes() http.Handler {
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(paymentQRBytes)
 	})
+
+	// --- Official Branded Logo & Advertising OpenGraph Image ---
+	serveBrandLogo := func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "image/jpeg")
+		w.Header().Set("Cache-Control", "public, max-age=86400")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(brandLogoBytes)
+	}
+	mux.HandleFunc("/api/brand-logo", serveBrandLogo)
+	mux.HandleFunc("/logo.jpg", serveBrandLogo)
+	mux.HandleFunc("/og-image.jpg", serveBrandLogo)
 
 	// --- Zero-Login Puter.js v2 Hybrid AI, OCR, Landing Pages & Vault ---
 	mux.HandleFunc("/api/ai/status", methodGuard(map[string]http.HandlerFunc{"GET": s.handleAIStatus}))
@@ -550,9 +564,15 @@ func (s *Server) handleResetBrand(w http.ResponseWriter, _ *http.Request) {
 const brandFile = "brand.json"
 
 func (s *Server) loadBrand() {
+	upgradeLegacyDefault := func(b *BrandConfig) {
+		if b != nil && b.Name == "FreakinADs" && (b.Version == "1.0.0" || b.Version == "2.0.0" || b.PrimaryColor == "#7C3AED") {
+			*b = DefaultBrand
+		}
+	}
 	// 1. If Supabase is connected, try loading remote brand first
 	if s.sb != nil && s.sb.IsConfigured() {
 		if remote, err := s.sb.LoadBrand(); err == nil && remote != nil && remote.Name != "" {
+			upgradeLegacyDefault(remote)
 			s.brand = *remote
 			log.Printf("brand: loaded persisted brand %q from Supabase", remote.Name)
 			return
@@ -566,6 +586,7 @@ func (s *Server) loadBrand() {
 	}
 	var b BrandConfig
 	if json.Unmarshal(data, &b) == nil && b.Name != "" {
+		upgradeLegacyDefault(&b)
 		s.brand = b
 		log.Printf("brand: loaded persisted brand %q", b.Name)
 	}

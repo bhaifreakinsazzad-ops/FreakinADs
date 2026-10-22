@@ -21,10 +21,25 @@ const cssMillionDollar = `
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
 
 :root {
-  --glass-border: rgba(255, 255, 255, 0.09);
-  --glass-highlight: rgba(255, 255, 255, 0.16);
-  --glow-primary: rgba(124, 58, 237, 0.35);
-  --glow-accent: rgba(34, 211, 238, 0.28);
+  color-scheme: dark;
+  --brand-cyan: #38BDF8;
+  --brand-orchid: #A855F7;
+  --brand-magenta: #EC4899;
+  --brand-coral: #FF7E5F;
+  --brand-ads-gradient: linear-gradient(95deg, #A855F7 0%, #EC4899 52%, #FF7E5F 100%);
+  --brand-loop-gradient: linear-gradient(135deg, #38BDF8 0%, #A855F7 52%, #FF7E5F 100%);
+  --glass-border: rgba(148, 163, 184, 0.14);
+  --glass-highlight: rgba(248, 250, 252, 0.18);
+  --glow-primary: rgba(168, 85, 247, 0.36);
+  --glow-accent: rgba(56, 189, 248, 0.30);
+}
+
+.brand-ads-grad {
+  background: var(--brand-ads-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 800;
 }
 
 html {
@@ -35,9 +50,9 @@ body {
   font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   background-color: var(--bg);
   background-image:
-    radial-gradient(ellipse 80% 50% at 15% -10%, rgba(124, 58, 237, 0.18), transparent 60%),
-    radial-gradient(ellipse 70% 50% at 88% 10%, rgba(34, 211, 238, 0.12), transparent 55%),
-    radial-gradient(ellipse 60% 45% at 50% 105%, rgba(124, 58, 237, 0.12), transparent 60%);
+    radial-gradient(ellipse 75% 50% at 18% -8%, rgba(56, 189, 248, 0.16), transparent 60%),
+    radial-gradient(ellipse 70% 50% at 85% 12%, rgba(236, 72, 153, 0.15), transparent 58%),
+    radial-gradient(ellipse 65% 45% at 52% 104%, rgba(255, 126, 95, 0.12), transparent 60%);
   background-attachment: fixed;
   overflow-x: hidden;
   selection-background-color: var(--primary);
@@ -83,7 +98,7 @@ body.webgl-off #bgWebGL {
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, var(--primary), var(--accent), #4ade80);
+  background: linear-gradient(90deg, #38BDF8, #A855F7, #EC4899, #FF7E5F);
   transform-origin: 0% 50%;
   transform: scaleX(0);
   z-index: 120;
@@ -91,14 +106,14 @@ body.webgl-off #bgWebGL {
   pointer-events: none;
 }
 
-/* Upgraded Frosted Sidebar Rail */
+/* Upgraded Frosted Sidebar Rail (Midnight Slate matched to Logo) */
 .rail {
-  width: 248px;
-  background: linear-gradient(180deg, rgba(18, 15, 29, 0.88) 0%, rgba(11, 9, 20, 0.94) 100%);
+  width: 252px;
+  background: linear-gradient(180deg, rgba(16, 21, 34, 0.94) 0%, rgba(13, 17, 28, 0.98) 100%);
   backdrop-filter: blur(22px) saturate(160%);
   -webkit-backdrop-filter: blur(22px) saturate(160%);
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 8px 0 36px rgba(0, 0, 0, 0.35);
+  border-right: 1px solid rgba(148, 163, 184, 0.12);
+  box-shadow: 8px 0 36px rgba(0, 0, 0, 0.42);
   z-index: 20;
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -106,11 +121,11 @@ body.webgl-off #bgWebGL {
 .logo .mark {
   position: relative;
   overflow: hidden;
-  box-shadow: 0 6px 20px rgba(124, 58, 237, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  box-shadow: 0 6px 22px rgba(168, 85, 247, 0.42), 0 0 14px rgba(56, 189, 248, 0.28);
   transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .logo:hover .mark {
-  transform: scale(1.08) rotate(-4deg);
+  transform: scale(1.08) rotate(-3deg);
 }
 
 .navbtn {
@@ -121,35 +136,35 @@ body.webgl-off #bgWebGL {
 }
 .navbtn:hover {
   background: rgba(255, 255, 255, 0.065);
-  border-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(56, 189, 248, 0.16);
   transform: translateX(3px);
   opacity: 1;
 }
 .navbtn.active {
-  background: linear-gradient(90deg, rgba(124, 58, 237, 0.34), rgba(34, 211, 238, 0.09) 100%);
-  border-color: rgba(34, 211, 238, 0.28);
-  box-shadow: 0 6px 20px rgba(124, 58, 237, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.18) 0%, rgba(168, 85, 247, 0.26) 55%, rgba(255, 126, 95, 0.12) 100%);
+  border-color: rgba(56, 189, 248, 0.34);
+  box-shadow: 0 6px 20px rgba(168, 85, 247, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.15);
   opacity: 1;
 }
 .navbtn.active::before {
   content: "";
   position: absolute;
   left: 0;
-  top: 18%;
-  bottom: 18%;
+  top: 16%;
+  bottom: 16%;
   width: 3.5px;
   border-radius: 0 4px 4px 0;
-  background: linear-gradient(180deg, var(--accent), var(--primary));
+  background: linear-gradient(180deg, #38BDF8, #A855F7, #FF7E5F);
   box-shadow: 0 0 10px var(--accent);
 }
 
 /* Upgraded Sticky Glass Topbar */
 .topbar {
-  background: rgba(15, 13, 24, 0.72);
+  background: rgba(21, 27, 40, 0.80);
   backdrop-filter: blur(18px) saturate(160%);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.22);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
   z-index: 15;
 }
 
@@ -160,11 +175,11 @@ body.webgl-off #bgWebGL {
 /* Specular Cursor-Tracking Spotlight Cards */
 .card {
   position: relative;
-  background: linear-gradient(165deg, rgba(28, 24, 48, 0.82) 0%, rgba(20, 17, 34, 0.90) 100%);
+  background: linear-gradient(165deg, rgba(29, 37, 54, 0.88) 0%, rgba(21, 27, 40, 0.94) 100%);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.085);
-  box-shadow: 0 10px 32px -6px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  box-shadow: 0 10px 32px -6px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   transition: border-color 0.28s ease, box-shadow 0.28s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
 }
@@ -175,9 +190,9 @@ body.webgl-off #bgWebGL {
   inset: 0;
   background: radial-gradient(
     460px circle at var(--mx, -200px) var(--my, -200px),
-    rgba(34, 211, 238, 0.09),
-    rgba(124, 58, 237, 0.05) 40%,
-    transparent 70%
+    rgba(56, 189, 248, 0.10),
+    rgba(236, 72, 153, 0.06) 45%,
+    transparent 72%
   );
   pointer-events: none;
   z-index: 0;
@@ -188,8 +203,8 @@ body.webgl-off #bgWebGL {
   opacity: 1;
 }
 .card:hover {
-  border-color: rgba(34, 211, 238, 0.24);
-  box-shadow: 0 16px 42px -8px rgba(0, 0, 0, 0.55), 0 0 24px rgba(124, 58, 237, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  border-color: rgba(56, 189, 248, 0.32);
+  box-shadow: 0 16px 42px -8px rgba(0, 0, 0, 0.58), 0 0 24px rgba(168, 85, 247, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 .card > * {
   position: relative;
@@ -204,35 +219,36 @@ body.webgl-off #bgWebGL {
 .kpi .val {
   font-size: 28px;
   font-weight: 800;
-  background: linear-gradient(135deg, #ffffff 30%, #c4b5fd 100%);
+  background: linear-gradient(135deg, #F8FAFC 25%, #7DD3FC 65%, #F472B6 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-/* Tactile Spring Buttons */
+/* Tactile Spring Buttons (Matched to Infinity-F Logo Gradient) */
 button.btn {
   position: relative;
   overflow: hidden;
+  background: linear-gradient(135deg, #38BDF8 0%, #A855F7 52%, #FF7E5F 100%);
   transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, filter 0.2s ease;
-  box-shadow: 0 6px 20px rgba(124, 58, 237, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  box-shadow: 0 6px 20px rgba(168, 85, 247, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 button.btn:hover {
   transform: translateY(-1.5px) scale(1.015);
-  box-shadow: 0 10px 26px rgba(34, 211, 238, 0.32), 0 4px 14px rgba(124, 58, 237, 0.4);
+  box-shadow: 0 10px 26px rgba(56, 189, 248, 0.34), 0 4px 16px rgba(236, 72, 153, 0.40);
   filter: brightness(1.07);
 }
 button.btn:active {
   transform: translateY(0.5px) scale(0.975);
 }
 button.btn.ghost {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(148, 163, 184, 0.22);
   box-shadow: none;
 }
 button.btn.ghost:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(34, 211, 238, 0.45);
-  box-shadow: 0 4px 16px rgba(34, 211, 238, 0.14);
+  background: rgba(56, 189, 248, 0.09);
+  border-color: rgba(56, 189, 248, 0.48);
+  box-shadow: 0 4px 16px rgba(56, 189, 248, 0.16);
 }
 
 /* 3D Command Hero & Interactive Value Pipeline */
@@ -241,13 +257,13 @@ button.btn.ghost:hover {
   grid-template-columns: 1.35fr 0.65fr;
   gap: 20px;
   align-items: stretch;
-  background: linear-gradient(135deg, rgba(24, 18, 46, 0.92) 0%, rgba(13, 22, 38, 0.92) 100%);
-  border: 1px solid rgba(34, 211, 238, 0.28);
+  background: linear-gradient(135deg, rgba(21, 27, 40, 0.96) 0%, rgba(29, 37, 54, 0.94) 55%, rgba(36, 24, 52, 0.94) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.32);
   border-radius: 18px;
   padding: 22px 24px;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 @media (max-width: 980px) {
   .hero-3d-wrap {
@@ -477,6 +493,18 @@ button.btn.ghost:hover {
   to { opacity: 1; transform: translateY(0); }
 }
 
+@media (forced-colors: active) {
+  .card, .hero-3d-wrap, .pipeline-blueprint, .pipe-node {
+    border: 1px solid CanvasText;
+  }
+  .navbtn.active, button.btn {
+    outline: 2px solid Highlight;
+  }
+  .kpi .val, .brand-ads-grad {
+    -webkit-text-fill-color: CanvasText;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),
@@ -621,8 +649,9 @@ function initAmbientThreeBG() {
   const pos = new Float32Array(count * 3);
   const cols = new Float32Array(count * 3);
 
-  const cPrimary = hexToThreeColor(BRAND.primaryColor, "#7C3AED");
-  const cAccent = hexToThreeColor(BRAND.accentColor, "#22D3EE");
+  const cPrimary = hexToThreeColor(BRAND.primaryColor, "#A855F7");
+  const cAccent = hexToThreeColor(BRAND.accentColor, "#38BDF8");
+  const cCoral = hexToThreeColor("#FF7E5F", "#FF7E5F");
 
   for (let i = 0; i < count; i++) {
     pos[i * 3] = (Math.random() - 0.5) * 48;
@@ -630,7 +659,9 @@ function initAmbientThreeBG() {
     pos[i * 3 + 2] = (Math.random() - 0.5) * 24;
 
     const mix = Math.random();
-    const col = cPrimary.clone().lerp(cAccent, mix);
+    const col = mix < 0.5
+      ? cAccent.clone().lerp(cPrimary, mix * 2)
+      : cPrimary.clone().lerp(cCoral, (mix - 0.5) * 2);
     cols[i * 3] = col.r;
     cols[i * 3 + 1] = col.g;
     cols[i * 3 + 2] = col.b;
@@ -716,8 +747,9 @@ function initDashboardGlobe() {
   const group = new THREE.Group();
   scene.add(group);
 
-  const cPrimary = hexToThreeColor(BRAND.primaryColor, "#7C3AED");
-  const cAccent = hexToThreeColor(BRAND.accentColor, "#22D3EE");
+  const cPrimary = hexToThreeColor(BRAND.primaryColor, "#A855F7");
+  const cAccent = hexToThreeColor(BRAND.accentColor, "#38BDF8");
+  const cCoral = hexToThreeColor("#FF7E5F", "#FF7E5F");
 
   // Fibonacci Particle Globe (1,600 nodes)
   const N = 1600;
@@ -733,7 +765,10 @@ function initDashboardGlobe() {
     gPos[i * 3 + 1] = radius * Math.sin(theta) * Math.sin(phi);
     gPos[i * 3 + 2] = radius * Math.cos(phi);
 
-    const c = cPrimary.clone().lerp(cAccent, (Math.sin(phi * 3) + 1) * 0.5);
+    const tNorm = (Math.sin(phi * 2.5) + 1) * 0.5;
+    const c = tNorm < 0.5
+      ? cAccent.clone().lerp(cPrimary, tNorm * 2)
+      : cPrimary.clone().lerp(cCoral, (tNorm - 0.5) * 2);
     gCol[i * 3] = c.r;
     gCol[i * 3 + 1] = c.g;
     gCol[i * 3 + 2] = c.b;
@@ -745,7 +780,7 @@ function initDashboardGlobe() {
     size: 0.032,
     vertexColors: true,
     transparent: true,
-    opacity: 0.9,
+    opacity: 0.92,
     blending: THREE.AdditiveBlending
   });
   const globePoints = new THREE.Points(gGeo, gMat);
@@ -754,14 +789,14 @@ function initDashboardGlobe() {
   // Inner Dark Core Sphere
   const coreGeo = new THREE.SphereGeometry(1.12, 24, 24);
   const coreMat = new THREE.MeshBasicMaterial({
-    color: 0x090714,
+    color: 0x101522,
     transparent: true,
-    opacity: 0.85
+    opacity: 0.88
   });
   group.add(new THREE.Mesh(coreGeo, coreMat));
 
-  // Orbital Ad Network Rings (Google, Meta, TikTok, Bangla QR)
-  const ringColors = [0x4285f4, 0x7c3aed, 0x22d3ee, 0x4ade80];
+  // Orbital Ad Network Rings (Sky Cyan, Orchid Violet, Magenta Rose, Sunset Coral)
+  const ringColors = [0x38bdf8, 0xa855f7, 0xec4899, 0xff7e5f];
   const rings = [];
   ringColors.forEach((hex, idx) => {
     const rGeo = new THREE.RingGeometry(1.34 + idx * 0.08, 1.355 + idx * 0.08, 64);
@@ -953,16 +988,26 @@ function renderExecutiveHeroAndBlueprint(t, roi, ctr, cpl) {
   <div class="hero-3d-wrap">
     <div style="display:flex;flex-direction:column;justify-content:space-between;gap:14px">
       <div>
-        <div class="flexrow" style="gap:8px;margin-bottom:10px">
+        <div class="flexrow" style="gap:8px;margin-bottom:12px">
           <span class="pill live" style="font-size:10.5px">✨ PUTER.JS V2 ZERO-LOGIN AI</span>
-          <span class="pill" style="font-size:10.5px;color:#c4b5fd;border-color:rgba(124,58,237,.4);background:rgba(124,58,237,.14)">🌐 THREE.JS · ANIME.JS · MOTION.DEV</span>
-          <span class="pill" style="font-size:10.5px;color:#22d3ee;border-color:rgba(34,211,238,.35);background:rgba(34,211,238,.1)">🇧🇩 BANGLA QR + OCR</span>
+          <span class="pill" style="font-size:10.5px;color:#e9d5ff;border-color:rgba(168,85,247,.45);background:rgba(168,85,247,.16)">🌐 THREE.JS · ANIME.JS · MOTION.DEV</span>
+          <span class="pill" style="font-size:10.5px;color:#7dd3fc;border-color:rgba(56,189,248,.4);background:rgba(56,189,248,.12)">🇧🇩 BANGLA QR + OCR</span>
         </div>
-        <h2 style="font-size:clamp(20px,2.4vw,28px);font-weight:800;line-height:1.2;margin-bottom:8px">
-          ${esc(BRAND.name || "FreakinADs")} — Autonomous AI Ad Command Center
-        </h2>
-        <p class="hint" style="font-size:13.5px;color:#d8d0f0;max-width:640px">
-          White-label GoHighLevel Ads Manager fused with a <b>Zero-Login Puter.js AI Ad Studio</b>, <b>Client Request Engine</b>, and <b>Bangla QR Receipt OCR</b>. Launch multi-channel campaigns, 1080p creatives, and live offer funnels in seconds.
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px;flex-wrap:wrap">
+          <div style="width:64px;height:64px;border-radius:16px;padding:2px;background:linear-gradient(135deg,#38BDF8,#A855F7,#FF7E5F);box-shadow:0 10px 28px rgba(168,85,247,.42);flex-shrink:0">
+            <img src="/api/brand-logo" alt="FreakinADs — Universal Ads Manager" width="60" height="60" style="width:100%;height:100%;object-fit:cover;border-radius:14px;display:block">
+          </div>
+          <div>
+            <h2 style="font-size:clamp(22px,2.5vw,30px);font-weight:800;line-height:1.15">
+              ${formatBrandWordmark(BRAND.name || "FreakinADs")}
+            </h2>
+            <div style="font-size:11.5px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#7DD3FC;margin-top:3px">
+              ${esc((BRAND.tagline || "UNIVERSAL ADS MANAGER").toUpperCase())}
+            </div>
+          </div>
+        </div>
+        <p class="hint" style="font-size:13.5px;color:#cbd5e1;max-width:650px">
+          Autonomous multi-channel ad platform fused with a <b>Zero-Login Puter.js AI Ad Studio</b>, <b>6-Stage Client Request Engine</b>, <b>GoHighLevel ROAS Attribution</b>, and <b>Bangla QR Receipt OCR</b>. Launch Google, Meta, TikTok &amp; LinkedIn campaigns, 1080p creatives, and live offer funnels in seconds.
         </p>
       </div>
 
@@ -971,6 +1016,7 @@ function renderExecutiveHeroAndBlueprint(t, roi, ctr, cpl) {
         <button class="btn ghost" onclick="openOrderModal('')">🛒 Request Custom Campaign</button>
         <button class="btn ghost small" onclick="runDashboardAIAudit()">🧠 AI Portfolio Audit</button>
         <button class="btn ghost small" onclick="startGuidedTour()">🎯 60s Interactive Tour</button>
+        <button class="btn ghost small" onclick="copyAdPromoLink()">📣 Copy Ad Link</button>
       </div>
       <div id="dash_ai_audit"></div>
     </div>
@@ -1003,17 +1049,17 @@ function renderExecutiveHeroAndBlueprint(t, roi, ctr, cpl) {
     <svg viewBox="0 0 800 22" style="width:100%;height:22px;display:block;margin-bottom:8px;overflow:visible">
       <defs>
         <linearGradient id="pipeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#7C3AED"/>
-          <stop offset="50%" stop-color="#22D3EE"/>
-          <stop offset="100%" stop-color="#4ADE80"/>
+          <stop offset="0%" stop-color="#38BDF8"/>
+          <stop offset="50%" stop-color="#A855F7"/>
+          <stop offset="100%" stop-color="#FF7E5F"/>
         </linearGradient>
       </defs>
       <line x1="40" y1="11" x2="760" y2="11" stroke="rgba(255,255,255,0.09)" stroke-width="2" stroke-dasharray="6 6"/>
       <path class="svg-flow-pulse" d="M 40 11 L 760 11" fill="none" stroke="url(#pipeGrad)" stroke-width="3" stroke-linecap="round"/>
-      <circle cx="110" cy="11" r="5" fill="#7C3AED"/>
-      <circle cx="310" cy="11" r="5" fill="#22D3EE"/>
-      <circle cx="500" cy="11" r="5" fill="#38BDF8"/>
-      <circle cx="690" cy="11" r="5" fill="#4ADE80"/>
+      <circle cx="110" cy="11" r="5" fill="#38BDF8"/>
+      <circle cx="310" cy="11" r="5" fill="#A855F7"/>
+      <circle cx="500" cy="11" r="5" fill="#EC4899"/>
+      <circle cx="690" cy="11" r="5" fill="#FF7E5F"/>
     </svg>
 
     <div class="pipe-steps-grid">${nodesHTML}</div>
@@ -1025,6 +1071,16 @@ function renderExecutiveHeroAndBlueprint(t, roi, ctr, cpl) {
   </div>` + "`" + `;
 }
 window.renderExecutiveHeroAndBlueprint = renderExecutiveHeroAndBlueprint;
+
+function copyAdPromoLink() {
+  const dom = (BRAND && BRAND.domain) ? ("https://" + BRAND.domain) : location.origin;
+  const promoUrl = dom.replace(/\/$/, "") + "/?utm_source=social_ad&utm_medium=cpc&utm_campaign=freakinads_launch";
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(promoUrl).catch(() => {});
+  }
+  toast("📣 Copied Advertising Campaign URL (with OpenGraph Logo Card): " + promoUrl);
+}
+window.copyAdPromoLink = copyAdPromoLink;
 
 function selectPipeStage(idx, hoverOnly) {
   ACTIVE_PIPE_STAGE = idx;
