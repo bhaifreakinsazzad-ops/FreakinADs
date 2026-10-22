@@ -43,7 +43,7 @@ var DefaultBrand = BrandConfig{
 	SurfaceColor:    "#1D1730",
 	TextColor:       "#EDE9FE",
 	MutedColor:      "#9A8FB8",
-	Domain:          "freakinads.bhaisazzad.io",
+	Domain:          "freakinads.hoooplaaa.space",
 	SupportEmail:    "support@bhaisazzad.io",
 	WebsiteURL:      "https://bhaisazzad.io",
 	ResaleNote:      "White-label ad management powered by GoHighLevel — built for agencies to manage & resell.",
