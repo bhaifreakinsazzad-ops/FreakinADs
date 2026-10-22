@@ -1,5 +1,106 @@
 # ⚡ FreakinADs — White-Label Ads Manager for GoHighLevel
 
+## Quick Start (Development)
+
+```bash
+cd /workspace
+go build -o freakinads .
+
+# Demo mode (sample data, preview your branding):
+PORT=8080 ./freakinads
+```
+
+## Production Deployment (Windows)
+
+The binary can be run as a background service on Windows. This repository now ships with helper scripts to make that straightforward.
+
+### 1. Create an environment file
+
+Copy the example to a real location and fill in your secrets:
+
+```powershell
+Copy-Item .env.example C:\opt\freakinads\freakinads.env
+# Edit the file:
+notepad C:\opt\freakinads\freakinads.env
+```
+
+Required variables:
+| Variable | Description |
+|----------|-------------|
+| `GHL_TOKEN` | Private integration token (required for live mode) |
+| `GHL_LOCATION_ID` | Default sandbox sub‑account ID |
+| `OPS_TOKEN` *(optional)* | Secret for the Ops console |
+| `PORT` *(optional)* | HTTP port (default `8080`) |
+| `DATA_DIR` *(optional)* | Directory for `orders.json` (default `./data`) |
+
+### 2. Start and stop the server with helper scripts
+
+**PowerShell:**
+```powershell
+# Start FreakinADs in the background
+powershell -ExecutionPolicy Bypass -File .\run.ps1
+
+# Stop FreakinADs
+powershell -ExecutionPolicy Bypass -File .\stop.ps1
+```
+
+**Command Prompt / Batch:**
+```cmd
+REM Start in background
+start.bat
+
+REM Stop
+stop.bat
+```
+
+The launch script will:
+1. Ensure `data/` exists.
+2. Load environment variables from `freakinads.env` (if present).
+3. Stop any conflicting previous instances and ensure port 8080 is clear.
+4. Launch `freakinads.exe` as a persistent background process via WMI.
+5. Save the PID to `freakinads.pid` and write logs to `server.log`.
+6. Run an automated health check against `http://localhost:8080/api/status` to confirm readiness.
+
+### 3. (Optional) Install as a Windows service with **nssm**
+
+If you prefer a true service that survives reboots:
+```powershell
+# Download nssm (https://nssm.cc/download)
+Invoke-WebRequest -Uri "https://nssm.cc/release/nssm-2.24.zip" -OutFile "nssm.zip"
+Expand-Archive nssm.zip -DestinationPath "C:\nssm"
+$servicePath = "C:\opt\freakinads"
+New-Item -ItemType Directory -Force -Path $servicePath
+Copy-Item -Force freakinads.exe $servicePath
+Copy-Item -Force freakinads.env $servicePath
+Copy-Item -Force run.ps1 $servicePath
+
+# Register the service
+C:\nssm\win64\nssm.exe install FreakinADs "C:\opt\freakinads\run.ps1"
+C:\nssm\win64\nssm.exe start FreakinADs
+```
+
+The service will automatically restart on failure and start on boot.
+
+### 4. Verify
+
+```powershell
+Invoke-WebRequest -Uri http://localhost:8080/api/status | ConvertFrom-Json
+```
+You should see a JSON payload with `mode` = `LIVE` (if you set `GHL_TOKEN`) or `DEMO` otherwise.
+
+### 5. Branding
+
+Edit `brand.json` via the UI (**My Branding** tab) or manually replace the file. Changes persist across restarts.
+
+---
+
+## Development notes
+* The binary now logs to both the console **and** `server.log` (see `init()` in `main.go`).
+* All required directories (`data/`) are created on first run.
+* No external dependencies – pure Go stdlib.
+
+Feel free to raise an issue if you need Docker or Linux systemd examples.
+
 **Agency Ad Command Center · by BhaiSazzaD**
 
 A single-binary Go web app that sits on top of your GoHighLevel agency account
@@ -123,6 +224,30 @@ app (name, logo text, colors, domain, footer note). Brand changes persist to
 
 ## 5. Deploying for production / resale
 
+### Option A: Vercel Serverless (Recommended for public cloud)
+
+FreakinADs includes a zero-config serverless Go entrypoint configured for Vercel in [`api/index.go`](file:///d:/AI%20Factory%20Workspace/Antigravity/FreakinADs/api/index.go) and [`vercel.json`](file:///d:/AI%20Factory%20Workspace/Antigravity/FreakinADs/vercel.json).
+
+1. Push your repository to GitHub.
+2. In your [Vercel Dashboard](https://vercel.com) (or via Vercel CLI), import the `FreakinADs` repository.
+3. Configure the following **Environment Variables** in Vercel Project Settings:
+   - `GHL_TOKEN`: Your GoHighLevel private integration token.
+   - `GHL_LOCATION_ID`: Default sandbox/client sub-account ID.
+   - `OPS_TOKEN`: Secret key protecting the agency Ops Console.
+   - `SUPABASE_URL`: `https://zggbcdhpfyrsuiqmfhzh.supabase.co`
+   - `SUPABASE_KEY`: Your Supabase anon or service-role API key.
+4. Deploy! Vercel automatically routes all HTTP traffic to the Go serverless handler.
+
+### Option B: Supabase Cloud Database Setup
+
+Because serverless environments have ephemeral local filesystems, FreakinADs automatically syncs white-label branding and client orders to your Supabase PostgreSQL database when `SUPABASE_URL` and `SUPABASE_KEY` are provided.
+
+1. Open your [Supabase Dashboard](https://app.supabase.com) and navigate to the **SQL Editor**.
+2. Run the provided SQL migration in [`supabase/schema.sql`](file:///d:/AI%20Factory%20Workspace/Antigravity/FreakinADs/supabase/schema.sql).
+3. Copy your project URL (`https://<project-ref>.supabase.co`) and API Key (`anon` or `service_role`) to your `.env` or Vercel environment variables.
+
+### Option C: VPS / Windows / Linux Dedicated Server
+
 ```
 [Client browser] → HTTPS (Caddy/nginx/Traefik) → freakinads :8080 (localhost only)
 ```
@@ -147,7 +272,7 @@ app (name, logo text, colors, domain, footer note). Brand changes persist to
   ```
 
 - **Firewall**: expose only 80/443; keep the app port bound to localhost.
-- **Backups**: archive `brand.json` alongside the binary.
+- **Backups**: archive `brand.json` and `data/orders.json` alongside the binary (or rely on Supabase).
 
 ## 6. Important realities about "free reselling"
 
@@ -160,11 +285,15 @@ app (name, logo text, colors, domain, footer note). Brand changes persist to
 - Your private-integration token has agency-wide power — treat it like a
   password. Rotate it if exposed.
 
-## 7. Development
+## 7. Development & Testing
 
 ```bash
+# Run unit tests
+go test -v ./...
+
+# Vet and build
 go vet ./... && go build -o freakinads .
 ```
 
 Files: `config.go` (brand + env) · `ghl.go` (API client) · `server.go` (routes)
-· `ui.go` (embedded SPA) · `demo.go` (sample data) · `main.go` (entrypoint).
+· `ui.go` (embedded SPA) · `demo.go` (sample data) · `orders.go` (order engine) · `main.go` (entrypoint).

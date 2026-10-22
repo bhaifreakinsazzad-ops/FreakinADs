@@ -1,4 +1,4 @@
-package main
+package app
 
 // =============================================================================
 // FreakinADs — ui.go : embedded white-label single-page app (vanilla JS).
