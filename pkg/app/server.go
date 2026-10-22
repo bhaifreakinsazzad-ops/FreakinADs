@@ -1,7 +1,8 @@
-package main
+package app
 
 // =============================================================================
-// FreakinADs — server.go : HTTP API + branding endpoints (white-label layer)
+// FreakinADs — pkg/app/server.go : HTTP API + branding endpoints (white-label layer)
+// Supports standalone binary and Vercel serverless functions with Supabase sync.
 // =============================================================================
 
 import (
@@ -17,12 +18,16 @@ import (
 type Server struct {
 	ghl    *GHLClient
 	orders *OrderStore
+	sb     *SupabaseClient
 	mu     sync.RWMutex
-	brand  BrandConfig // live-editable brand (persisted to brand.json)
+	brand  BrandConfig // live-editable brand (persisted to brand.json + Supabase)
 }
 
-func NewServer(ghl *GHLClient, brand BrandConfig, orders *OrderStore) *Server {
+func NewServer(ghl *GHLClient, brand BrandConfig, orders *OrderStore, sb ...*SupabaseClient) *Server {
 	s := &Server{ghl: ghl, brand: brand, orders: orders}
+	if len(sb) > 0 && sb[0] != nil && sb[0].IsConfigured() {
+		s.sb = sb[0]
+	}
 	s.loadBrand()
 	return s
 }
@@ -148,7 +153,7 @@ func (s *Server) buildBoard(liveProbes bool) *platformBoard {
 			allOK = false
 		}
 	}
-	b := &platformBoard{Mode: modeOf(s.ghl), CheckedAt: time.Now().UTC().Format(time.RFC3339), AllOperational: allOK, Platforms: plats}
+	b := &platformBoard{Mode: ModeOf(s.ghl), CheckedAt: time.Now().UTC().Format(time.RFC3339), AllOperational: allOK, Platforms: plats}
 	boardMu.Lock()
 	cachedBoard = b
 	boardMu.Unlock()
@@ -493,6 +498,16 @@ func (s *Server) handleResetBrand(w http.ResponseWriter, _ *http.Request) {
 const brandFile = "brand.json"
 
 func (s *Server) loadBrand() {
+	// 1. If Supabase is connected, try loading remote brand first
+	if s.sb != nil && s.sb.IsConfigured() {
+		if remote, err := s.sb.LoadBrand(); err == nil && remote != nil && remote.Name != "" {
+			s.brand = *remote
+			log.Printf("brand: loaded persisted brand %q from Supabase", remote.Name)
+			return
+		}
+	}
+
+	// 2. Fallback to local brand.json
 	data, err := readFile(brandFile)
 	if err != nil || len(data) == 0 {
 		return
@@ -505,9 +520,19 @@ func (s *Server) loadBrand() {
 }
 
 func (s *Server) saveBrand(b BrandConfig) {
+	// 1. Persist to local disk
 	data, _ := json.MarshalIndent(b, "", "  ")
 	if err := writeFile(brandFile, data); err != nil {
-		log.Printf("brand: could not persist: %v", err)
+		log.Printf("brand: could not persist locally: %v", err)
+	}
+
+	// 2. Persist to Supabase if connected
+	if s.sb != nil && s.sb.IsConfigured() {
+		go func(brandCopy BrandConfig) {
+			if err := s.sb.SaveBrand(brandCopy); err != nil {
+				log.Printf("brand: could not persist to Supabase: %v", err)
+			}
+		}(b)
 	}
 }
 
@@ -516,18 +541,20 @@ func (s *Server) saveBrand(b BrandConfig) {
 func (s *Server) handleStatus(w http.ResponseWriter, _ *http.Request) {
 	b := s.brandSnapshot()
 	writeJSON(w, http.StatusOK, map[string]any{
-		"connected":  s.ghl.Connected(),
-		"mode":       modeOf(s.ghl),
-		"baseUrl":    s.ghl.cfg.BaseURL,
-		"locationId": maskIfSet(s.ghl.cfg.LocationID),
-		"tokenSet":   s.ghl.cfg.Token != "",
-		"brandName":  b.Name,
-		"brandOwner": b.Owner,
-		"version":    b.Version,
+		"connected":          s.ghl.Connected(),
+		"mode":               ModeOf(s.ghl),
+		"baseUrl":            s.ghl.cfg.BaseURL,
+		"locationId":         maskIfSet(s.ghl.cfg.LocationID),
+		"tokenSet":           s.ghl.cfg.Token != "",
+		"brandName":          b.Name,
+		"brandOwner":         b.Owner,
+		"version":            b.Version,
+		"supabaseConnected":  s.sb != nil && s.sb.Health(),
+		"supabaseConfigured": s.sb != nil && s.sb.IsConfigured(),
 	})
 }
 
-func modeOf(c *GHLClient) string {
+func ModeOf(c *GHLClient) string {
 	if c.Connected() {
 		return "LIVE (GoHighLevel private integration)"
 	}

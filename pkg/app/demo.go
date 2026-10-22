@@ -1,4 +1,4 @@
-package main
+package app
 
 // =============================================================================
 // FreakinADs — demo.go : sample data so the app runs before tokens are set
