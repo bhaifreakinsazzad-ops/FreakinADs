@@ -58,14 +58,32 @@ func main() {
 		}
 	}
 
+	sbURL := cleanEnv(app.EnvSupabaseURL, "")
+	if sbURL == "" {
+		sbURL = cleanEnv("NEXT_PUBLIC_SUPABASE_URL", "")
+	}
+	sbKey := cleanEnv(app.EnvSupabaseKey, "")
+	if sbKey == "" {
+		sbKey = cleanEnv("SUPABASE_ANON_KEY", "")
+	}
+	if sbKey == "" {
+		sbKey = cleanEnv("SUPABASE_SERVICE_ROLE_KEY", "")
+	}
+	if sbKey == "" {
+		sbKey = cleanEnv("SUPABASE_SERVICE_KEY", "")
+	}
+	if sbKey == "" {
+		sbKey = cleanEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "")
+	}
+
 	cfg := app.GHLConfig{
 		Token:       cleanEnv(app.EnvToken, ""),
 		LocationID:  cleanEnv(app.EnvLocation, ""),
 		BaseURL:     cleanEnv(app.EnvBaseURL, app.DefaultBase),
 		OpsToken:    cleanEnv(app.EnvOpsToken, ""),
 		DataDir:     dataDir,
-		SupabaseURL: strings.TrimRight(cleanEnv(app.EnvSupabaseURL, ""), "/"),
-		SupabaseKey: cleanEnv(app.EnvSupabaseKey, ""),
+		SupabaseURL: strings.TrimRight(sbURL, "/"),
+		SupabaseKey: sbKey,
 	}
 
 	// PORT accepts "8080" or ":8080"; normalize so ListenAndServe never sees a bare number.
