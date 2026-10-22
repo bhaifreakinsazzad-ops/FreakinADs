@@ -1,7 +1,10 @@
 *.log
 freakinads
 freakinads.exe
+freakinads.exe~
 *.pid
 .env
 freakinads.env
 data/
+brand.json
+pkg/app/brand.json

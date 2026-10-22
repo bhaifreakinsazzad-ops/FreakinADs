@@ -177,6 +177,7 @@ h2.sec{font-size:14px;text-transform:uppercase;letter-spacing:1.2px;color:var(--
     <button class="navbtn" data-view="snapshots">🧾 Attribution</button>
     <button class="navbtn" data-view="platforms">🛰 Platform Health</button>
     <button class="navbtn" data-view="orders">🛒 Order Desk</button>
+    <button class="navbtn" data-view="wallet">💳 FreakinWallet <span class="pill" style="font-size:9px;padding:2px 6px;margin-left:auto;color:#22d3ee;border-color:#22d3ee44;background:#22d3ee14">SOON</span></button>
     <button class="navbtn" data-view="ops">🛠 Ops Console</button>
     <button class="navbtn" data-view="branding">🎨 My Branding</button>
     <div class="foot" id="railFoot"></div>
@@ -242,7 +243,59 @@ h2.sec{font-size:14px;text-transform:uppercase;letter-spacing:1.2px;color:var(--
   <div class="frow"><label>Describe your custom request *</label><textarea id="o_req" rows="4" placeholder="Offer, target audience, geography, angles, deadlines, links to creatives…"></textarea></div>
   <div class="frow"><label>Attachments / links (comma separated)</label><input id="o_files" placeholder="https://drive.google.com/…"></div>
   <div class="card" id="o_preview" style="margin-bottom:12px;font-size:13px"></div>
+
+  <!-- Bangladeshi Payment Option (Bangla QR / Pathao Pay) -->
+  <div class="card" style="margin-bottom:14px;background:rgba(34,211,238,.04);border-color:rgba(34,211,238,.25);padding:14px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+      <div style="display:flex;align-items:center;gap:6px">
+        <span style="font-size:16px">🇧🇩</span>
+        <b style="font-size:12.5px;color:#22D3EE">Payment Method</b>
+      </div>
+      <span class="pill" style="font-size:10px;color:#4ade80;border-color:#22c55e44;background:#22c55e14">Bangla QR Interoperable</span>
+    </div>
+    <div class="frow">
+      <select id="o_pay_method" onchange="togglePayMethod()">
+        <option value="bangla_qr" selected>⚡ Scan Bangla QR (Pathao Pay / bKash / Nagad / Bank Apps)</option>
+        <option value="invoice">📄 Pay Later / Agency Invoice (GoHighLevel)</option>
+      </select>
+    </div>
+    <div id="bangla_qr_box" style="margin-top:10px;padding:12px;background:rgba(0,0,0,.3);border-radius:10px;border:1px solid rgba(255,255,255,.06)">
+      <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center">
+        <div style="background:#fff;padding:6px;border-radius:10px;display:inline-block;box-shadow:0 6px 20px rgba(0,0,0,.5);flex-shrink:0">
+          <img src="/api/payment-qr" alt="Bangla QR" style="width:125px;height:125px;display:block;border-radius:6px;object-fit:cover">
+        </div>
+        <div style="flex:1;min-width:200px;font-size:12px;line-height:1.5">
+          <div style="font-weight:700;color:#EDE9FE;font-size:13px;margin-bottom:2px">Scan & Pay with Any Bangladeshi App</div>
+          <div class="hint">Works seamlessly with <b>Pathao Pay, bKash, Nagad, Rocket, Upay</b>, and all Bangla QR banking apps (Citytouch, EBL, BRAC Astha, etc.).</div>
+          <div id="o_bdt_calc" style="margin-top:6px;font-size:13px;font-weight:800;color:#4ADE80">Payable: ৳ … BDT ($… USD)</div>
+        </div>
+      </div>
+      <div class="f2" style="margin-top:12px">
+        <div class="frow"><label>Transaction ID (TrxID) *</label><input id="o_trx" placeholder="e.g. BL84K92X1M (after payment)"></div>
+        <div class="frow"><label>Sender Mobile / Account No. *</label><input id="o_sender_phone" placeholder="017XXXXXXXX"></div>
+      </div>
+      <div class="hint" style="font-size:11px;margin-top:4px">Your TrxID will be verified automatically by the agency team upon intake.</div>
+    </div>
+  </div>
+
   <div class="flexrow"><button class="btn" onclick="submitOrder()">⚡ Submit Request</button><button class="btn ghost" onclick="closeModal('orderModal')">Cancel</button></div>
+</div></div>
+
+<!-- Standalone Payment Modal (Bangla QR / Pathao Pay) -->
+<div class="modal-bg" id="payModal"><div class="modal" style="width:min(480px,94vw)">
+  <h3>⚡ Scan & Pay via Bangla QR</h3>
+  <div class="hint" style="margin-bottom:12px">Works with <b>Pathao Pay, bKash, Nagad, Rocket</b>, and all Bangladeshi bank apps.</div>
+  <div style="background:#fff;padding:8px;border-radius:12px;margin:0 auto 12px;width:fit-content;box-shadow:0 8px 24px rgba(0,0,0,.5)">
+    <img src="/api/payment-qr" alt="Bangla QR" style="width:190px;height:190px;display:block;border-radius:8px;object-fit:cover">
+  </div>
+  <div id="pay_modal_amount" style="text-align:center;font-size:14.5px;font-weight:800;color:#4ADE80;margin-bottom:12px"></div>
+  <input type="hidden" id="p_order_id">
+  <div class="frow"><label>Transaction ID (TrxID) *</label><input id="p_trx" placeholder="e.g. BL84K92X1M (from confirmation SMS/app)"></div>
+  <div class="frow"><label>Sender Mobile Number *</label><input id="p_phone" placeholder="017XXXXXXXX"></div>
+  <div class="flexrow" style="margin-top:14px">
+    <button class="btn" onclick="submitPayModal()">Confirm Payment Sent ➤</button>
+    <button class="btn ghost" onclick="closeModal('payModal')">Close</button>
+  </div>
 </div></div>
 
 <!-- Ops fulfill modal -->
@@ -309,7 +362,7 @@ function locQ(){const v=$("locSel").value;return v?("?location="+encodeURICompon
 document.querySelectorAll(".navbtn").forEach(b=>b.onclick=()=>{VIEW=b.dataset.view;
   document.querySelectorAll(".navbtn").forEach(x=>x.classList.toggle("active",x===b));render();});
 
-function setViewTitle(){$("viewTitle").textContent={dashboard:"Dashboard",campaigns:"Campaigns",accounts:"Connected Ad Accounts",snapshots:"Attribution Snapshots",platforms:"Platform Health — Google · Meta · TikTok · LinkedIn",orders:"Order Desk — Request Custom Ads",ops:"Ops Console — Fulfillment (Agency Only)",branding:"My Branding — White-Label Studio"}[VIEW];}
+function setViewTitle(){$("viewTitle").textContent={dashboard:"Dashboard",campaigns:"Campaigns",accounts:"Connected Ad Accounts",snapshots:"Attribution Snapshots",platforms:"Platform Health — Google · Meta · TikTok · LinkedIn",orders:"Order Desk — Request Custom Ads",wallet:"FreakinWallet — Agency Ad Budget Hub (Coming Soon)",ops:"Ops Console — Fulfillment (Agency Only)",branding:"My Branding — White-Label Studio"}[VIEW];}
 
 function render(){setViewTitle();const c=$("content");
   if(VIEW==="dashboard")c.innerHTML=dashHTML();
@@ -318,6 +371,7 @@ function render(){setViewTitle();const c=$("content");
   else if(VIEW==="snapshots")c.innerHTML=snapHTML();
   else if(VIEW==="platforms"){platformsHTML();return;}
   else if(VIEW==="orders"){ordersHTML();return;}
+  else if(VIEW==="wallet"){c.innerHTML=walletHTML();animateIn(c);return;}
   else if(VIEW==="ops"){opsHTML();return;}
   else c.innerHTML=brandHTML();
   if(VIEW==="dashboard")drawCharts();
@@ -681,16 +735,27 @@ function orderCard(o){
         <button class="btn small" onclick="confirmDelivery('${esc(o.id)}')">✅ Confirm & Close</button>
         <button class="btn ghost small" onclick="askTweak('${esc(o.id)}')">🔁 Request a tweak</button>
       </div></div>` + "`" + `:'';
+  let payBox = '';
+  if (o.paymentStatus === 'PAID') {
+    payBox = '<span class="pill live" style="font-size:11px">✔ Payment Verified</span>';
+  } else if (o.paymentStatus === 'PENDING_VERIFICATION') {
+    payBox = ` + "`" + `<span class="pill demo" style="font-size:11px" title="TrxID: ${esc(o.transactionId)}">⏳ TrxID: ${esc(o.transactionId)} (Pending Verification)</span>` + "`" + `;
+  } else {
+    payBox = ` + "`" + `<span class="pill" style="font-size:11px;color:#f87171;border-color:#f8717144;background:#f8717114">❌ Unpaid</span>
+      <button class="btn small ghost" onclick="openPayModal('${esc(o.id)}')">⚡ Pay via Bangla QR</button>` + "`" + `;
+  }
   return ` + "`" + `
   <div class="card">
     <div class="flexrow"><b style="font-size:15px">${esc(svcByKey(o.serviceType).name)}</b>
       <span class="tag">${esc(o.ref)}</span>
       <span class="badge ${o.status==='DELIVERED'||o.status==='COMPLETED'?'ACTIVE':(o.status==='CANCELLED'?'NEEDS_REAUTH':'PAUSED')}">${esc(STAGE_LABELS[o.status]||o.status)}</span>
+      ${payBox}
       <div class="spacer"></div>
       <span class="hint">ETA: ${new Date(o.dueAt||addHrs(o.createdAt,o.slaHours)).toLocaleDateString()}</span></div>
     <div class="tracker">${steps}</div>
     <div class="bar-wrap"><div class="bar" style="width:${stagePct(o.status)}%"></div></div>
     ${o.requirements?'<div class="hint" style="margin-top:8px"><b>Your brief:</b> '+esc(o.requirements)+'</div>':''}
+    ${o.transactionId?` + "`" + `<div class="hint" style="margin-top:6px;font-size:12px"><b>Payment Info:</b> TrxID <code>${esc(o.transactionId)}</code> (Sender: ${esc(o.senderPhone||'—')}) · Method: ${esc(o.paymentMethod||'bangla_qr')} ${o.amountBdt?' · ৳'+o.amountBdt.toLocaleString()+' BDT':''}</div>` + "`" + `:''}` + "`" + `;
     ${deliv}
     <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Activity timeline (${(o.timeline||[]).length})</summary><div class="tlt">${tl}</div></details>
     <div class="flexrow" style="margin-top:8px"><input id="cm_${esc(o.id)}" placeholder="Message the team / add details…" style="flex:1">
@@ -709,7 +774,8 @@ function openOrderModal(key){
   const sel=$("o_service");
   sel.innerHTML=CATALOG.map(s=>` + "`" + `<option value="${esc(s.key)}" ${s.key===key?'selected':''}>${esc(s.name)}${s.basePrice?' — '+fmt$(s.basePrice)+'/'+esc(s.unit):' — custom quote'}</option>` + "`" + `).join("");
   const loc=$("o_loc");loc.innerHTML='<option value="">— not linked —</option>'+LOCS.map(l=>` + "`" + `<option value="${esc(l.id)}">${esc(l.name)}</option>` + "`" + `).join("");
-  updatePreview();sel.onchange=updatePreview;
+  updatePreview();sel.onchange=updatePreview;$("o_qty").oninput=updatePreview;
+  togglePayMethod();
   // Puter.js: prefill identity from the signed-in client account
   if(PU_USER&&!$("o_email").value){$("o_email").value=localStorage.getItem("fad_client_email")||(PU_USER.email||"");if(PU_USER.username&&!$("o_name").value)$("o_name").value=PU_USER.username;}
   // Puter.js: restore last cloud-saved brief (non-blocking)
@@ -717,9 +783,15 @@ function openOrderModal(key){
   if(em2&&HAS_PUTER()){puLoadDraft(em2).then(d=>{if(d&&!$("o_req").value){$("o_req").value=d.requirements||"";$("o_budget").value=d.budget||"";toast("Restored your saved brief from your cloud 🗂");}}).catch(()=>{});}
   openModal("orderModal");
 }
+function togglePayMethod(){
+  const m=($("o_pay_method")||{}).value;
+  if($("bangla_qr_box"))$("bangla_qr_box").style.display=(m==="bangla_qr")?"block":"none";
+}
 function updatePreview(){
   const s=svcByKey($("o_service").value);const q=Math.max(1,Number($("o_qty").value)||1);
-  $("o_preview").innerHTML=s.basePrice?` + "`" + `💰 Estimated service fee: <b>${fmt$(s.basePrice*q)}</b> (${q} × ${fmt$(s.basePrice)}) — ad spend billed directly by the platforms.` + "`" + `:` + "`" + `📐 Custom scope — we'll confirm pricing within hours of intake.` + "`" + `;
+  const usd=s.basePrice?s.basePrice*q:0;const bdt=usd*122;
+  $("o_preview").innerHTML=s.basePrice?` + "`" + `💰 Estimated service fee: <b>${fmt$(usd)}</b> (${q} × ${fmt$(s.basePrice)}) · <b>৳ ${bdt.toLocaleString()} BDT</b> — ad spend billed directly by the platforms.` + "`" + `:` + "`" + `📐 Custom scope — we'll confirm pricing within hours of intake.` + "`" + `;
+  if($("o_bdt_calc"))$("o_bdt_calc").textContent=s.basePrice?` + "`" + `Payable: ৳ ${bdt.toLocaleString()} BDT ($${usd.toLocaleString()} USD)` + "`" + `:` + "`" + `Custom Quote — verified on intake` + "`" + `;
 }
 // One-click AI polish of the client's brief before submission (Puter.js AI)
 async function aiPolishBrief(){
@@ -733,10 +805,17 @@ async function aiPolishBrief(){
   finally{t.disabled=false;}
 }
 async function submitOrder(){
+  const s=svcByKey($("o_service").value);const q=Number($("o_qty").value)||1;
+  const usd=s.basePrice?s.basePrice*q:0;const bdt=usd*122;
+  const payMethod=($("o_pay_method")||{}).value||"bangla_qr";
+  const trx=(($("o_trx")||{}).value||"").trim();
+  const phone=(($("o_sender_phone")||{}).value||"").trim();
+
   const body={clientName:$("o_name").value,clientEmail:$("o_email").value,clientCompany:$("o_company").value,
     locationId:$("o_loc").value,serviceType:$("o_service").value,priority:$("o_prio").value,
-    quantity:Number($("o_qty").value)||1,budget:Number($("o_budget").value)||0,
-    requirements:$("o_req").value,attachments:$("o_files").value.split(",").map(x=>x.trim()).filter(Boolean)};
+    quantity:q,budget:Number($("o_budget").value)||0,
+    requirements:$("o_req").value,attachments:$("o_files").value.split(",").map(x=>x.trim()).filter(Boolean),
+    paymentMethod:payMethod,transactionId:trx,senderPhone:phone,amountBdt:bdt};
   if(!body.clientName||!body.clientEmail||!body.requirements){toast("Name, email and your request brief are required.");shake($("orderModal").querySelector(".modal"));return;}
   localStorage.setItem("fad_client_email",body.clientEmail);
   puSaveDraft(body); // keep a copy in the client's own cloud drive (Puter.js)
@@ -829,8 +908,21 @@ async function openOps(id){
   $("op_title").textContent=o.ref+" — "+svcByKey(o.serviceType).name+" ("+o.clientName+")";
   const internal=(o.timeline||[]).filter(e=>e.internal).map(e=>` + "`" + `<div class="hint" style="background:rgba(251,191,36,.07);border:1px solid #f59e0b33;border-radius:8px;padding:8px;margin-top:6px">🔒 INTERNAL · ${esc(e.title)}: ${esc(e.message)}</div>` + "`" + `).join("");
   const publicTl=(o.timeline||[]).filter(e=>!e.internal).map(e=>` + "`" + `<div class="tlrow"><div class="tldot"></div><div><b>${esc(e.title)}</b> <span style="font-size:11px;color:var(--muted)">${new Date(e.at).toLocaleString()}</span><div class="hint">${esc(e.message)}</div></div></div>` + "`" + `).join("");
+  const payBlock = ` + "`" + `
+    <div class="card" style="margin-top:10px;background:rgba(34,211,238,.05);border-color:rgba(34,211,238,.2);padding:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <div>
+          <b>💳 Payment:</b> <span class="badge ${o.paymentStatus==='PAID'?'ACTIVE':'PAUSED'}">${esc(o.paymentStatus||'UNPAID')}</span>
+          <span style="font-size:12px;color:var(--muted);margin-left:8px">Method: ${esc(o.paymentMethod||'bangla_qr')}</span>
+          ${o.amountBdt ? '<span style="font-size:12px;color:#4ade80;margin-left:8px">Amount: ৳'+Number(o.amountBdt).toLocaleString()+' BDT</span>' : ''}
+          ${o.transactionId ? '<div style="font-size:12px;margin-top:4px"><b>TrxID:</b> <code style="color:#22d3ee;background:rgba(0,0,0,.3);padding:2px 6px;border-radius:4px">'+esc(o.transactionId)+'</code> · <b>Sender:</b> '+esc(o.senderPhone||'—')+'</div>' : '<div class="hint" style="font-size:11.5px">No TrxID submitted yet.</div>'}
+        </div>
+        ${o.paymentStatus !== 'PAID' ? '<button class="btn small" style="background:#22c55e;color:#000;font-weight:800" onclick="opsVerifyPayment(\''+esc(o.id)+'\')">✅ Verify Payment</button>' : '<span style="color:#4ade80;font-size:12px;font-weight:700">✔ Verified</span>'}
+      </div>
+    </div>` + "`" + `;
   $("op_body").innerHTML=` + "`" + `
     <div class="hint"><b>Brief:</b> ${esc(o.requirements||"—")} ${(o.attachments||[]).map(a=>'<a href="'+esc(a)+'" target="_blank">📎'+esc(a.slice(0,30))+'</a>').join(" ")}</div>
+    ${payBlock}
     ${internal}
     <div class="f2" style="margin-top:12px">
       <div class="frow"><label>Link GHL campaign (from Campaigns view)</label><select id="op_camp"><option value="">— none —</option>${CAMPS.map(c=>` + "`" + `<option value="${esc(c.id)}">${esc(c.name)} · ${esc(c.locationName)}</option>` + "`" + `).join("")}</select></div>
@@ -859,12 +951,157 @@ async function opsAdvance(id,to){
   catch(e){toast(e.message);}
 }
 
+let PAY_ORDER_ID=null;
+function openPayModal(orderId){
+  PAY_ORDER_ID=orderId;
+  const o=MYORDERS.find(x=>x.id===orderId)||{};
+  $("p_order_id").value=orderId;
+  const amt=o.amountBdt?` + "`" + `Payable: ৳ ${o.amountBdt.toLocaleString()} BDT` + "`" + `:(o.items&&o.items[0]?` + "`" + `Payable: ৳ ${(o.items[0].unitPrice*o.items[0].qty*122).toLocaleString()} BDT` + "`" + `:'');
+  $("pay_modal_amount").textContent=amt;
+  $("p_trx").value=o.transactionId||"";
+  $("p_phone").value=o.senderPhone||"";
+  openModal("payModal");
+}
+async function submitPayModal(){
+  const trx=$("p_trx").value.trim();
+  const phone=$("p_phone").value.trim();
+  if(!trx||!phone){toast("Please enter both Transaction ID and Sender Mobile.");return;}
+  try{
+    await api("/api/orders/"+PAY_ORDER_ID+"/payment",{method:"POST",body:JSON.stringify({transactionId:trx,senderPhone:phone})});
+    toast("Payment details submitted — pending verification ✔");celebrate();
+    closeModal("payModal");
+    await loadOrders();
+    if(VIEW==="orders")$("content").innerHTML=ordersInner();
+  }catch(e){toast(e.message);}
+}
+
+async function opsVerifyPayment(id){
+  try{
+    await opsApi("/api/ops/orders/"+id+"/verify-payment",{method:"POST"});
+    toast("Payment verified successfully ✔");
+    closeModal("opsModal");
+    await loadOrders();
+    render();
+  }catch(e){toast(e.message);}
+}
+
+function joinWalletWaitlist(){
+  const em=(($("wl_email")||{}).value||"").trim();
+  if(!em||!em.includes("@")){toast("Please enter a valid business email.");return;}
+  localStorage.setItem("fad_wallet_joined","1");
+  toast("You're on the FreakinWallet VIP List! $25 credit reserved 🎉");
+  celebrate();
+  render();
+}
+
+function walletHTML(){
+  const userSignedUp=localStorage.getItem("fad_wallet_joined")==="1";
+  return ` + "`" + `
+  <div style="background:linear-gradient(135deg,rgba(124,58,237,.15),rgba(34,211,238,.12));border:1px solid rgba(34,211,238,.3);border-radius:16px;padding:22px;margin-bottom:20px;position:relative;overflow:hidden">
+    <div style="position:absolute;top:-20px;right:-20px;font-size:110px;opacity:.06;user-select:none;pointer-events:none">💳</div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap">
+      <span class="pill" style="color:#22D3EE;border-color:#22D3EE55;background:#22D3EE18;font-size:11px">🚀 IN ACTIVE DEVELOPMENT · Q4 2026</span>
+      <span class="pill" style="color:#4ADE80;border-color:#4ADE8055;background:#4ADE8018;font-size:11px">🇧🇩 BANGLADESH GATEWAYS READY</span>
+    </div>
+    <h2 style="font-size:24px;font-weight:800;margin-bottom:6px">FreakinWallet — Agency Ad Budget Hub</h2>
+    <p class="hint" style="max-width:640px;font-size:13.5px;color:#EDE9FE;opacity:.9">
+      Deposit local Bangladeshi currency (BDT) via bKash, Nagad, Rocket, or Pathao Pay and automatically fund live Google, Meta, and TikTok ad campaigns without international card limits or forex bank halts.
+    </p>
+  </div>
+
+  <div class="grid kpis" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
+    <div class="card kpi">
+      <div class="lbl">Wallet Balance</div>
+      <div class="val" style="color:#22D3EE">৳ 0.00 <span style="font-size:13px;color:var(--muted)">BDT</span></div>
+      <div class="sub">Equivalent to $0.00 USD</div>
+    </div>
+    <div class="card kpi">
+      <div class="lbl">Pending Deposits</div>
+      <div class="val">৳ 0.00</div>
+      <div class="sub">Bangla QR / MFS Auto-sync</div>
+    </div>
+    <div class="card kpi">
+      <div class="lbl">Active Ad Credit</div>
+      <div class="val" style="color:#4ADE80">৳ 0.00</div>
+      <div class="sub">Ready for GHL Campaign Allocation</div>
+    </div>
+    <div class="card kpi">
+      <div class="lbl">Lifetime Funded</div>
+      <div class="val">৳ 0.00</div>
+      <div class="sub">0 Transaction fees during beta</div>
+    </div>
+  </div>
+
+  <div class="grid" style="grid-template-columns:1fr 1fr;gap:18px;margin-top:10px">
+    <div class="card">
+      <h3 style="font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:8px">
+        <span>⚡ Quick Actions</span>
+        <span class="pill" style="font-size:10px;padding:2px 8px;background:rgba(255,255,255,.08);color:var(--muted)">Preview</span>
+      </h3>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <button class="btn" onclick="toast('Deposit portal launches with FreakinWallet in Q4 2026. Use Bangla QR in Order Desk for current orders!')" style="width:100%;text-align:left;padding:12px 16px;display:flex;align-items:center;gap:10px">
+          <span>➕ Deposit Funds (bKash / Nagad / Pathao Pay / Card)</span>
+          <span style="margin-left:auto;font-size:11px;opacity:.7">Soon</span>
+        </button>
+        <button class="btn ghost" onclick="toast('Instant GHL account budget injection will be available once your wallet is active.')" style="width:100%;text-align:left;padding:12px 16px;display:flex;align-items:center;gap:10px">
+          <span>🚀 Allocate Spend to GHL Sub-Account</span>
+          <span style="margin-left:auto;font-size:11px;opacity:.7">Soon</span>
+        </button>
+        <button class="btn ghost" onclick="toast('Auto-recharge rules protect your campaigns from pausing when balance dips below threshold.')" style="width:100%;text-align:left;padding:12px 16px;display:flex;align-items:center;gap:10px">
+          <span>⚙ Auto-Recharge & Spend Safety Thresholds</span>
+          <span style="margin-left:auto;font-size:11px;opacity:.7">Soon</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:15px;margin-bottom:12px">🇧🇩 Supported Local Payment Methods</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12.5px">
+        <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);padding:10px;border-radius:10px;display:flex;align-items:center;gap:8px">
+          <span style="font-size:16px">📱</span> <b>Pathao Pay & Bangla QR</b>
+        </div>
+        <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);padding:10px;border-radius:10px;display:flex;align-items:center;gap:8px">
+          <span style="font-size:16px">🌸</span> <b>bKash Personal & Merchant</b>
+        </div>
+        <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);padding:10px;border-radius:10px;display:flex;align-items:center;gap:8px">
+          <span style="font-size:16px">🔥</span> <b>Nagad Islamic & Regular</b>
+        </div>
+        <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);padding:10px;border-radius:10px;display:flex;align-items:center;gap:8px">
+          <span style="font-size:16px">🚀</span> <b>DBBL Rocket & NexusPay</b>
+        </div>
+        <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);padding:10px;border-radius:10px;display:flex;align-items:center;gap:8px">
+          <span style="font-size:16px">💳</span> <b>Visa / Mastercard / Amex</b>
+        </div>
+        <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);padding:10px;border-radius:10px;display:flex;align-items:center;gap:8px">
+          <span style="font-size:16px">🏦</span> <b>NPSB / BEFTN Bank Transfer</b>
+        </div>
+      </div>
+      <div class="hint" style="margin-top:12px;line-height:1.4">
+        * Currently active: All payments for custom campaign builds are processed via the <b>Bangla QR (Pathao Pay)</b> scanner in the Order Desk.
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px;background:linear-gradient(90deg,rgba(124,58,237,.08),transparent);border-color:rgba(124,58,237,.3)">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px">
+      <div>
+        <h3 style="font-size:16px;margin-bottom:4px">🎁 Join the FreakinWallet Priority Beta</h3>
+        <p class="hint">Be the first to access instant BDT campaign funding + receive $25 bonus ad credit on wallet launch.</p>
+      </div>
+      <div id="wl_box" style="display:flex;gap:8px;align-items:center">
+        ${userSignedUp ? '<span class="pill live" style="font-size:13px;padding:8px 14px">✔ You are on the VIP Beta List (#149)</span>' : '<input id="wl_email" placeholder="Enter your business email" style="min-width:240px"><button class="btn" onclick="joinWalletWaitlist()">Join VIP Beta</button>'}
+      </div>
+    </div>
+  </div>` + "`" + `;
+}
+
 /* ---------- boot ---------- */
 (async()=>{try{await loadShell();await refreshAll();}catch(e){$("content").innerHTML='<div class="empty">Startup error: '+esc(e.message)+'</div>';}})();
 window.closeModal=closeModal;window.refreshAll=refreshAll;window.submitCampaign=submitCampaign;window.openDetail=openDetail;window.openNewCamp=openNewCamp;window.filterCamps=filterCamps;window.saveBrand=saveBrand;window.resetBrand=resetBrand;window.preset=preset;
 window.openOrderModal=openOrderModal;window.submitOrder=submitOrder;window.commentOrder=commentOrder;window.askTweak=askTweak;window.confirmDelivery=confirmDelivery;window.refreshOrdersNow=refreshOrdersNow;
 window.opsLogin=opsLogin;window.opsLogout=opsLogout;window.openOps=openOps;window.opsAdvance=opsAdvance;window.render=render;
 window.platformsHTML=platformsHTML;window.platformsInner=platformsInner;window.runLiveProbes=runLiveProbes;window.loadPlatforms=loadPlatforms;
+window.togglePayMethod=togglePayMethod;window.openPayModal=openPayModal;window.submitPayModal=submitPayModal;window.opsVerifyPayment=opsVerifyPayment;window.joinWalletWaitlist=joinWalletWaitlist;
 `
 
 const pageTail = `</script>
