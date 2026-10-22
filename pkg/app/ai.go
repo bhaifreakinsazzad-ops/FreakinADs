@@ -343,9 +343,12 @@ func (s *Server) handleAIStatus(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{
 		"zeroLoginReady":           true,
 		"puterSdkVersion":          "v2",
+		"aiTechnologyProvider":     "Hamoodi SyntheTech Intelligence",
+		"agencyOwner":              "Hoooplaaa Incorporated",
+		"developerCredit":          "Copyright & Powered By NotRealEngine, LLC & BhaiSazzaD",
 		"sponsoredTokenConfigured": tok != "",
 		"sponsoredTokenMasked":     maskIfSet(tok),
-		"engine":                   "Puter.js v2 Authless Hybrid + FreakinAI Engine",
+		"engine":                   "Hamoodi SyntheTech Intelligence · Puter.js v2 Authless Hybrid Engine",
 		"availableModels":          mCount,
 		"capabilities": []string{
 			"ai.chat (Ad Copy, Brief Polish, Concierge, Ops Co-Pilot)",
@@ -939,7 +942,7 @@ func (s *Server) buildLandingPage(req AIChatReq, brand BrandConfig) *LandingPage
       <div class="stat"><b>&lt; 15 Min</b><span>Fast Concierge Response</span></div>
       <div class="stat"><b>100%%</b><span>Satisfaction Guarantee</span></div>
     </div>
-    <footer>Powered by %s (%s) · Built with Puter.js &amp; GoHighLevel Conversion Engine</footer>
+    <footer>%s · %s (%s) · AI Technology by Hamoodi SyntheTech Intelligence · © Copyright &amp; Powered By NotRealEngine, LLC &amp; BhaiSazzaD</footer>
   </div>
 </body>
 </html>`,
@@ -950,7 +953,7 @@ func (s *Server) buildLandingPage(req AIChatReq, brand BrandConfig) *LandingPage
 		html.EscapeString(headline),
 		html.EscapeString(sub),
 		html.EscapeString(cta),
-		html.EscapeString(brand.Name), html.EscapeString(brand.Domain),
+		html.EscapeString(brand.Name), html.EscapeString(orDefault(brand.Owner, "Hoooplaaa Incorporated")), html.EscapeString(brand.Domain),
 	)
 
 	doc := &LandingPageDoc{

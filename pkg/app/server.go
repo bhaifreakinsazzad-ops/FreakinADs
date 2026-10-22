@@ -534,8 +534,11 @@ func (s *Server) handleSetBrand(w http.ResponseWriter, r *http.Request) {
 		{&merged.MutedColor, &incoming.MutedColor},
 		{&merged.Domain, &incoming.Domain},
 		{&merged.SupportEmail, &incoming.SupportEmail},
+		{&merged.SupportPhone, &incoming.SupportPhone},
 		{&merged.WebsiteURL, &incoming.WebsiteURL},
 		{&merged.ResaleNote, &incoming.ResaleNote},
+		{&merged.AIProvider, &incoming.AIProvider},
+		{&merged.DeveloperCredit, &incoming.DeveloperCredit},
 	}
 	for _, p := range pairs {
 		if *p[1] != "" {
@@ -565,7 +568,7 @@ const brandFile = "brand.json"
 
 func (s *Server) loadBrand() {
 	upgradeLegacyDefault := func(b *BrandConfig) {
-		if b != nil && b.Name == "FreakinADs" && (b.Version == "1.0.0" || b.Version == "2.0.0" || b.PrimaryColor == "#7C3AED") {
+		if b != nil && b.Name == "FreakinADs" && (b.Version == "1.0.0" || b.Version == "2.0.0" || b.Version == "2.1.0" || b.Owner == "BhaiSazzaD" || b.PrimaryColor == "#7C3AED") {
 			*b = DefaultBrand
 		}
 	}

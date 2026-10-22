@@ -10,14 +10,14 @@ func TestDefaultBrandConfig(t *testing.T) {
 	if b.Name != "FreakinADs" {
 		t.Errorf("expected name FreakinADs, got %s", b.Name)
 	}
-	if b.Owner != "BhaiSazzaD" {
-		t.Errorf("expected owner BhaiSazzaD, got %s", b.Owner)
+	if b.Owner != "Hoooplaaa Incorporated" {
+		t.Errorf("expected owner Hoooplaaa Incorporated, got %s", b.Owner)
 	}
 	if b.PrimaryColor != "#A855F7" {
 		t.Errorf("expected primary color #A855F7, got %s", b.PrimaryColor)
 	}
-	if b.Version != "2.1.0" {
-		t.Errorf("expected version 2.1.0, got %s", b.Version)
+	if b.Version != "2.2.0" {
+		t.Errorf("expected version 2.2.0, got %s", b.Version)
 	}
 }
 

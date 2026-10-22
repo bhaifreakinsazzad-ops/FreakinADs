@@ -407,16 +407,16 @@ function aiStudioInner() {
     <div class="flexrow">
       <div>
         <div class="flexrow" style="gap:8px;margin-bottom:6px">
-          <span class="pill live" style="font-size:10.5px">⚡ PUTER.JS V2 AUTHLESS ENGINE</span>
+          <span class="pill live" style="font-size:10.5px">🧠 AI BY ${esc((BRAND.aiProvider || "Hamoodi SyntheTech Intelligence").toUpperCase())}</span>
           <span class="pill" style="font-size:10.5px;color:#22d3ee;border-color:#22d3ee44;background:#22d3ee14">🔓 ZERO VISITOR LOGIN REQUIRED</span>
-          <span class="pill" style="font-size:10.5px;color:#facc15;border-color:#facc1544;background:#facc1514">🧠 ${fmtN(AI_TOTAL_MODELS)}+ AI MODELS</span>
+          <span class="pill" style="font-size:10.5px;color:#facc15;border-color:#facc1544;background:#facc1514">⚡ ${fmtN(AI_TOTAL_MODELS)}+ AI MODELS</span>
         </div>
         <h2 style="font-size:21px;font-weight:800">${esc(BRAND.name || "FreakinADs")} AI Ad Studio &amp; Creative Lab</h2>
-        <div class="hint" style="margin-top:3px">Generate multi-platform ad copy, 1080p visual banners, TikTok voiceovers, BDT/USD ROAS media plans, and live GHL landing pages — 100% free for every visitor with zero sign-in popups.</div>
+        <div class="hint" style="margin-top:3px">Powered by <b>${esc(BRAND.aiProvider || "Hamoodi SyntheTech Intelligence")}</b> for <b>${esc(BRAND.owner || "Hoooplaaa Incorporated")}</b> — generate multi-platform ad copy, 1080p visual banners, TikTok voiceovers, BDT/USD ROAS media plans, and live GHL landing pages with zero sign-in popups.</div>
       </div>
       <div class="spacer"></div>
       <div style="display:flex;flex-direction:column;gap:6px;min-width:250px">
-        <label style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.8px">Active Puter AI Model</label>
+        <label style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.8px">Active SyntheTech AI Model</label>
         <select id="studioModelSel" onchange="AI_SELECTED_MODEL=this.value;localStorage.setItem('fad_ai_model',this.value);toast('Switched model to '+this.value+' ✨')">${modelOpts}</select>
       </div>
     </div>

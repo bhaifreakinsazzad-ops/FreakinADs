@@ -240,6 +240,7 @@ const shellBodyHTML = `
       <button class="btn ghost small" onclick="refreshAll()">⟳ Refresh</button>
     </div>
     <div class="content" id="content"><div class="empty">Loading…</div></div>
+    <footer id="mainFooter" style="margin:auto 26px 18px;padding:14px 18px;border-radius:14px;background:rgba(16,21,34,.75);border:1px solid rgba(148,163,184,.14);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:11.5px;color:var(--muted)"></footer>
   </div>
 </div>
 
@@ -493,7 +494,38 @@ function applyBrand(b){if(!b)return;BRAND=b;document.title=b.name+" — "+(b.tag
       lm.textContent=b.logoText.slice(0,4);
     }
   }
-  const rf=$("railFoot");if(rf)rf.innerHTML=` + "`" + `<b>${esc(b.owner)}</b><br>${esc(b.resaleNote)}<br><a href="${esc(b.websiteUrl)}" target="_blank">${esc(b.domain)}</a><br>v${esc(b.version)} · ${esc(b.supportEmail)}` + "`" + `;
+  const owner=b.owner||"Hoooplaaa Incorporated";
+  const note=b.resaleNote||"Digital Sales & Marketing Agency";
+  const web=b.websiteUrl||"https://hoooplaaa.space";
+  const email=b.supportEmail||"hoooplaaaincorporated@gmail.com";
+  const phone=b.supportPhone||"+8801778307704";
+  const aiProv=b.aiProvider||"Hamoodi SyntheTech Intelligence";
+  const devCred=b.developerCredit||"Copyright & Powered By NotRealEngine, LLC & BhaiSazzaD";
+  const rf=$("railFoot");
+  if(rf)rf.innerHTML=` + "`" + `<div style="border-top:1px solid rgba(255,255,255,.08);padding-top:8px">
+    <b style="color:var(--text);font-size:11.5px">${esc(owner)}</b><br>
+    <span style="color:#7DD3FC;font-weight:600">${esc(note)}</span><br>
+    <a href="${esc(web)}" target="_blank" rel="noopener">${esc(web.replace(/^https?:\/\//,''))}</a> · <a href="https://${esc(b.domain||'freakinads.hoooplaaa.space')}" target="_blank" rel="noopener">${esc(b.domain||'freakinads.hoooplaaa.space')}</a><br>
+    <a href="mailto:${esc(email)}" style="color:var(--muted)">${esc(email)}</a><br>
+    <a href="tel:${esc(phone)}" style="color:var(--muted)">${esc(phone)}</a>
+    <div style="margin-top:6px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.08);font-size:10px">
+      🧠 AI Provider: <b style="color:#c084fc">${esc(aiProv)}</b><br>
+      <span style="color:var(--text);opacity:.88">© ${esc(devCred)}</span> · v${esc(b.version||'2.2.0')}
+    </div>
+  </div>` + "`" + `;
+  const mf=$("mainFooter");
+  if(mf)mf.innerHTML=` + "`" + `
+    <div>
+      <b style="color:var(--text)">${esc(owner)}</b> — <span style="color:#7DD3FC">${esc(note)}</span>
+      <span style="margin:0 6px;opacity:.4">|</span>
+      <a href="${esc(web)}" target="_blank" rel="noopener">${esc(web)}</a> ·
+      <a href="mailto:${esc(email)}">${esc(email)}</a> ·
+      <a href="tel:${esc(phone)}">${esc(phone)}</a>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span class="tag" style="color:#c084fc;border-color:rgba(168,85,247,.35);background:rgba(168,85,247,.12)">🧠 AI Technology: ${esc(aiProv)}</span>
+      <span style="color:var(--text);font-weight:600">© ${esc(devCred)}</span>
+    </div>` + "`" + `;
   const root=document.documentElement.style;
   if(b.primaryColor)root.setProperty("--primary",b.primaryColor);
   if(b.accentColor)root.setProperty("--accent",b.accentColor);
@@ -818,10 +850,11 @@ function brandHTML(){const b=BRAND;
     <div id="brand_ai_box"></div>
   </div>
   <div class="grid" style="grid-template-columns:1fr 1fr">
-    <div class="card"><h2 class="sec" style="margin-bottom:12px">Identity</h2>
-      ${inp("name","App Name")}${inp("tagline","Tagline")}${inp("owner","Agency Owner")}${inp("logoText","Logo Mark")}
-      ${inp("faviconEmoji","Favicon Emoji")}${inp("domain","Custom Domain")}${inp("websiteUrl","Website URL")}${inp("supportEmail","Support Email")}
-      ${inp("resaleNote","Footer / Resale Note")}
+    <div class="card"><h2 class="sec" style="margin-bottom:12px">Identity &amp; Ownership</h2>
+      ${inp("name","App Name")}${inp("tagline","Tagline")}${inp("owner","Agency Owner")}${inp("resaleNote","Agency Descriptor / Subtitle")}
+      ${inp("websiteUrl","Agency Website URL")}${inp("domain","Platform Domain")}${inp("supportEmail","Support Email")}${inp("supportPhone","Support Phone / WhatsApp")}
+      ${inp("aiProvider","AI Technology Provider")}${inp("developerCredit","Footer Developer & Copyright Credit")}
+      ${inp("logoText","Logo Mark")}${inp("faviconEmoji","Favicon Emoji")}
     </div>
     <div class="card"><h2 class="sec" style="margin-bottom:12px">Theme Colors</h2>
       <div class="colorrow">${col("primaryColor","Primary")}${col("accentColor","Accent")}
@@ -922,7 +955,7 @@ function ordersInner(){
   <div style="display:flex;flex-direction:column;gap:14px">${mine}</div>
   <div class="card" style="margin-top:6px;border-color:rgba(34,211,238,.3)">
     <div class="flexrow" style="margin-bottom:8px">
-      <b style="font-size:14px">🤖 Ask the ${esc(BRAND.name||"Ads")} AI Strategist &amp; Concierge (Puter.js Zero-Login)</b>
+      <b style="font-size:14px">🤖 Ask the ${esc(BRAND.name||"FreakinADs")} AI Strategist &amp; Concierge (Powered by ${esc(BRAND.aiProvider||"Hamoodi SyntheTech Intelligence")})</b>
       <div class="spacer"></div>
       <span class="tag">⚡ Instant · No Login Required</span>
     </div>

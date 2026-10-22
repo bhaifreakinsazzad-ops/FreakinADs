@@ -1,7 +1,7 @@
 {
   "name": "FreakinADs",
   "tagline": "Universal Ads Manager",
-  "owner": "BhaiSazzaD",
+  "owner": "Hoooplaaa Incorporated",
   "logoText": "∞↗",
   "faviconEmoji": "🚀",
   "primaryColor": "#A855F7",
@@ -12,8 +12,11 @@
   "textColor": "#F8FAFC",
   "mutedColor": "#94A3B8",
   "domain": "freakinads.hoooplaaa.space",
-  "supportEmail": "support@bhaisazzad.io",
-  "websiteUrl": "https://bhaisazzad.io",
-  "resaleNote": "Universal Ads Manager — Autonomous AI Ad Creation, Multi-Channel Attribution & Instant Campaign Launch.",
-  "version": "2.1.0"
+  "supportEmail": "hoooplaaaincorporated@gmail.com",
+  "supportPhone": "+8801778307704",
+  "websiteUrl": "https://hoooplaaa.space",
+  "resaleNote": "Digital Sales & Marketing Agency",
+  "aiProvider": "Hamoodi SyntheTech Intelligence",
+  "developerCredit": "Copyright & Powered By NotRealEngine, LLC & BhaiSazzaD",
+  "version": "2.2.0"
 }

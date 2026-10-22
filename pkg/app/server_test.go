@@ -524,6 +524,9 @@ func TestMillionDollarMotionAnd3DUI(t *testing.T) {
 		"triggerOCRLaser",
 		"/api/brand-logo",
 		"brand-ads-grad",
+		"Hoooplaaa Incorporated",
+		"Hamoodi SyntheTech Intelligence",
+		"NotRealEngine, LLC",
 	}
 	for _, tok := range requiredTokens {
 		if !strings.Contains(body, tok) {

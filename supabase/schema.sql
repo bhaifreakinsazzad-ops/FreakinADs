@@ -115,7 +115,7 @@ CREATE POLICY "Allow read vault" ON public.vault FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Allow write vault" ON public.vault;
 CREATE POLICY "Allow write vault" ON public.vault FOR ALL USING (true) WITH CHECK (true);
 
--- 6. Seed default v2.1.0 FreakinADs — Universal Ads Manager brand identity
+-- 6. Seed default v2.2.0 FreakinADs — Universal Ads Manager brand identity
 INSERT INTO public.brand (
     id, name, tagline, owner, logo_text, favicon_emoji,
     primary_color, accent_color, sidebar_bg, background_color, surface_color,
@@ -125,7 +125,7 @@ VALUES (
     'default',
     'FreakinADs',
     'Universal Ads Manager',
-    'BhaiSazzaD',
+    'Hoooplaaa Incorporated',
     '∞↗',
     '🚀',
     '#A855F7',
@@ -136,12 +136,13 @@ VALUES (
     '#F8FAFC',
     '#94A3B8',
     'freakinads.hoooplaaa.space',
-    'support@bhaisazzad.io',
-    'https://bhaisazzad.io',
-    'Universal Ads Manager — Autonomous AI Ad Creation, Multi-Channel Attribution & Instant Campaign Launch.',
-    '2.1.0'
+    'hoooplaaaincorporated@gmail.com',
+    'https://hoooplaaa.space',
+    'Digital Sales & Marketing Agency',
+    '2.2.0'
 ) ON CONFLICT (id) DO UPDATE SET
     tagline = EXCLUDED.tagline,
+    owner = EXCLUDED.owner,
     primary_color = EXCLUDED.primary_color,
     accent_color = EXCLUDED.accent_color,
     sidebar_bg = EXCLUDED.sidebar_bg,
@@ -150,6 +151,8 @@ VALUES (
     text_color = EXCLUDED.text_color,
     muted_color = EXCLUDED.muted_color,
     domain = EXCLUDED.domain,
+    support_email = EXCLUDED.support_email,
+    website_url = EXCLUDED.website_url,
     resale_note = EXCLUDED.resale_note,
     version = EXCLUDED.version,
     updated_at = TIMEZONE('utc'::text, NOW());

@@ -24,16 +24,19 @@ type BrandConfig struct {
 	MutedColor      string `json:"mutedColor"`
 	Domain          string `json:"domain"` // e.g. ads.youragency.com
 	SupportEmail    string `json:"supportEmail"`
+	SupportPhone    string `json:"supportPhone"`
 	WebsiteURL      string `json:"websiteUrl"`
-	ResaleNote      string `json:"resaleNote"` // shown on login + footer
+	ResaleNote      string `json:"resaleNote"` // agency descriptor / subtitle
+	AIProvider      string `json:"aiProvider"`
+	DeveloperCredit string `json:"developerCredit"`
 	Version         string `json:"version"`
 }
 
-// DefaultBrand is the FreakinADs / BhaiSazzaD identity baked into the build.
+// DefaultBrand is the FreakinADs / Hoooplaaa Incorporated identity baked into the build.
 var DefaultBrand = BrandConfig{
 	Name:            "FreakinADs",
 	Tagline:         "Universal Ads Manager",
-	Owner:           "BhaiSazzaD",
+	Owner:           "Hoooplaaa Incorporated",
 	LogoText:        "∞↗",
 	FaviconEmoji:    "🚀",
 	PrimaryColor:    "#A855F7", // electric orchid-violet (logo center/right loop)
@@ -44,10 +47,13 @@ var DefaultBrand = BrandConfig{
 	TextColor:       "#F8FAFC", // metallic silver-white ("Freakin" wordmark)
 	MutedColor:      "#94A3B8", // cool ice-slate muted text
 	Domain:          "freakinads.hoooplaaa.space",
-	SupportEmail:    "support@bhaisazzad.io",
-	WebsiteURL:      "https://bhaisazzad.io",
-	ResaleNote:      "Universal Ads Manager — Autonomous AI Ad Creation, Multi-Channel Attribution & Instant Campaign Launch.",
-	Version:         "2.1.0",
+	SupportEmail:    "hoooplaaaincorporated@gmail.com",
+	SupportPhone:    "+8801778307704",
+	WebsiteURL:      "https://hoooplaaa.space",
+	ResaleNote:      "Digital Sales & Marketing Agency",
+	AIProvider:      "Hamoodi SyntheTech Intelligence",
+	DeveloperCredit: "Copyright & Powered By NotRealEngine, LLC & BhaiSazzaD",
+	Version:         "2.2.0",
 }
 
 // -----------------------------------------------------------------------------

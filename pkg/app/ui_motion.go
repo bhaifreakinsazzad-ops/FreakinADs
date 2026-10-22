@@ -937,7 +937,7 @@ const PIPE_STAGE_DETAILS = [
     step: 1,
     icon: "✨",
     title: "1. Zero-Login AI Ad Studio",
-    tag: "Puter.js v2 · 1,020+ Models",
+    tag: "Hamoodi SyntheTech Intelligence · 1,020+ Models",
     blurb: "Visitors ideate Google Search RSAs, Meta FB/IG hooks, TikTok UGC scripts, 1080p Ad Banners, Voiceovers, and live Offer Landing Pages with zero login popups.",
     ctaLabel: "Open AI Ad Studio →",
     action: "switchView('aistudio')"
@@ -989,8 +989,8 @@ function renderExecutiveHeroAndBlueprint(t, roi, ctr, cpl) {
     <div style="display:flex;flex-direction:column;justify-content:space-between;gap:14px">
       <div>
         <div class="flexrow" style="gap:8px;margin-bottom:12px">
-          <span class="pill live" style="font-size:10.5px">✨ PUTER.JS V2 ZERO-LOGIN AI</span>
-          <span class="pill" style="font-size:10.5px;color:#e9d5ff;border-color:rgba(168,85,247,.45);background:rgba(168,85,247,.16)">🌐 THREE.JS · ANIME.JS · MOTION.DEV</span>
+          <span class="pill live" style="font-size:10.5px">🏢 ${esc((BRAND.owner || "Hoooplaaa Incorporated").toUpperCase())}</span>
+          <span class="pill" style="font-size:10.5px;color:#e9d5ff;border-color:rgba(168,85,247,.45);background:rgba(168,85,247,.16)">🧠 AI BY ${esc((BRAND.aiProvider || "Hamoodi SyntheTech Intelligence").toUpperCase())}</span>
           <span class="pill" style="font-size:10.5px;color:#7dd3fc;border-color:rgba(56,189,248,.4);background:rgba(56,189,248,.12)">🇧🇩 BANGLA QR + OCR</span>
         </div>
         <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px;flex-wrap:wrap">
@@ -1002,12 +1002,12 @@ function renderExecutiveHeroAndBlueprint(t, roi, ctr, cpl) {
               ${formatBrandWordmark(BRAND.name || "FreakinADs")}
             </h2>
             <div style="font-size:11.5px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#7DD3FC;margin-top:3px">
-              ${esc((BRAND.tagline || "UNIVERSAL ADS MANAGER").toUpperCase())}
+              ${esc((BRAND.tagline || "UNIVERSAL ADS MANAGER").toUpperCase())} · <span style="color:#f472b6;letter-spacing:.08em">${esc(BRAND.owner || "Hoooplaaa Incorporated")}</span>
             </div>
           </div>
         </div>
         <p class="hint" style="font-size:13.5px;color:#cbd5e1;max-width:650px">
-          Autonomous multi-channel ad platform fused with a <b>Zero-Login Puter.js AI Ad Studio</b>, <b>6-Stage Client Request Engine</b>, <b>GoHighLevel ROAS Attribution</b>, and <b>Bangla QR Receipt OCR</b>. Launch Google, Meta, TikTok &amp; LinkedIn campaigns, 1080p creatives, and live offer funnels in seconds.
+          Official Digital Sales &amp; Marketing command center by <b>${esc(BRAND.owner || "Hoooplaaa Incorporated")}</b>, powered by <b>${esc(BRAND.aiProvider || "Hamoodi SyntheTech Intelligence")}</b>. Launch Google, Meta, TikTok &amp; LinkedIn campaigns, 1080p creatives, live offer funnels, and Bangla QR Receipt OCR with zero login friction.
         </p>
       </div>
 
