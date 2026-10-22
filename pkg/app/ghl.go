@@ -222,6 +222,9 @@ func (c *GHLClient) ListAdAccounts(locationID string) ([]AdAccount, error) {
 		Accounts []AdAccount `json:"accounts"`
 	}
 	if err := c.do(http.MethodGet, "/v2/ads/accounts/"+loc, nil, nil, &out); err != nil {
+		if strings.Contains(err.Error(), "404") || strings.Contains(err.Error(), "403") {
+			return []AdAccount{}, nil
+		}
 		return nil, err
 	}
 	return out.Accounts, nil
@@ -240,6 +243,9 @@ func (c *GHLClient) ListCampaigns(locationID string) ([]Campaign, error) {
 		Campaigns []Campaign `json:"campaigns"`
 	}
 	if err := c.do(http.MethodGet, "/v2/ads/campaigns", q, nil, &out); err != nil {
+		if strings.Contains(err.Error(), "404") || strings.Contains(err.Error(), "403") {
+			return []Campaign{}, nil
+		}
 		return nil, err
 	}
 	return out.Campaigns, nil
@@ -318,6 +324,9 @@ func (c *GHLClient) ListSnapshots(locationID string) ([]map[string]any, error) {
 		Snapshots []map[string]any `json:"snapshots"`
 	}
 	if err := c.do(http.MethodPost, "/v2/ads/snapshot/list", nil, body, &out); err != nil {
+		if strings.Contains(err.Error(), "404") || strings.Contains(err.Error(), "403") {
+			return []map[string]any{}, nil
+		}
 		return nil, err
 	}
 	return out.Snapshots, nil
