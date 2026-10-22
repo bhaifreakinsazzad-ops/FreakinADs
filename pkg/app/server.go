@@ -63,8 +63,10 @@ func (s *Server) Routes() http.Handler {
 
 	// --- Branding / white-label control ---
 	mux.HandleFunc("/api/brand", methodGuard(map[string]http.HandlerFunc{"GET": s.handleGetBrand, "POST": s.handleSetBrand}))
-	mux.HandleFunc("POST /api/brand", s.handleSetBrand)
 	mux.HandleFunc("/api/brand/reset", methodGuard(map[string]http.HandlerFunc{"POST": s.handleResetBrand}))
+
+	// --- Root /api status shortcut ---
+	mux.HandleFunc("/api", methodGuard(map[string]http.HandlerFunc{"GET": s.handleStatus}))
 
 	// --- Connection status ---
 	mux.HandleFunc("/api/status", methodGuard(map[string]http.HandlerFunc{"GET": s.handleStatus}))
