@@ -16,8 +16,8 @@ func TestDefaultBrandConfig(t *testing.T) {
 	if b.PrimaryColor != "#7C3AED" {
 		t.Errorf("expected primary color #7C3AED, got %s", b.PrimaryColor)
 	}
-	if b.Version != "1.0.0" {
-		t.Errorf("expected version 1.0.0, got %s", b.Version)
+	if b.Version != "2.0.0" {
+		t.Errorf("expected version 2.0.0, got %s", b.Version)
 	}
 }
 

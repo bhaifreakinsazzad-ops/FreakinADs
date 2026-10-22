@@ -1,7 +1,8 @@
 -- =============================================================================
--- FreakinADs — Supabase Database Schema
--- Run this in your Supabase SQL Editor (https://app.supabase.com)
--- Project: https://zggbcdhpfyrsuiqmfhzh.supabase.co
+-- FreakinADs v2.0.0 — Complete Supabase Cloud Database Schema
+-- Run this in your Supabase SQL Editor:
+--   https://supabase.com/dashboard/project/zggbcdhpfyrsuiqmfhzh/sql/new
+-- Project URL: https://zggbcdhpfyrsuiqmfhzh.supabase.co
 -- =============================================================================
 
 -- 1. Brand configuration table (stores live-editable white-label branding)
@@ -28,7 +29,7 @@ CREATE TABLE IF NOT EXISTS public.brand (
     updated_at TIMESTAMPTZ DEFAULT TIMEZONE('utc'::text, NOW())
 );
 
--- 2. Orders table (Client Request Engine & Ops Console)
+-- 2. Orders table (Client Request Engine, Bangla QR OCR & Ops Console)
 CREATE TABLE IF NOT EXISTS public.orders (
     id TEXT PRIMARY KEY,
     ref TEXT NOT NULL,
@@ -51,26 +52,75 @@ CREATE TABLE IF NOT EXISTS public.orders (
     updated_at TIMESTAMPTZ DEFAULT TIMEZONE('utc'::text, NOW())
 );
 
--- 3. Row Level Security (RLS) & Access Policies
+CREATE INDEX IF NOT EXISTS idx_orders_client_email ON public.orders (lower(client_email));
+CREATE INDEX IF NOT EXISTS idx_orders_ref ON public.orders (lower(ref));
+
+-- 3. Landing Pages table (1-Click AI Offer Funnel Builder hosted at /lp/{slug})
+CREATE TABLE IF NOT EXISTS public.landing_pages (
+    slug TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    offer TEXT,
+    niche TEXT,
+    headline TEXT,
+    subheadline TEXT,
+    cta TEXT,
+    preview_url TEXT,
+    html TEXT NOT NULL,
+    raw_doc JSONB NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT TIMEZONE('utc'::text, NOW())
+);
+
+-- 4. Zero-Login Visitor & Client Vault table (persists briefs, AI copy packs & media plans)
+CREATE TABLE IF NOT EXISTS public.vault (
+    key TEXT PRIMARY KEY,
+    category TEXT NOT NULL DEFAULT 'brief',
+    title TEXT,
+    data JSONB NOT NULL,
+    updated_at TIMESTAMPTZ DEFAULT TIMEZONE('utc'::text, NOW())
+);
+
+CREATE INDEX IF NOT EXISTS idx_vault_category ON public.vault (category);
+
+-- 5. Row Level Security (RLS) & Access Policies
 ALTER TABLE public.brand ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.landing_pages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.vault ENABLE ROW LEVEL SECURITY;
 
--- Brand policies: read is open for branding; write allowed for anon/service key
+-- Brand policies
 DROP POLICY IF EXISTS "Allow read brand" ON public.brand;
 CREATE POLICY "Allow read brand" ON public.brand FOR SELECT USING (true);
 
 DROP POLICY IF EXISTS "Allow write brand" ON public.brand;
 CREATE POLICY "Allow write brand" ON public.brand FOR ALL USING (true) WITH CHECK (true);
 
--- Orders policies: read/write allowed for anon/service key
+-- Orders policies
 DROP POLICY IF EXISTS "Allow read orders" ON public.orders;
 CREATE POLICY "Allow read orders" ON public.orders FOR SELECT USING (true);
 
 DROP POLICY IF EXISTS "Allow write orders" ON public.orders;
 CREATE POLICY "Allow write orders" ON public.orders FOR ALL USING (true) WITH CHECK (true);
 
--- Insert default brand if table is empty
-INSERT INTO public.brand (id, name, tagline, owner, logo_text, favicon_emoji, primary_color, accent_color, sidebar_bg, background_color, surface_color, text_color, muted_color, domain, support_email, website_url, resale_note, version)
+-- Landing Pages policies
+DROP POLICY IF EXISTS "Allow read landing_pages" ON public.landing_pages;
+CREATE POLICY "Allow read landing_pages" ON public.landing_pages FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Allow write landing_pages" ON public.landing_pages;
+CREATE POLICY "Allow write landing_pages" ON public.landing_pages FOR ALL USING (true) WITH CHECK (true);
+
+-- Vault policies
+DROP POLICY IF EXISTS "Allow read vault" ON public.vault;
+CREATE POLICY "Allow read vault" ON public.vault FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Allow write vault" ON public.vault;
+CREATE POLICY "Allow write vault" ON public.vault FOR ALL USING (true) WITH CHECK (true);
+
+-- 6. Seed default v2.0.0 FreakinADs brand identity
+INSERT INTO public.brand (
+    id, name, tagline, owner, logo_text, favicon_emoji,
+    primary_color, accent_color, sidebar_bg, background_color, surface_color,
+    text_color, muted_color, domain, support_email, website_url, resale_note, version
+)
 VALUES (
     'default',
     'FreakinADs',
@@ -85,9 +135,13 @@ VALUES (
     '#1D1730',
     '#EDE9FE',
     '#9A8FB8',
-    'freakinads.bhaisazzad.io',
+    'freakinads.hoooplaaa.space',
     'support@bhaisazzad.io',
     'https://bhaisazzad.io',
-    'White-label ad management powered by GoHighLevel — built for agencies to manage & resell.',
-    '1.0.0'
-) ON CONFLICT (id) DO NOTHING;
+    'Autonomous AI Ad Management, Creative Studio & Multi-Channel Revenue Attribution.',
+    '2.0.0'
+) ON CONFLICT (id) DO UPDATE SET
+    domain = EXCLUDED.domain,
+    resale_note = EXCLUDED.resale_note,
+    version = EXCLUDED.version,
+    updated_at = TIMEZONE('utc'::text, NOW());

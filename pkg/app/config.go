@@ -46,12 +46,12 @@ var DefaultBrand = BrandConfig{
 	Domain:          "freakinads.hoooplaaa.space",
 	SupportEmail:    "support@bhaisazzad.io",
 	WebsiteURL:      "https://bhaisazzad.io",
-	ResaleNote:      "White-label ad management powered by GoHighLevel — built for agencies to manage & resell.",
-	Version:         "1.0.0",
+	ResaleNote:      "Autonomous AI Ad Management, Creative Studio & Multi-Channel Revenue Attribution.",
+	Version:         "2.0.0",
 }
 
 // -----------------------------------------------------------------------------
-// Go High Level & Supabase configuration.
+// Go High Level, Supabase & Puter.js configuration.
 // -----------------------------------------------------------------------------
 type GHLConfig struct {
 	Token       string
@@ -61,6 +61,7 @@ type GHLConfig struct {
 	DataDir     string // DATA_DIR — where orders.json lives (default ./data)
 	SupabaseURL string // SUPABASE_URL — https://<project>.supabase.co
 	SupabaseKey string // SUPABASE_KEY — anon or service role key
+	PuterToken  string // PUTER_AUTH_TOKEN — optional agency-sponsored Puter token for zero-login driver execution
 }
 
 const (
@@ -71,7 +72,9 @@ const (
 	EnvDataDir     = "DATA_DIR"
 	EnvSupabaseURL = "SUPABASE_URL"
 	EnvSupabaseKey = "SUPABASE_KEY"
-	DefaultBase    = "https://services.leadconnectorhq.com"
-	DefaultPort    = ":8080"
-	EnvPort        = "PORT"
+	EnvPuterToken  = "PUTER_AUTH_TOKEN"
+	DefaultBase        = "https://services.leadconnectorhq.com"
+	DefaultSupabaseURL = "https://zggbcdhpfyrsuiqmfhzh.supabase.co"
+	DefaultPort        = ":8080"
+	EnvPort            = "PORT"
 )

@@ -32,7 +32,7 @@ func ServeIndex(w http.ResponseWriter, b BrandConfig) {
 		"@@TEXT@@", sanitizeHex(b.TextColor),
 		"@@MUTED@@", sanitizeHex(b.MutedColor),
 		"@@BRANDJSON@@", brandJSON(b),
-	).Replace(shellHTML + jsCore + pageTail)
+	).Replace(shellHTML + cssMillionDollar + shellBodyHTML + jsCore + jsPuterStudio + jsInteractiveUX + pageTail)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Write([]byte(page))
 }
@@ -63,9 +63,17 @@ const shellHTML = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>@@NAME@@ — Ads Manager</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>@@EMOJI@@</text></svg>">
-<!-- anime.js — UI motion engine (graceful no-op if offline) -->
+<!-- anime.js — Choreography, SVG & Timeline Engine -->
 <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
-<!-- Puter.js — auth, cloud storage & AI for the client portal -->
+<!-- three.js — Interactive 3D WebGL Ad Attribution Globe & GPU Nebula Engine -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<!-- motion.dev — Spring Physics, Gestures, Scroll & Viewport Stagger Engine -->
+<script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
+<script type="module">
+  import * as MotionESM from "https://esm.sh/motion@11.11.13";
+  window.Motion = window.Motion || MotionESM;
+</script>
+<!-- Puter.js — authless hybrid cloud & AI for the client portal -->
 <script src="https://js.puter.com/v2/"></script>
 <style>
 :root{
@@ -77,7 +85,7 @@ body{font-family:'Inter','Segoe UI',system-ui,sans-serif;background:var(--bg);co
 a{color:var(--accent)}
 #app{display:flex;min-height:100vh}
 /* Sidebar */
-.rail{width:230px;background:var(--sidebar);padding:18px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;border-right:1px solid rgba(255,255,255,.06)}
+.rail{width:236px;background:var(--sidebar);padding:18px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;border-right:1px solid rgba(255,255,255,.06);overflow-y:auto}
 .logo{display:flex;align-items:center;gap:10px;padding:8px 10px 18px}
 .logo .mark{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;box-shadow:var(--shadow)}
 .logo .nm{font-weight:800;font-size:17px;letter-spacing:.3px}
@@ -95,7 +103,7 @@ a{color:var(--accent)}
 .pill.live{color:#4ade80;border-color:#22c55e55;background:#22c55e14}
 .pill.demo{color:#fbbf24;border-color:#f59e0b55;background:#f59e0b14}
 select,input,textarea{background:var(--surface);color:var(--text);border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:9px 11px;font-size:13.5px;outline:none}
-select:focus,input:focus{border-color:var(--accent)}
+select:focus,input:focus,textarea:focus{border-color:var(--accent)}
 button.btn{background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;border:0;border-radius:9px;padding:9px 16px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:var(--shadow)}
 button.btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.18);color:var(--text);box-shadow:none}
 button.btn.danger{background:linear-gradient(135deg,#ef4444,#b91c1c)}
@@ -165,28 +173,48 @@ h2.sec{font-size:14px;text-transform:uppercase;letter-spacing:1.2px;color:var(--
 .plat-card{transition:transform .25s cubic-bezier(.16,1,.3,1),box-shadow .25s}
 .plat-card:hover{transform:translateY(-4px);box-shadow:0 14px 40px rgba(0,0,0,.5)}
 @media(max-width:860px){.rail{display:none}}
+`
+
+const shellBodyHTML = `
 </style>
 </head>
 <body>
+<div id="scrollProgressBar"></div>
+<canvas id="bgWebGL" aria-hidden="true"></canvas>
 <div id="app">
   <aside class="rail">
     <div class="logo"><div class="mark" id="logoMark">F!</div><div><div class="nm" id="brandName">…</div><div class="tg" id="brandTag">…</div></div></div>
+    <div style="font-size:9.5px;font-weight:800;letter-spacing:1.1px;color:var(--muted);padding:4px 12px 2px;text-transform:uppercase">Client Growth Suite</div>
     <button class="navbtn active" data-view="dashboard">📊 Dashboard</button>
+    <button class="navbtn" data-view="aistudio">✨ AI Ad Studio <span class="pill" style="font-size:9px;padding:2px 6px;margin-left:auto;color:#4ade80;border-color:#22c55e44;background:#22c55e14">FREE AI</span></button>
+    <button class="navbtn" data-view="orders">🛒 Order Desk</button>
     <button class="navbtn" data-view="campaigns">🚀 Campaigns</button>
     <button class="navbtn" data-view="accounts">🔗 Ad Accounts</button>
     <button class="navbtn" data-view="snapshots">🧾 Attribution</button>
     <button class="navbtn" data-view="platforms">🛰 Platform Health</button>
-    <button class="navbtn" data-view="orders">🛒 Order Desk</button>
-    <button class="navbtn" data-view="wallet">💳 FreakinWallet <span class="pill" style="font-size:9px;padding:2px 6px;margin-left:auto;color:#22d3ee;border-color:#22d3ee44;background:#22d3ee14">SOON</span></button>
-    <button class="navbtn" data-view="ops">🛠 Ops Console</button>
-    <button class="navbtn" data-view="branding">🎨 My Branding</button>
+    <button class="navbtn" data-view="wallet">💳 FreakinWallet <span class="pill" style="font-size:9px;padding:2px 6px;margin-left:auto;color:#22d3ee;border-color:#22d3ee44;background:#22d3ee14">BDT</span></button>
+    <details id="agencyAdminDrawer" style="margin-top:8px;border-top:1px solid rgba(255,255,255,.07);padding-top:8px">
+      <summary style="cursor:pointer;font-size:10.5px;font-weight:800;letter-spacing:.9px;color:var(--muted);padding:6px 12px;text-transform:uppercase;list-style:none;display:flex;align-items:center;justify-content:space-between">
+        <span>🔐 Agency Workspace</span>
+        <span style="font-size:10px;opacity:.7">▾</span>
+      </summary>
+      <div style="display:flex;flex-direction:column;gap:4px;margin-top:4px">
+        <button class="navbtn" data-view="ops">🛠 Ops Fulfillment</button>
+        <button class="navbtn" data-view="branding">🎨 White-Label Studio</button>
+      </div>
+    </details>
     <div class="foot" id="railFoot"></div>
   </aside>
   <div class="main">
     <div class="topbar">
-      <h1 id="viewTitle">Dashboard</h1>
+      <button class="btn ghost small" id="mobileMenuBtn" onclick="toggleMobileRail()" title="Toggle Navigation">☰</button>
+      <h1 id="viewTitle" tabindex="-1">Dashboard</h1>
       <select id="locSel" title="Client sub-account"></select>
       <div class="spacer"></div>
+      <button class="btn ghost small" onclick="openCmdPalette()" title="Instant Command Palette (Ctrl+K / ⌘K)">🔍 Quick Jump <span class="kbd-tag" style="margin-left:4px">⌘K</span></button>
+      <button class="btn ghost small" onclick="startGuidedTour()" title="Interactive 60-Second Platform Walkthrough">🎯 60s Tour</button>
+      <button class="btn ghost small" id="fxToggleBtn" onclick="toggleThreeFX()" title="Toggle Three.js 3D WebGL Engine">🌐 3D FX: ON</button>
+      <button class="btn ghost small" onclick="switchView('aistudio')" title="Zero-Login Puter.js v2 AI Studio">✨ AI Studio · No Login</button>
       <span class="pill" id="connPill">…</span>
       <button class="btn ghost small" onclick="refreshAll()">⟳ Refresh</button>
     </div>
@@ -196,8 +224,8 @@ h2.sec{font-size:14px;text-transform:uppercase;letter-spacing:1.2px;color:var(--
 
 <!-- Campaign create modal -->
 <div class="modal-bg" id="campModal"><div class="modal">
-  <h3>➕ New Campaign <span style="font-size:11px;color:var(--muted)">(pushes to GHL Ads Manager)</span></h3>
-  <div class="frow"><label>Campaign name</label><input id="c_name" placeholder="e.g. Summer Roof Specials — Search"></div>
+  <h3>➕ Launch New Campaign <span style="font-size:11px;color:var(--muted)">(Multi-Channel Ad Network)</span></h3>
+  <div class="frow"><label>Campaign name *</label><input id="c_name" placeholder="e.g. Summer Roof Specials — Search"></div>
   <div class="f2">
     <div class="frow"><label>Platform</label><select id="c_platform"><option value="google">Google Ads</option><option value="facebook">Meta (FB/IG)</option><option value="tiktok">TikTok</option><option value="linkedin">LinkedIn</option></select></div>
     <div class="frow"><label>Objective</label><select id="c_obj"><option>Leads</option><option>Bookings</option><option>Purchase</option><option>Awareness</option></select></div>
@@ -223,58 +251,89 @@ h2.sec{font-size:14px;text-transform:uppercase;letter-spacing:1.2px;color:var(--
 </div></div>
 
 <!-- New order modal (client Order Desk) -->
-<div class="modal-bg" id="orderModal"><div class="modal" style="width:min(640px,94vw)">
+<div class="modal-bg" id="orderModal"><div class="modal" style="width:min(660px,95vw)">
   <h3>🛒 Place a Custom Ad Request</h3>
-  <div class="hint" style="margin-bottom:12px">Pick a service, describe what you want — our production pipeline confirms instantly and you can track every step right here.</div>
+  <div class="hint" style="margin-bottom:12px">Pick a service package and describe your goals — our production pipeline confirms instantly and you can track every milestone in real time.</div>
   <div class="f2">
     <div class="frow"><label>Your name *</label><input id="o_name" placeholder="Jane Doe"></div>
     <div class="frow"><label>Email * (used to track orders)</label><input id="o_email" type="email" placeholder="jane@company.com"></div>
   </div>
   <div class="f2">
-    <div class="frow"><label>Company</label><input id="o_company" placeholder="Acme Co."></div>
-    <div class="frow"><label>Client sub-account</label><select id="o_loc"><option value="">— not linked —</option></select></div>
+    <div class="frow"><label>Company / Brand</label><input id="o_company" placeholder="Acme Co."></div>
+    <div class="frow"><label>Client sub-account</label><select id="o_loc"><option value="">— auto-assign on intake —</option></select></div>
   </div>
-  <div class="frow"><label>Service *</label><select id="o_service"></select></div>
+  <div class="frow"><label>Service Package *</label><select id="o_service"></select></div>
   <div class="f2">
     <div class="frow"><label>Quantity</label><input id="o_qty" type="number" min="1" value="1"></div>
-    <div class="frow"><label>Priority</label><select id="o_prio"><option value="LOW">Low (4 days)</option><option value="MEDIUM" selected>Medium (2 days)</option><option value="HIGH">High (24h)</option><option value="URGENT">Urgent (6h · express)</option></select></div>
+    <div class="frow"><label>Turnaround Priority</label><select id="o_prio"><option value="LOW">Standard (4 days)</option><option value="MEDIUM" selected>Priority (48h)</option><option value="HIGH">Fast-Track (24h)</option><option value="URGENT">Express (6h · VIP)</option></select></div>
   </div>
-  <div class="frow"><label>Ad budget (monthly, $)</label><input id="o_budget" type="number" min="0" placeholder="e.g. 1500"></div>
-  <div class="frow"><label>Describe your custom request *</label><textarea id="o_req" rows="4" placeholder="Offer, target audience, geography, angles, deadlines, links to creatives…"></textarea></div>
+  <div class="frow"><label>Planned Monthly Ad Spend ($, optional)</label><input id="o_budget" type="number" min="0" placeholder="e.g. 1500"></div>
+  <div class="frow">
+    <div class="flexrow" style="margin-bottom:4px">
+      <label style="margin:0">Describe your campaign brief &amp; goals *</label>
+      <div class="spacer"></div>
+      <button type="button" class="btn small" onclick="aiPolishBrief()" title="Polish brief with Zero-Login Puter AI">✨ AI Polish Brief</button>
+      <button type="button" class="btn ghost small" onclick="aiQuickBriefFill()" title="Auto-write a complete agency brief">🎯 AI Auto-Write</button>
+      <button type="button" class="btn ghost small" onclick="puRestoreDraftBtn()" title="Restore last saved draft from Vault">🗂 Restore Draft</button>
+    </div>
+    <textarea id="o_req" rows="4" placeholder="Offer, target audience, geography, angles, deadlines, links to creatives…"></textarea>
+  </div>
   <div class="frow"><label>Attachments / links (comma separated)</label><input id="o_files" placeholder="https://drive.google.com/…"></div>
   <div class="card" id="o_preview" style="margin-bottom:12px;font-size:13px"></div>
 
   <!-- Bangladeshi Payment Option (Bangla QR / Pathao Pay) -->
-  <div class="card" style="margin-bottom:14px;background:rgba(34,211,238,.04);border-color:rgba(34,211,238,.25);padding:14px">
+  <div class="card" id="o_payment_card" style="margin-bottom:14px;background:rgba(34,211,238,.04);border-color:rgba(34,211,238,.25);padding:14px">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
       <div style="display:flex;align-items:center;gap:6px">
         <span style="font-size:16px">🇧🇩</span>
-        <b style="font-size:12.5px;color:#22D3EE">Payment Method</b>
+        <b style="font-size:12.5px;color:#22D3EE">Payment &amp; Billing Option</b>
       </div>
-      <span class="pill" style="font-size:10px;color:#4ade80;border-color:#22c55e44;background:#22c55e14">Bangla QR Interoperable</span>
+      <span class="pill" style="font-size:10px;color:#4ade80;border-color:#22c55e44;background:#22c55e14">Bangla QR + AI OCR Ready</span>
     </div>
-    <div class="frow">
-      <select id="o_pay_method" onchange="togglePayMethod()">
-        <option value="bangla_qr" selected>⚡ Scan Bangla QR (Pathao Pay / bKash / Nagad / Bank Apps)</option>
-        <option value="invoice">📄 Pay Later / Agency Invoice (GoHighLevel)</option>
-      </select>
+    <div id="o_custom_quote_notice" class="hint" style="display:none;padding:10px;background:rgba(124,58,237,.12);border:1px solid rgba(124,58,237,.35);border-radius:9px;color:#EDE9FE">
+      📐 <b>Custom Scope Selected — No Upfront Payment Needed:</b> Submit your request below and our strategists will scope your custom deliverables and attach a fixed quote to your Order Tracker within hours.
     </div>
-    <div id="bangla_qr_box" style="margin-top:10px;padding:12px;background:rgba(0,0,0,.3);border-radius:10px;border:1px solid rgba(255,255,255,.06)">
-      <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center">
-        <div style="background:#fff;padding:6px;border-radius:10px;display:inline-block;box-shadow:0 6px 20px rgba(0,0,0,.5);flex-shrink:0">
-          <img src="/api/payment-qr" alt="Bangla QR" style="width:125px;height:125px;display:block;border-radius:6px;object-fit:cover">
-        </div>
-        <div style="flex:1;min-width:200px;font-size:12px;line-height:1.5">
-          <div style="font-weight:700;color:#EDE9FE;font-size:13px;margin-bottom:2px">Scan & Pay with Any Bangladeshi App</div>
-          <div class="hint">Works seamlessly with <b>Pathao Pay, bKash, Nagad, Rocket, Upay</b>, and all Bangla QR banking apps (Citytouch, EBL, BRAC Astha, etc.).</div>
-          <div id="o_bdt_calc" style="margin-top:6px;font-size:13px;font-weight:800;color:#4ADE80">Payable: ৳ … BDT ($… USD)</div>
-        </div>
+    <div id="o_pay_selector_wrap">
+      <div class="frow">
+        <select id="o_pay_method" onchange="togglePayMethod()">
+          <option value="bangla_qr" selected>⚡ Instant Bangla QR (Pathao Pay / bKash / Nagad / Bank Apps)</option>
+          <option value="invoice">📄 Pay After Intake / USD Agency Invoice</option>
+        </select>
       </div>
-      <div class="f2" style="margin-top:12px">
-        <div class="frow"><label>Transaction ID (TrxID) *</label><input id="o_trx" placeholder="e.g. BL84K92X1M (after payment)"></div>
-        <div class="frow"><label>Sender Mobile / Account No. *</label><input id="o_sender_phone" placeholder="017XXXXXXXX"></div>
+      <div id="bangla_qr_box" style="margin-top:10px;padding:12px;background:rgba(0,0,0,.3);border-radius:10px;border:1px solid rgba(255,255,255,.06)">
+        <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center">
+          <div style="background:#fff;padding:6px;border-radius:10px;display:inline-block;box-shadow:0 6px 20px rgba(0,0,0,.5);flex-shrink:0">
+            <img src="/api/payment-qr" alt="Bangla QR" style="width:125px;height:125px;display:block;border-radius:6px;object-fit:cover">
+          </div>
+          <div style="flex:1;min-width:200px;font-size:12px;line-height:1.5">
+            <div style="font-weight:700;color:#EDE9FE;font-size:13px;margin-bottom:2px">Scan &amp; Pay with Any Bangladeshi App</div>
+            <div class="hint">Works seamlessly with <b>Pathao Pay, bKash, Nagad, Rocket, Upay</b>, and all Bangla QR banking apps (Citytouch, EBL, BRAC Astha, etc.).</div>
+            <div id="o_bdt_calc" style="margin-top:6px;font-size:13px;font-weight:800;color:#4ADE80">Payable: ৳ … BDT ($… USD)</div>
+          </div>
+        </div>
+
+        <!-- Puter.js AI Receipt OCR Auto-Fill Box -->
+        <div class="ocr-laser-wrap" style="margin-top:12px;padding:10px;background:rgba(124,58,237,.1);border:1px dashed rgba(34,211,238,.4);border-radius:9px">
+          <div class="ocr-laser-line" id="o_laser"></div>
+          <div class="flexrow" style="gap:8px;margin-bottom:6px">
+            <b style="font-size:11.5px;color:#22d3ee">📸 Puter.js AI Receipt OCR (Auto-Fills TrxID &amp; Phone — Zero Login!)</b>
+            <div class="spacer"></div>
+            <label class="btn small ghost" style="cursor:pointer;margin:0">📂 Upload Screenshot<input type="file" accept="image/*" style="display:none" onchange="scanReceiptFile(this,'order')"></label>
+            <button type="button" class="btn small ghost" onclick="scanSampleReceipt('order')">🧪 Try Sample Receipt</button>
+          </div>
+          <div class="flexrow" style="gap:6px">
+            <input id="o_ocr_txt" placeholder="Or paste bKash / Nagad / Pathao Pay confirmation SMS here…" style="flex:1;font-size:12px;padding:6px 10px">
+            <button type="button" class="btn small" onclick="scanReceiptText('order')">🔍 Extract TrxID</button>
+          </div>
+          <div id="o_ocr_status" class="hint" style="margin-top:5px;font-size:11px"></div>
+        </div>
+
+        <div class="f2" style="margin-top:12px">
+          <div class="frow"><label>Transaction ID (TrxID — optional now)</label><input id="o_trx" placeholder="e.g. PTH9847261A (or pay later in Tracker)"></div>
+          <div class="frow"><label>Sender Mobile / Wallet No.</label><input id="o_sender_phone" placeholder="017XXXXXXXX"></div>
+        </div>
+        <div class="hint" style="font-size:11px;margin-top:4px">💡 Tip: Enter your TrxID now for instant priority verification, or leave blank and pay from your live Order Tracker after submitting.</div>
       </div>
-      <div class="hint" style="font-size:11px;margin-top:4px">Your TrxID will be verified automatically by the agency team upon intake.</div>
     </div>
   </div>
 
@@ -282,15 +341,32 @@ h2.sec{font-size:14px;text-transform:uppercase;letter-spacing:1.2px;color:var(--
 </div></div>
 
 <!-- Standalone Payment Modal (Bangla QR / Pathao Pay) -->
-<div class="modal-bg" id="payModal"><div class="modal" style="width:min(480px,94vw)">
-  <h3>⚡ Scan & Pay via Bangla QR</h3>
+<div class="modal-bg" id="payModal"><div class="modal" style="width:min(510px,94vw)">
+  <h3>⚡ Scan &amp; Pay via Bangla QR</h3>
   <div class="hint" style="margin-bottom:12px">Works with <b>Pathao Pay, bKash, Nagad, Rocket</b>, and all Bangladeshi bank apps.</div>
   <div style="background:#fff;padding:8px;border-radius:12px;margin:0 auto 12px;width:fit-content;box-shadow:0 8px 24px rgba(0,0,0,.5)">
-    <img src="/api/payment-qr" alt="Bangla QR" style="width:190px;height:190px;display:block;border-radius:8px;object-fit:cover">
+    <img src="/api/payment-qr" alt="Bangla QR" style="width:180px;height:180px;display:block;border-radius:8px;object-fit:cover">
   </div>
   <div id="pay_modal_amount" style="text-align:center;font-size:14.5px;font-weight:800;color:#4ADE80;margin-bottom:12px"></div>
   <input type="hidden" id="p_order_id">
-  <div class="frow"><label>Transaction ID (TrxID) *</label><input id="p_trx" placeholder="e.g. BL84K92X1M (from confirmation SMS/app)"></div>
+
+  <!-- Puter.js AI Receipt OCR in Standalone Pay Modal -->
+  <div class="ocr-laser-wrap" style="margin-bottom:12px;padding:10px;background:rgba(124,58,237,.1);border:1px dashed rgba(34,211,238,.4);border-radius:9px">
+    <div class="ocr-laser-line" id="p_laser"></div>
+    <div class="flexrow" style="gap:6px;margin-bottom:6px">
+      <b style="font-size:11.5px;color:#22d3ee">📸 1-Click AI Receipt OCR</b>
+      <div class="spacer"></div>
+      <label class="btn small ghost" style="cursor:pointer;margin:0">📂 Screenshot<input type="file" accept="image/*" style="display:none" onchange="scanReceiptFile(this,'pay')"></label>
+      <button type="button" class="btn small ghost" onclick="scanSampleReceipt('pay')">🧪 Demo SMS</button>
+    </div>
+    <div class="flexrow" style="gap:6px">
+      <input id="p_ocr_txt" placeholder="Paste bKash / Nagad / Pathao Pay SMS…" style="flex:1;font-size:12px;padding:6px 10px">
+      <button type="button" class="btn small" onclick="scanReceiptText('pay')">🔍 Extract</button>
+    </div>
+    <div id="p_ocr_status" class="hint" style="margin-top:4px;font-size:11px"></div>
+  </div>
+
+  <div class="frow"><label>Transaction ID (TrxID) *</label><input id="p_trx" placeholder="e.g. PTH9847261A (from confirmation SMS/app)"></div>
   <div class="frow"><label>Sender Mobile Number *</label><input id="p_phone" placeholder="017XXXXXXXX"></div>
   <div class="flexrow" style="margin-top:14px">
     <button class="btn" onclick="submitPayModal()">Confirm Payment Sent ➤</button>
@@ -310,6 +386,39 @@ h2.sec{font-size:14px;text-transform:uppercase;letter-spacing:1.2px;color:var(--
     <button class="btn ghost" onclick="closeModal('opsModal')">Close</button>
   </div>
 </div></div>
+
+<!-- Custom Glassmorphic Confirm / Prompt Dialog Modal -->
+<div class="modal-bg" id="glassDialogModal" onclick="if(event.target===this)resolveGlassDialog(null)">
+  <div class="modal" style="width:min(460px,92vw)">
+    <h3 id="gd_title">Confirm Action</h3>
+    <div id="gd_msg" class="hint" style="margin-bottom:12px;color:var(--text);font-size:13px"></div>
+    <div id="gd_input_wrap" class="frow" style="display:none">
+      <input id="gd_input" placeholder="" onkeydown="if(event.key==='Enter')resolveGlassDialog(this.value)">
+    </div>
+    <div class="flexrow" style="margin-top:14px">
+      <button class="btn" id="gd_ok_btn" onclick="resolveGlassDialog(true)">Confirm</button>
+      <button class="btn ghost" onclick="resolveGlassDialog(null)">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Global Command Palette Modal (⌘K / Ctrl+K) -->
+<div class="modal-bg" id="cmdPaletteModal" onclick="if(event.target===this)closeModal('cmdPaletteModal')">
+  <div class="modal" style="width:min(620px,94vw);padding:16px">
+    <div class="flexrow" style="padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.1)">
+      <span style="font-size:18px">⚡</span>
+      <input id="cmdSearchInput" placeholder="Type a command or search tools (e.g. AI Ad Copy, Bangla QR, ROAS Audit, 3D FX)…" oninput="filterCmdPalette(this.value)" style="flex:1;border:0;background:transparent;font-size:14.5px;padding:4px">
+      <span class="kbd-tag">ESC</span>
+    </div>
+    <div id="cmdListBox" style="max-height:380px;overflow-y:auto;margin-top:10px;display:flex;flex-direction:column;gap:4px"></div>
+  </div>
+</div>
+
+<!-- 60-Second Interactive Guided Tour Overlay -->
+<div id="tourOverlay">
+  <div id="tourRing"></div>
+  <div id="tourCard"></div>
+</div>
 
 <div class="toast" id="toast"></div>
 
@@ -364,11 +473,11 @@ async function loadShell(){
   try{BRAND=await api("/api/brand");applyBrand(BRAND);}catch(e){console.warn(e);}
   try{
     STATUS=await api("/api/status");
-    const p=$("connPill");if(p){p.textContent=STATUS.connected?"● LIVE · GHL":"● DEMO MODE";p.className="pill "+(STATUS.connected?"live":"demo");}
+    const p=$("connPill");if(p){p.textContent=STATUS.connected?"● LIVE · GHL SYNCED":"● AI CLOUD ONLINE";p.className="pill live";p.title=STATUS.mode||"Autonomous AI & Ad Engine Active";}
   }catch(e){console.warn(e);}
   try{
     LOCS=await api("/api/locations");
-    const sel=$("locSel");if(sel){sel.innerHTML='<option value="">All Clients (Agency)</option>'+(LOCS||[]).map(l=>` + "`" + `<option value="${esc(l.id)}">${esc(l.name)}</option>` + "`" + `).join("");
+    const sel=$("locSel");if(sel){sel.innerHTML='<option value="">All Client Accounts</option>'+(LOCS||[]).map(l=>` + "`" + `<option value="${esc(l.id)}">${esc(l.name)}</option>` + "`" + `).join("");
     sel.onchange=refreshAll;}
   }catch(e){console.warn(e);}
 }
@@ -393,10 +502,11 @@ function locQ(){const el=$("locSel");const v=el?el.value:"";return v?("?location
 document.querySelectorAll(".navbtn").forEach(b=>b.onclick=()=>{VIEW=b.dataset.view;
   document.querySelectorAll(".navbtn").forEach(x=>x.classList.toggle("active",x===b));render();});
 
-function setViewTitle(){$("viewTitle").textContent={dashboard:"Dashboard",campaigns:"Campaigns",accounts:"Connected Ad Accounts",snapshots:"Attribution Snapshots",platforms:"Platform Health — Google · Meta · TikTok · LinkedIn",orders:"Order Desk — Request Custom Ads",wallet:"FreakinWallet — Agency Ad Budget Hub (Coming Soon)",ops:"Ops Console — Fulfillment (Agency Only)",branding:"My Branding — White-Label Studio"}[VIEW];}
+function setViewTitle(){$("viewTitle").textContent={dashboard:"Executive Command Center",aistudio:"AI Ad Studio — Zero-Login Copy, Creative, Media & Funnel Hub",campaigns:"Multi-Channel Campaigns",accounts:"Connected Ad Accounts",snapshots:"Revenue Attribution Snapshots",platforms:"Platform Health — Google · Meta · TikTok · LinkedIn",orders:"Order Desk — Launch & Track Custom Campaigns",wallet:"FreakinWallet — BDT ↔ USD Ad Budget Hub",ops:"Agency Ops — Fulfillment & SLA Queue",branding:"White-Label Brand Studio"}[VIEW];}
 
 function render(){setViewTitle();const c=$("content");
   if(VIEW==="dashboard")c.innerHTML=dashHTML();
+  else if(VIEW==="aistudio"){aiStudioHTML();return;}
   else if(VIEW==="campaigns")c.innerHTML=campsHTML();
   else if(VIEW==="accounts")c.innerHTML=accountsHTML();
   else if(VIEW==="snapshots")c.innerHTML=snapHTML();
@@ -460,7 +570,11 @@ function dashHTML(){
     <div class="kpi"><div class="sub">Spend ${fmt$(v.spend)} · Pipeline ${fmt$(v.pipe)}</div></div>
     <div class="bar-wrap"><div class="bar" style="width:${(v.pipe/maxPipe*100).toFixed(1)}%"></div></div></div>` + "`" + `).join("");
   const top=[...CAMPS].sort((a,b)=>b.roi-a.roi).slice(0,5).map(c=>` + "`" + `<tr><td><b>${esc(c.name)}</b></td><td><span class="badge ${c.status}">${c.status}</span></td><td>${fmt$(c.spend)}</td><td>${fmtN(c.leads)}</td><td class="${roiClass(c.roi)}">${c.roi.toFixed(1)}×</td></tr>` + "`" + `).join("");
+  const heroBlueprint = (typeof renderExecutiveHeroAndBlueprint === "function")
+    ? renderExecutiveHeroAndBlueprint(t, roi, ctr, cpl)
+    : "";
   return ` + "`" + `
+  ${heroBlueprint}
   <div class="grid kpis">
     ${kpi("Total Spend",fmt$(t.spend),"across "+CAMPS.length+" campaigns")}
     ${kpi("Pipeline Value",fmt$(t.pipe),"GHL-attributed revenue")}
@@ -486,17 +600,50 @@ function drawCharts(){
   const plat={};CAMPS.forEach(c=>plat[c.platform]=(plat[c.platform]||0)+c.dailyBudget);
   pieChart(pc,Object.keys(plat),Object.values(plat));
 }
-function barChart(cv,a,b,labels,c1,c2){const x=cv.getContext("2d");const W=cv.width=cv.clientWidth;const H=cv.height=170;x.clearRect(0,0,W,H);
-  const max=Math.max(1,...a,...b),pad=28,gw=W/(labels.length*2+labels.length);
-  x.font="11px Inter";x.fillStyle="#9a8fb8";
-  labels.forEach((l,i)=>{const gx=pad+i*(W-pad*2)/labels.length;
-    x.fillStyle=c1;x.fillRect(gx,H-18-(a[i]/max)*(H-40),gw*0.8,(a[i]/max)*(H-40));
-    x.fillStyle=c2;x.fillRect(gx+gw*0.9,H-18-(b[i]/max)*(H-40),gw*0.8,(b[i]/max)*(H-40));
-    x.fillStyle="#9a8fb8";x.fillText(l.split(" ")[0].slice(0,10),gx,H-4);});}
-function pieChart(cv,labels,vals){const x=cv.getContext("2d");const W=cv.width=cv.clientWidth,H=cv.height=170;x.clearRect(0,0,W,H);
-  const cols=["#7C3AED","#22D3EE","#f472b6","#facc15"];const tot=vals.reduce((s,v)=>s+v,0)||1;let ang=-Math.PI/2;const cx=W*0.32,cy=H/2,r=Math.min(cx,cy)-8;
-  vals.forEach((v,i)=>{const frac=v/tot;x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,r,ang,ang+frac*2*Math.PI);x.closePath();x.fillStyle=cols[i%4];x.fill();
-    x.fillStyle="#EDE9FE";x.font="12px Inter";x.fillText(labels[i]+"  "+fmt$(v),W*0.6,30+i*22);ang+=frac*2*Math.PI;});}
+function barChart(cv,a,b,labels,c1,c2){
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const W=Math.max(260,cv.clientWidth||360),H=175;
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+"px";
+  const x=cv.getContext("2d");x.scale(dpr,dpr);x.clearRect(0,0,W,H);
+  const max=Math.max(1,...a,...b),pad=24,n=Math.max(1,labels.length),slot=(W-pad*2)/n,bw=Math.min(24,slot*0.34);
+  // Subtle horizontal grid lines
+  x.strokeStyle="rgba(255,255,255,0.06)";x.lineWidth=1;
+  [0.25,0.5,0.75].forEach(f=>{const y=H-24-f*(H-44);x.beginPath();x.moveTo(pad,y);x.lineTo(W-pad,y);x.stroke();});
+  x.font="600 11px Inter, sans-serif";
+  labels.forEach((l,i)=>{
+    const gx=pad+i*slot+slot*0.14;
+    const hA=Math.max(4,(a[i]/max)*(H-46)),hB=Math.max(4,(b[i]/max)*(H-46));
+    x.fillStyle=c1||"#7C3AED";
+    x.beginPath();x.roundRect?x.roundRect(gx,H-22-hA,bw,hA,4):x.rect(gx,H-22-hA,bw,hA);x.fill();
+    x.fillStyle=c2||"#22D3EE";
+    x.beginPath();x.roundRect?x.roundRect(gx+bw+4,H-22-hB,bw,hB,4):x.rect(gx+bw+4,H-22-hB,bw,hB);x.fill();
+    x.fillStyle="#a59cc4";
+    x.fillText(l.split(" ")[0].slice(0,10),gx,H-6);
+  });
+}
+function pieChart(cv,labels,vals){
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const W=Math.max(240,cv.clientWidth||300),H=175;
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+"px";
+  const x=cv.getContext("2d");x.scale(dpr,dpr);x.clearRect(0,0,W,H);
+  const cols=["#7C3AED","#22D3EE","#f472b6","#facc15"];
+  const tot=vals.reduce((s,v)=>s+v,0)||1;
+  let ang=-Math.PI/2;
+  const cx=Math.min(82,W*0.3),cy=H/2,r=Math.min(cx-8,cy-12);
+  vals.forEach((v,i)=>{
+    const frac=v/tot;
+    x.beginPath();x.arc(cx,cy,r,ang,ang+frac*2*Math.PI);
+    x.arc(cx,cy,r*0.58,ang+frac*2*Math.PI,ang,true);
+    x.closePath();x.fillStyle=cols[i%4];x.fill();
+    const ly=34+i*28;
+    x.fillStyle=cols[i%4];x.beginPath();x.arc(cx+r+20,ly-4,4.5,0,Math.PI*2);x.fill();
+    x.fillStyle="#EDE9FE";x.font="600 11.5px Inter, sans-serif";
+    x.fillText((labels[i]||"").toUpperCase()+" · "+fmt$(v)+"/d",cx+r+32,ly);
+    ang+=frac*2*Math.PI;
+  });
+  x.fillStyle="#EDE9FE";x.font="800 12px Inter, sans-serif";x.textAlign="center";
+  x.fillText(fmt$(tot)+"/d",cx,cy+4);x.textAlign="start";
+}
 
 /* ---------- Campaigns ---------- */
 function campsHTML(){
@@ -507,16 +654,19 @@ function campsHTML(){
     <td>${fmt$(c.dailyBudget)}/day</td><td>${fmt$(c.spend)}</td><td>${fmtN(c.impressions)}</td><td>${fmtN(c.clicks)}</td><td>${fmtN(c.leads)}</td>
     <td class="${roiClass(c.roi)}">${c.roi.toFixed(1)}×</td>
     <td>${(c.tags||[]).map(t=>'<span class="tag">'+esc(t)+'</span>').join("")}</td></tr>` + "`" + `).join("");
-  return ` + "`" + `<div class="flexrow"><button class="btn" onclick="openNewCamp()">➕ Create Campaign</button>
-    <input id="campSearch" placeholder="🔍 Search campaigns…" oninput="filterCamps(this.value)" style="min-width:220px">
-    <div class="spacer"></div><span class="hint">${STATUS.mode||""}</span></div>
+  return ` + "`" + `<div class="flexrow"><button class="btn" onclick="openNewCamp()">➕ Launch Campaign</button>
+    <button class="btn ghost small" onclick="switchView('aistudio')">✨ AI Architect Copy &amp; Creatives</button>
+    <input id="campSearch" placeholder="🔍 Filter by campaign, client, or tag…" oninput="filterCamps(this.value)" style="min-width:240px">
+    <div class="spacer"></div><span class="pill live" style="font-size:10.5px">${CAMPS.length} Active &amp; Historical Campaigns</span></div>
   <div class="card" style="overflow:auto"><table id="campTable"><thead><tr><th>Campaign</th><th>Platform</th><th>Status</th><th>Budget</th><th>Spend</th><th>Impr.</th><th>Clicks</th><th>Leads</th><th>ROAS</th><th>Tags</th></tr></thead><tbody>${rows||'<tr><td colspan=10 class="empty">No campaigns found.</td></tr>'}</tbody></table></div>` + "`" + `;
 }
 function filterCamps(q){q=q.toLowerCase();document.querySelectorAll("#campTable tbody tr").forEach(tr=>{tr.style.display=tr.textContent.toLowerCase().includes(q)?"":"none";});}
 function openNewCamp(){$("c_start").value=new Date().toISOString().slice(0,10);openModal("campModal");}
 async function submitCampaign(){
-  const body={name:$("c_name").value,platform:$("c_platform").value,objective:$("c_obj").value,dailyBudget:Number($("c_budget").value),startDate:$("c_start").value,adAccountId:$("c_account").value,status:"DRAFT"};
-  try{await api("/api/campaigns"+locQ(),{method:"POST",body:JSON.stringify(body)});closeModal("campModal");toast("Campaign created ✔");refreshAll();}
+  const name=($("c_name").value||"").trim();
+  if(!name){toast("Please enter a campaign name first.");shake($("campModal").querySelector(".modal"));$("c_name").focus();return;}
+  const body={name,platform:$("c_platform").value,objective:$("c_obj").value,dailyBudget:Number($("c_budget").value)||50,startDate:$("c_start").value,adAccountId:$("c_account").value,status:"DRAFT"};
+  try{await api("/api/campaigns"+locQ(),{method:"POST",body:JSON.stringify(body)});closeModal("campModal");$("c_name").value="";toast("Campaign launched ✔");refreshAll();}
   catch(e){toast("Error: "+e.message);}}
 
 async function openDetail(id){CUR=id;const c=CAMPS.find(x=>x.id===id);if(!c)return;
@@ -536,8 +686,10 @@ async function openDetail(id){CUR=id;const c=CAMPS.find(x=>x.id===id);if(!c)retu
   $("d_toggle").textContent=c.status==="ACTIVE"?"⏸ Pause":"▶ Activate";
   $("d_toggle").onclick=async()=>{const ns=c.status==="ACTIVE"?"PAUSED":"ACTIVE";
     try{await api("/api/campaigns/"+encodeURIComponent(id)+"/toggle",{method:"POST",body:JSON.stringify({status:ns})});toast("Campaign "+ns.toLowerCase()+" ✔");closeModal("detailModal");refreshAll();}catch(e){toast(e.message);}};
-  $("d_delete").onclick=async()=>{if(!confirm("Delete campaign \""+c.name+"\" in GHL?"))return;
-    try{await api("/api/campaigns/"+encodeURIComponent(id),{method:"DELETE"});toast("Deleted ✔");closeModal("detailModal");refreshAll();}catch(e){toast(e.message);}};
+  $("d_delete").onclick=async()=>{
+    const ok=await askGlassConfirm("Delete Campaign?","Are you sure you want to remove \""+c.name+"\" from this workspace?");
+    if(!ok)return;
+    try{await api("/api/campaigns/"+encodeURIComponent(id),{method:"DELETE"});toast("Campaign removed ✔");closeModal("detailModal");refreshAll();}catch(e){toast(e.message);}};
   openModal("detailModal");}
 
 /* ---------- Accounts ---------- */
@@ -622,7 +774,14 @@ function brandHTML(){const b=BRAND;
   const inp=(k,l,t="text")=>` + "`" + `<div class="frow"><label>${l}</label><input data-brand="${k}" type="${t}" value="${esc(b[k]||"")}"></div>` + "`" + `;
   const col=(k,l)=>` + "`" + `<div class="frow"><label>${l}</label><input data-brand="${k}" type="color" value="${esc(b[k]||"#000000")}" style="height:40px;padding:3px"></div>` + "`" + `;
   return ` + "`" + `
-  <div class="hint card">Personalize every pixel of this Ads Manager for your agency — colors, names and footer apply instantly across the whole app and persist server-side, so each client portal you resell looks 100% like <b>${esc(b.owner)}</b>, never HighLevel.</div>
+  <div class="hint card">
+    <div class="flexrow">
+      <span>Personalize every pixel of this Ads Manager for your agency — colors, names and footer apply instantly across the whole app and persist server-side, so each client portal you resell looks 100% like <b>${esc(b.owner)}</b>, never HighLevel.</span>
+      <div class="spacer"></div>
+      <button class="btn small" onclick="generateAIBrandIdeas()">✨ AI Generate Agency Identities</button>
+    </div>
+    <div id="brand_ai_box"></div>
+  </div>
   <div class="grid" style="grid-template-columns:1fr 1fr">
     <div class="card"><h2 class="sec" style="margin-bottom:12px">Identity</h2>
       ${inp("name","App Name")}${inp("tagline","Tagline")}${inp("owner","Agency Owner")}${inp("logoText","Logo Mark")}
@@ -652,49 +811,36 @@ async function saveBrand(){const body={};document.querySelectorAll("[data-brand]
   try{const b=await api("/api/brand",{method:"POST",body:JSON.stringify(body)});applyBrand(b);toast("Branding saved & applied ✔");}catch(e){toast(e.message);}}
 async function resetBrand(){const b=await api("/api/brand/reset",{method:"POST"});applyBrand(b);render();toast("Reset to factory brand ✔");}
 
-/* ---------- Puter.js layer: client sign-in, brief AI, cloud-saved drafts ---------- */
+/* ---------- Puter.js layer state (Zero-Login Visitor Mode by default) ---------- */
 const HAS_PUTER=()=>typeof window.puter!=="undefined";
 let PU_USER=null;
-async function puSignIn(){ // silent if already signed in, popup otherwise
-  if(!HAS_PUTER())return null;
-  try{PU_USER=await puter.auth.getUser();return PU_USER;}
-  catch(e){try{PU_USER=await puter.auth.signUp();return PU_USER;}catch(e2){return null;}}
-}
-async function puSignOutUi(){if(HAS_PUTER()){try{await puter.auth.signOut();}catch(e){}}PU_USER=null;toast("Signed out of "+(BRAND.name||"portal"));}
-// AI helper — answers the client's question using this brand as system prompt.
-async function puAskAI(promptText){
-  if(!HAS_PUTER()||!puter.ai)throw new Error("Puter AI unavailable (offline?)");
-  const sys="You are the concierge bot for '"+(BRAND.name||"our agency")+"', a white-label ads agency running on GoHighLevel. Services: Google/Meta/TikTok/LinkedIn campaign builds, creative packs, audits, tracking setup, monthly management. Be concise (<80 words), friendly, push toward ordering via the Order Desk.";
-  return await puter.ai.chat([{role:"system",content:sys},{role:"user",content:promptText}],{model:"gpt-4o-mini"});
-}
-// Draft persistence — save the client's brief in their Puter cloud drive.
-async function puSaveDraft(obj){
-  if(!HAS_PUTER()||!obj)return false;
-  try{await puter.fs.mkdir("/freakinads",{createMissingParents:true});await puter.fs.mkdir("/freakinads/drafts");}catch(e){}
-  try{await puter.fs.write("/freakinads/drafts/brief-"+((obj.clientEmail||"anon").replace(/[^a-z0-9.@-]/gi,"_"))+".json",JSON.stringify(obj,null,2));return true;}
-  catch(e){return false;}
-}
-async function puLoadDraft(email){
-  if(!HAS_PUTER()||!email)return null;
-  try{const fh=await puter.fs.read("/freakinads/drafts/brief-"+email.replace(/[^a-z0-9.@-]/gi,"_")+".json");return JSON.parse(await fh.text());}
-  catch(e){return null;}
-}
+async function puSignOutUi(){if(HAS_PUTER()){try{await puter.auth.signOut();}catch(e){}}PU_USER=null;toast("Switched to Zero-Login Visitor Mode");}
 
 /* ---------- Order Desk (client-facing; looks fully automated) ---------- */
 const STAGE_ORDER=["NEW","QUEUED","IN_PROGRESS","REVIEW","DELIVERED","COMPLETED"];
 const STAGE_LABELS={NEW:"Request Received",QUEUED:"In Production Queue",IN_PROGRESS:"Specialist Working On It",REVIEW:"QA & Final Review",DELIVERED:"Delivered",COMPLETED:"Confirmed",CANCELLED:"Cancelled"};
 
+let IS_SAMPLE_ORDERS=false;
 async function loadOrders(){
   const email=localStorage.getItem("fad_client_email")||"";
   try{CATALOG=await api("/api/catalog");}catch(e){CATALOG=[];}
+  IS_SAMPLE_ORDERS=false;
   if(email){try{MYORDERS=await api("/api/orders?email="+encodeURIComponent(email));}catch(e){MYORDERS=[];}}
-  if(TRACK_ID&&email){try{const one=await api("/api/orders/"+TRACK_ID);if(one&&!MYORDERS.find(o=>o.id===one.id))MYORDERS.unshift(one);}catch(e){}}
-  // Puter.js: silently restore the signed-in client's identity (no typing needed)
+  else{MYORDERS=[];}
+  if(TRACK_ID){try{const one=await api("/api/orders/"+TRACK_ID);if(one&&!MYORDERS.find(o=>o.id===one.id))MYORDERS.unshift(one);}catch(e){}}
+  // Puter.js: silently restore identity ONLY if already signed in (never triggers a popup!)
   if(HAS_PUTER()&&puter.auth&&puter.auth.isSignedIn){
-    try{if(await puter.auth.isSignedIn()){PU_USER=await puter.auth.getUser();
+    try{if(puter.auth.isSignedIn()){PU_USER=await puter.auth.getUser();
       const em=(PU_USER&&PU_USER.email)||"";
       if(em&&!localStorage.getItem("fad_client_email")){localStorage.setItem("fad_client_email",em);
         try{const l=await api("/api/orders?email="+encodeURIComponent(em));if(l&&l.length)MYORDERS=l;}catch(e){}}}
+    }catch(e){}
+  }
+  // If a first-time visitor has no saved orders yet, showcase realistic live tracker examples so they never hit an empty state
+  if(!MYORDERS||!MYORDERS.length){
+    try{
+      const demoList=await api("/api/orders?email=sample");
+      if(demoList&&demoList.length){MYORDERS=demoList;IS_SAMPLE_ORDERS=true;}
     }catch(e){}
   }
 }
@@ -714,36 +860,48 @@ function ordersInner(){
        <span class="tag">SLA ${s.defaultSlaHours}h</span><div class="spacer"></div>
        <button class="btn small" onclick="openOrderModal('${esc(s.key)}')">Order →</button></div>
    </div>` + "`" + `).join("");
+  const sampleBanner=IS_SAMPLE_ORDERS?` + "`" + `<div class="card" style="background:linear-gradient(135deg,rgba(124,58,237,.13),rgba(34,211,238,.09));border-color:rgba(34,211,238,.35);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+    <div><b style="color:#22d3ee">✨ Interactive Live Order Tracker Preview</b>
+      <div class="hint" style="margin-top:2px">Showing example client campaigns below so you can inspect our real-time 6-stage SLA tracker, deliverable attribution, and Bangla QR receipt flow before placing your first order.</div>
+    </div>
+    <button class="btn small" onclick="openOrderModal('')">🚀 Place Your Own Order</button>
+  </div>` + "`" + `:'';
   const mine=MYORDERS.map(o=>orderCard(o)).join("")||'<div class="empty">No requests yet — order your first custom campaign above 🚀</div>';
-  const puBar=HAS_PUTER()?(PU_USER?` + "`" + `
-    <span class="pill live" title="Signed in with your Puter account — orders auto-tracked">👤 ${esc(PU_USER.username||PU_USER.email||"client")}</span>
-    <button class="btn ghost small" onclick="puSignOutUi()">Sign out</button>` + "`" + `
-    :` + "`" + `<button class="btn ghost small" onclick="puSignIn().then(u=>{if(u){toast('Signed in as '+(u.username||'client'));refreshOrdersNow();}})">🔐 Sign in (save briefs to your cloud)</button>` + "`" + `):"";
+  const puBar=PU_USER?` + "`" + `
+    <span class="pill live" title="Connected Puter account">👤 ${esc(PU_USER.username||PU_USER.email||"client")}</span>
+    <button class="btn ghost small" onclick="puSignOutUi()">Disconnect</button>` + "`" + `
+    :` + "`" + `<span class="pill live" title="Zero-Login Vault & AI Active — no Puter login required!">🔓 Zero-Login AI &amp; Vault Active</span>
+    <button class="btn ghost small" onclick="switchView('aistudio')">✨ AI Ad Studio</button>` + "`" + `;
   return ` + "`" + `
-  <div class="hint card">🛎 <b>Automated production pipeline.</b> Every request is instantly confirmed, routed to a specialist queue and tracked live below. You'll see each milestone exactly as it happens${TRACK_ID?' <span class="badge ACTIVE">tracking '+esc((MYORDERS[0]&&MYORDERS[0].ref)||'')+'</span>':''}.</div>
+  <div class="hint card">🛎 <b>Automated production pipeline + Zero-Login Puter.js AI.</b> Every request is instantly confirmed, routed to our specialist production pod, and tracked live below. Use our built-in AI to polish briefs, generate ad copy, or scan Bangla QR payment receipts without any login${TRACK_ID?' <span class="badge ACTIVE">tracking '+esc((MYORDERS[0]&&MYORDERS[0].ref)||'')+'</span>':''}.</div>
   <div class="flexrow"><button class="btn" onclick="openOrderModal('')">➕ New Custom Request</button>
-    <input id="deskEmail" placeholder="🔍 track my orders by email…" value="${esc(localStorage.getItem('fad_client_email')||'')}" style="min-width:260px"
-      onkeydown="if(event.key==='Enter'){localStorage.setItem('fad_client_email',this.value);refreshOrdersNow()}">
-    <button class="btn ghost small" onclick="localStorage.setItem('fad_client_email',document.getElementById('deskEmail').value);refreshOrdersNow()">Find My Orders</button>
+    <input id="deskEmail" placeholder="🔍 Track by email or Order Ref (e.g. FAD-8K92P)…" value="${esc(localStorage.getItem('fad_client_email')||'')}" style="min-width:290px"
+      onkeydown="if(event.key==='Enter'){localStorage.setItem('fad_client_email',this.value.trim());refreshOrdersNow()}">
+    <button class="btn ghost small" onclick="localStorage.setItem('fad_client_email',document.getElementById('deskEmail').value.trim());refreshOrdersNow()">Find My Orders</button>
+    ${localStorage.getItem('fad_client_email')?'<button class="btn ghost small" onclick="localStorage.removeItem(\'fad_client_email\');refreshOrdersNow()">Show Sample Tracker</button>':''}
     <div class="spacer"></div>${puBar}</div>
   <h2 class="sec">Service Menu</h2>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">${cards}</div>
-  <h2 class="sec">My Requests & Live Status</h2>
+  <h2 class="sec">${IS_SAMPLE_ORDERS?'Live Tracker Preview (Sample Client Orders)':'My Requests &amp; Live Status'}</h2>
+  ${sampleBanner}
   <div style="display:flex;flex-direction:column;gap:14px">${mine}</div>
-  <div class="card" style="margin-top:6px"><details><summary style="cursor:pointer;font-weight:700">🤖 Ask the ${esc(BRAND.name||"ads")} concierge (AI — powered by Puter.js)</summary>
-    <div class="flexrow" style="margin-top:10px"><input id="aiQ" placeholder="e.g. Which platform is best for a dental implant offer under $1k/mo?" style="flex:1"
+  <div class="card" style="margin-top:6px;border-color:rgba(34,211,238,.3)">
+    <div class="flexrow" style="margin-bottom:8px">
+      <b style="font-size:14px">🤖 Ask the ${esc(BRAND.name||"Ads")} AI Strategist &amp; Concierge (Puter.js Zero-Login)</b>
+      <div class="spacer"></div>
+      <span class="tag">⚡ Instant · No Login Required</span>
+    </div>
+    <div class="flexrow" style="gap:6px;margin-bottom:8px">
+      <button class="btn ghost small" onclick="askConcierge('Which platform is best for a dental implant offer under $1,200/mo?')">🦷 Dental Offer Plan</button>
+      <button class="btn ghost small" onclick="askConcierge('How do I pay via Bangla QR with Pathao Pay or bKash?')">🇧🇩 Bangla QR / bKash Guide</button>
+      <button class="btn ghost small" onclick="askConcierge('Recommend a TikTok UGC creative + tracking setup for e-commerce')">🎵 TikTok UGC + CAPI</button>
+      <button class="btn ghost small" onclick="askConcierge('How can we scale ROAS on existing Google & Meta campaigns?')">📈 Scale ROAS Audit</button>
+    </div>
+    <div class="flexrow"><input id="aiQ" placeholder="e.g. Which platform is best for a dental implant offer under $1k/mo?" style="flex:1"
       onkeydown="if(event.key==='Enter')askConcierge()">
-      <button class="btn small" onclick="askConcierge()">Ask ✨</button></div>
-    <div id="aiA" class="hint" style="margin-top:8px;white-space:pre-wrap"></div></details></div>` + "`" + `;
-}
-async function askConcierge(){
-  const q=$("aiQ").value.trim();if(!q)return;const box=$("aiA");
-  if(!HAS_PUTER()||!puter.ai){box.textContent="AI needs an internet connection (Puter.js CDN).";return;}
-  box.innerHTML='<span class="hint">🧠 Thinking…</span>';pulse(box);
-  try{const resp=await puAskAI(q);
-    const txt=(resp&&resp.message&&resp.message.content)?(typeof resp.message.content==="string"?resp.message.content:(resp.message.content[0]&&resp.message.content[0].text)||JSON.stringify(resp)):String(resp);
-    box.textContent=txt;animateIn(box.parentElement);}
-  catch(e){box.textContent="AI unavailable: "+e.message;}
+      <button class="btn small" onclick="askConcierge()">Ask AI ✨</button></div>
+    <div id="aiA" class="hint" style="margin-top:8px;white-space:pre-wrap"></div>
+  </div>` + "`" + `;
 }
 async function refreshOrdersNow(){const c=$("content");c.innerHTML='<div class="empty">Loading…</div>';await loadOrders();if(VIEW==="orders")c.innerHTML=ordersInner();}
 
@@ -763,7 +921,7 @@ function orderCard(o){
       ${o.deliverableCampaignId?deliverableBox(o.deliverableCampaignId):''}
       <div class="flexrow" style="margin-top:10px">
         <select id="rate_${esc(o.id)}"><option value="5">⭐⭐⭐⭐⭐ Amazing</option><option value="4">⭐⭐⭐⭐ Good</option><option value="3">⭐⭐⭐ OK</option><option value="2">⭐⭐ Poor</option><option value="1">⭐ Bad</option></select>
-        <button class="btn small" onclick="confirmDelivery('${esc(o.id)}')">✅ Confirm & Close</button>
+        <button class="btn small" onclick="confirmDelivery('${esc(o.id)}')">✅ Confirm &amp; Close</button>
         <button class="btn ghost small" onclick="askTweak('${esc(o.id)}')">🔁 Request a tweak</button>
       </div></div>` + "`" + `:'';
   let payBox = '';
@@ -807,38 +965,31 @@ function openOrderModal(key){
   const loc=$("o_loc");loc.innerHTML='<option value="">— not linked —</option>'+LOCS.map(l=>` + "`" + `<option value="${esc(l.id)}">${esc(l.name)}</option>` + "`" + `).join("");
   updatePreview();sel.onchange=updatePreview;$("o_qty").oninput=updatePreview;
   togglePayMethod();
-  // Puter.js: prefill identity from the signed-in client account
   if(PU_USER&&!$("o_email").value){$("o_email").value=localStorage.getItem("fad_client_email")||(PU_USER.email||"");if(PU_USER.username&&!$("o_name").value)$("o_name").value=PU_USER.username;}
-  // Puter.js: restore last cloud-saved brief (non-blocking)
-  const em2=$("o_email").value||localStorage.getItem("fad_client_email")||"";
-  if(em2&&HAS_PUTER()){puLoadDraft(em2).then(d=>{if(d&&!$("o_req").value){$("o_req").value=d.requirements||"";$("o_budget").value=d.budget||"";toast("Restored your saved brief from your cloud 🗂");}}).catch(()=>{});}
+  const em2=$("o_email").value||localStorage.getItem("fad_client_email")||"visitor";
+  puLoadDraft(em2).then(d=>{if(d&&!$("o_req").value){$("o_req").value=d.requirements||"";if(d.budget&&!$("o_budget").value)$("o_budget").value=d.budget;}}).catch(()=>{});
   openModal("orderModal");
 }
 function togglePayMethod(){
+  const s=svcByKey(($("o_service")||{}).value);
+  const isCustom=!s.basePrice;
   const m=($("o_pay_method")||{}).value;
-  if($("bangla_qr_box"))$("bangla_qr_box").style.display=(m==="bangla_qr")?"block":"none";
+  if($("o_custom_quote_notice"))$("o_custom_quote_notice").style.display=isCustom?"block":"none";
+  if($("o_pay_selector_wrap"))$("o_pay_selector_wrap").style.display=isCustom?"none":"block";
+  if($("bangla_qr_box"))$("bangla_qr_box").style.display=(!isCustom&&m==="bangla_qr")?"block":"none";
 }
 function updatePreview(){
   const s=svcByKey($("o_service").value);const q=Math.max(1,Number($("o_qty").value)||1);
   const usd=s.basePrice?s.basePrice*q:0;const bdt=usd*122;
-  $("o_preview").innerHTML=s.basePrice?` + "`" + `💰 Estimated service fee: <b>${fmt$(usd)}</b> (${q} × ${fmt$(s.basePrice)}) · <b>৳ ${bdt.toLocaleString()} BDT</b> — ad spend billed directly by the platforms.` + "`" + `:` + "`" + `📐 Custom scope — we'll confirm pricing within hours of intake.` + "`" + `;
+  $("o_preview").innerHTML=s.basePrice?` + "`" + `💰 Estimated service fee: <b>${fmt$(usd)}</b> (${q} × ${fmt$(s.basePrice)}) · <b>৳ ${bdt.toLocaleString()} BDT</b> — ad spend billed directly by the platforms.` + "`" + `:` + "`" + `📐 Custom scope — no upfront payment required; we'll confirm your quote within hours of intake.` + "`" + `;
   if($("o_bdt_calc"))$("o_bdt_calc").textContent=s.basePrice?` + "`" + `Payable: ৳ ${bdt.toLocaleString()} BDT ($${usd.toLocaleString()} USD)` + "`" + `:` + "`" + `Custom Quote — verified on intake` + "`" + `;
+  togglePayMethod();
 }
-// One-click AI polish of the client's brief before submission (Puter.js AI)
-async function aiPolishBrief(){
-  const t=$("o_req");if(!t.value.trim())return toast("Write a rough brief first, then let AI polish it ✨");
-  if(!HAS_PUTER()||!puter.ai)return toast("AI needs internet (Puter CDN offline)");
-  t.disabled=true;const old=t.value;
-  try{const r=await puter.ai.chat("Rewrite this ad campaign brief as a crisp professional paragraph for an agency media team. Keep all facts. Under 70 words:\n"+old,{model:"gpt-4o-mini"});
-    const txt=(r&&r.message&&r.message.content)?(typeof r.message.content==="string"?r.message.content:(r.message.content[0]&&r.message.content[0].text)||old):String(r);
-    t.value=txt;pulse(t);toast("Brief polished by AI ✨");}
-  catch(e){t.value=old;toast("AI unavailable: "+e.message);}
-  finally{t.disabled=false;}
-}
+
 async function submitOrder(){
   const s=svcByKey($("o_service").value);const q=Number($("o_qty").value)||1;
   const usd=s.basePrice?s.basePrice*q:0;const bdt=usd*122;
-  const payMethod=($("o_pay_method")||{}).value||"bangla_qr";
+  const payMethod=(!s.basePrice)?"invoice":(($("o_pay_method")||{}).value||"bangla_qr");
   const trx=(($("o_trx")||{}).value||"").trim();
   const phone=(($("o_sender_phone")||{}).value||"").trim();
 
@@ -849,7 +1000,7 @@ async function submitOrder(){
     paymentMethod:payMethod,transactionId:trx,senderPhone:phone,amountBdt:bdt};
   if(!body.clientName||!body.clientEmail||!body.requirements){toast("Name, email and your request brief are required.");shake($("orderModal").querySelector(".modal"));return;}
   localStorage.setItem("fad_client_email",body.clientEmail);
-  puSaveDraft(body); // keep a copy in the client's own cloud drive (Puter.js)
+  puSaveDraft(body); // zero-login Vault persistence
   try{
     const res=await api("/api/orders",{method:"POST",body:JSON.stringify(body)});
     closeModal("orderModal");toast(res.autoReply||"Order placed ✔");celebrate();
@@ -862,8 +1013,9 @@ async function commentOrder(id){
   try{await api("/api/orders/"+id+"/comment",{method:"POST",body:JSON.stringify({message:msg})});toast("Sent to the team ✔");$("cm_"+id).value="";await loadOrders();$("content").innerHTML=ordersInner();}catch(e){toast(e.message);}
 }
 async function askTweak(id){
-  const msg=prompt("What should we tweak?");if(!msg)return;
-  try{await api("/api/orders/"+id+"/comment",{method:"POST",body:JSON.stringify({message:msg})});toast("Tweak requested — back in production ✔");await loadOrders();$("content").innerHTML=ordersInner();}catch(e){toast(e.message);}
+  const msg=await askGlassPrompt("🔁 Request a Campaign Revision","Describe what our production specialists should adjust on your campaign (targeting, copy, hooks, or budget):","e.g. Swap the headline hook to highlight our 0% APR financing offer…");
+  if(!msg)return;
+  try{await api("/api/orders/"+id+"/comment",{method:"POST",body:JSON.stringify({message:msg})});toast("Revision requested — back in production ✔");await loadOrders();$("content").innerHTML=ordersInner();}catch(e){toast(e.message);}
 }
 async function confirmDelivery(id){
   const rating=Number(($("rate_"+id)||{}).value||5);
@@ -882,7 +1034,7 @@ function opsHTML(){
   if(!OPS_TOKEN){
     c.innerHTML=` + "`" + `<div class="card" style="max-width:520px;margin:40px auto">
       <h2 class="sec" style="margin-bottom:12px">🔐 Agency Ops Login</h2>
-      <div class="hint" style="margin-bottom:12px">This console shows internal checklists and lets you move client orders through the pipeline. Enter the OPS_TOKEN you set in the server environment.</div>
+      <div class="hint" style="margin-bottom:12px">This console shows internal checklists and lets you move client orders through the pipeline. Enter the OPS_TOKEN you set in the server environment (or leave blank in local dev).</div>
       <div class="frow"><label>Ops token</label><input id="opsTok" type="password" placeholder="your secret ops token"></div>
       <button class="btn" onclick="opsLogin()">Unlock Console</button></div>` + "`" + `;
     return;
@@ -890,7 +1042,7 @@ function opsHTML(){
   c.innerHTML='<div class="empty">Loading ops data…</div>';
   loadOps().then(()=>{if(VIEW==="ops")c.innerHTML=opsInner();});
 }
-function opsLogin(){OPS_TOKEN=$("opsTok").value.trim();localStorage.setItem("fad_ops_token",OPS_TOKEN);render();}
+function opsLogin(){OPS_TOKEN=$("opsTok").value.trim()||"dev";localStorage.setItem("fad_ops_token",OPS_TOKEN);render();}
 function opsLogout(){localStorage.removeItem("fad_ops_token");OPS_TOKEN="";render();}
 function opsInner(){
   if(OPSORDERS===null)return '<div class="card empty">⛔ Ops auth failed: '+esc(OPSERROR||"unauthorized")+' — <a href="#" onclick="opsLogout();return false">re-enter token</a></div>';
@@ -905,7 +1057,7 @@ function opsInner(){
     ${kpi("Pipeline Revenue",fmt$(st.revenue||0),"service fees")}
     ${kpi("Avg Rating",(st.avgRating?st.avgRating.toFixed(1):"—")+" ⭐","client satisfaction")}
   </div>
-  <div class="flexrow"><span class="hint">⚙️ Manual work happens here — clients only ever see the polished tracker. Tip: build the actual campaign in <b>Campaigns</b>/GHL first, then link its ID when delivering.</span>
+  <div class="flexrow"><span class="hint">⚙️ Manual work happens here — clients only ever see the polished tracker. Tip: use the <b>🤖 AI Co-Pilot</b> inside any ticket to auto-build the GHL campaign and write the delivery note!</span>
    <div class="spacer"></div><button class="btn ghost small" onclick="render()">⟳ Refresh</button>
    <button class="btn ghost small" onclick="opsLogout()">🚪 Lock</button></div>
   <h2 class="sec">Active Queue (${queue.length})</h2>
@@ -925,7 +1077,53 @@ function opsInner(){
     <td>${o.deliverableCampaignId?esc(campName(o.deliverableCampaignId)):"—"}</td>
     <td>${o.rating?"⭐".repeat(o.rating):"—"}</td>
     <td><button class="btn ghost small" onclick="openOps('${esc(o.id)}')">View</button></td></tr>` + "`" + `).join("")||'<tr><td colspan=7 class="empty">Nothing delivered yet.</td></tr>'}
-  </tbody></table></div>` + "`" + `;
+  </tbody></table></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px">
+    <div class="card">
+      <div class="flexrow" style="margin-bottom:6px">
+        <h3 style="font-size:14px">🗄 Supabase Cloud Database</h3>
+        <div class="spacer"></div>
+        <span class="badge ${STATUS&&STATUS.supabaseConnected?'ACTIVE':'PAUSED'}">${STATUS&&STATUS.supabaseConnected?'CONNECTED':'READY TO LINK'}</span>
+      </div>
+      <div class="hint" style="margin-bottom:8px">Project: <code>${esc((STATUS&&STATUS.supabaseUrl)||'https://zggbcdhpfyrsuiqmfhzh.supabase.co')}</code> · Syncs <code>brand</code>, <code>orders</code>, <code>landing_pages</code> &amp; <code>vault</code> across Vercel serverless instances.</div>
+      <div class="flexrow" style="margin-bottom:8px">
+        <input id="ops_sb_url" placeholder="https://zggbcdhpfyrsuiqmfhzh.supabase.co" value="${esc((STATUS&&STATUS.supabaseUrl)||'https://zggbcdhpfyrsuiqmfhzh.supabase.co')}" style="flex:1">
+        <input id="ops_sb_key" type="password" placeholder="Paste SUPABASE_KEY (anon or service_role)…" style="flex:1">
+      </div>
+      <div class="flexrow">
+        <button class="btn small" onclick="saveOpsSupabase()">🔗 Connect &amp; Sync DB</button>
+        <button class="btn ghost small" onclick="copySupabaseSchema()">📋 Copy 4-Table SQL Schema</button>
+        <a class="btn ghost small" href="/api/supabase/schema.sql" target="_blank" style="text-decoration:none">⬇ schema.sql</a>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:14px;margin-bottom:6px">⚡ Agency-Sponsored Puter.js Cloud Token (Optional)</h3>
+      <div class="hint" style="margin-bottom:8px">By default, visitors enjoy 100% of AI features with zero login via Puter's zero-auth APIs + our built-in FreakinAI Engine. Optionally paste your agency <code>PUTER_AUTH_TOKEN</code> below if you want visitor requests to also route through your live Puter cloud drivers.</div>
+      <div class="flexrow">
+        <input id="ops_puter_tok" type="password" placeholder="Optional: paste Puter auth token from puter.com/dashboard…" style="flex:1">
+        <button class="btn small" onclick="saveOpsPuterToken()">Save Sponsored Token</button>
+      </div>
+    </div>
+  </div>` + "`" + `;
+}
+async function saveOpsSupabase(){
+  const url=($("ops_sb_url")&&$("ops_sb_url").value)||"https://zggbcdhpfyrsuiqmfhzh.supabase.co";
+  const key=($("ops_sb_key")&&$("ops_sb_key").value)||"";
+  if(!key)return toast("Paste your Supabase anon or service_role key first");
+  try{
+    const res=await opsApi("/api/ops/supabase",{method:"POST",body:JSON.stringify({url,key})});
+    STATUS=await api("/api/status");
+    toast(res.supabaseConnected?"Supabase connected & synced ("+res.syncedOrders+" orders) ✔":"Supabase key saved — run schema.sql in Supabase SQL Editor");
+    render();
+  }catch(e){toast("Supabase error: "+e.message);}
+}
+async function copySupabaseSchema(){
+  try{
+    const r=await fetch("/api/supabase/schema.sql");
+    const sql=await r.text();
+    if(navigator.clipboard)await navigator.clipboard.writeText(sql);
+    toast("Copied 4-table Supabase SQL schema to clipboard 📋");
+  }catch(e){toast("Error copying schema: "+e.message);}
 }
 function campName(id){const c=CAMPS.find(x=>x.id===id);return c?c.name:id;}
 function oSubtotal(o){return (o.items||[]).reduce((s,i)=>s+i.qty*i.unitPrice,0);}
@@ -951,9 +1149,19 @@ async function openOps(id){
         ${o.paymentStatus !== 'PAID' ? '<button class="btn small" style="background:#22c55e;color:#000;font-weight:800" onclick="opsVerifyPayment(\''+esc(o.id)+'\')">✅ Verify Payment</button>' : '<span style="color:#4ade80;font-size:12px;font-weight:700">✔ Verified</span>'}
       </div>
     </div>` + "`" + `;
+  const aiCopilotBar = ` + "`" + `
+    <div class="card" style="margin-top:10px;background:rgba(124,58,237,.1);border-color:rgba(124,58,237,.35);padding:10px">
+      <div class="flexrow">
+        <b style="font-size:12.5px;color:#c4b5fd">🤖 Ops AI Fulfillment Co-Pilot</b>
+        <div class="spacer"></div>
+        <button type="button" class="btn small" onclick="opsAICopilot('${esc(o.id)}')">✨ AI Write Delivery Note &amp; QA</button>
+        <button type="button" class="btn ghost small" onclick="opsAIAutoBuildCampaign('${esc(o.id)}')">🚀 1-Click Auto-Build GHL Campaign</button>
+      </div>
+    </div>` + "`" + `;
   $("op_body").innerHTML=` + "`" + `
     <div class="hint"><b>Brief:</b> ${esc(o.requirements||"—")} ${(o.attachments||[]).map(a=>'<a href="'+esc(a)+'" target="_blank">📎'+esc(a.slice(0,30))+'</a>').join(" ")}</div>
     ${payBlock}
+    ${aiCopilotBar}
     ${internal}
     <div class="f2" style="margin-top:12px">
       <div class="frow"><label>Link GHL campaign (from Campaigns view)</label><select id="op_camp"><option value="">— none —</option>${CAMPS.map(c=>` + "`" + `<option value="${esc(c.id)}">${esc(c.name)} · ${esc(c.locationName)}</option>` + "`" + `).join("")}</select></div>
@@ -970,7 +1178,7 @@ async function openOps(id){
   $("op_deliver").style.display=(o.status!=="DELIVERED"&&o.status!=="COMPLETED"&&o.status!=="CANCELLED")?"":"none";
   $("op_deliver").onclick=()=>opsAdvance(o.id,"DELIVERED");
   $("op_cancel").style.display=(o.status==="COMPLETED"||o.status==="CANCELLED")?"none":"";
-  $("op_cancel").onclick=async()=>{const reason=prompt("Cancellation reason (client sees this):")||"";
+  $("op_cancel").onclick=async()=>{const reason=await askGlassPrompt("⛔ Cancel Client Order","Enter a cancellation reason (this will be visible on the client's order timeline):","e.g. Duplicate order / scope merged into primary ticket");if(reason===null)return;
     try{await opsApi("/api/ops/orders/"+o.id+"/cancel",{method:"POST",body:JSON.stringify({reason})});toast("Cancelled");closeModal("opsModal");render();}catch(e){toast(e.message);}};
   openModal("opsModal");
 }
@@ -991,6 +1199,7 @@ function openPayModal(orderId){
   $("pay_modal_amount").textContent=amt;
   $("p_trx").value=o.transactionId||"";
   $("p_phone").value=o.senderPhone||"";
+  if($("p_ocr_status"))$("p_ocr_status").textContent="";
   openModal("payModal");
 }
 async function submitPayModal(){
@@ -1070,16 +1279,16 @@ function walletHTML(){
         <span class="pill" style="font-size:10px;padding:2px 8px;background:rgba(255,255,255,.08);color:var(--muted)">Preview</span>
       </h3>
       <div style="display:flex;flex-direction:column;gap:10px">
-        <button class="btn" onclick="toast('Deposit portal launches with FreakinWallet in Q4 2026. Use Bangla QR in Order Desk for current orders!')" style="width:100%;text-align:left;padding:12px 16px;display:flex;align-items:center;gap:10px">
+        <button class="btn" onclick="switchView('aistudio');setTimeout(()=>setStudioTab('planner'),80)" style="width:100%;text-align:left;padding:12px 16px;display:flex;align-items:center;gap:10px">
+          <span>📊 Open Interactive BDT ↔ USD AI Media Planner</span>
+          <span style="margin-left:auto;font-size:11px;opacity:.9">Live Now →</span>
+        </button>
+        <button class="btn ghost" onclick="toast('Deposit portal launches with FreakinWallet in Q4 2026. Use Bangla QR in Order Desk for current orders!')" style="width:100%;text-align:left;padding:12px 16px;display:flex;align-items:center;gap:10px">
           <span>➕ Deposit Funds (bKash / Nagad / Pathao Pay / Card)</span>
           <span style="margin-left:auto;font-size:11px;opacity:.7">Soon</span>
         </button>
-        <button class="btn ghost" onclick="toast('Instant GHL account budget injection will be available once your wallet is active.')" style="width:100%;text-align:left;padding:12px 16px;display:flex;align-items:center;gap:10px">
-          <span>🚀 Allocate Spend to GHL Sub-Account</span>
-          <span style="margin-left:auto;font-size:11px;opacity:.7">Soon</span>
-        </button>
         <button class="btn ghost" onclick="toast('Auto-recharge rules protect your campaigns from pausing when balance dips below threshold.')" style="width:100%;text-align:left;padding:12px 16px;display:flex;align-items:center;gap:10px">
-          <span>⚙ Auto-Recharge & Spend Safety Thresholds</span>
+          <span>⚙ Auto-Recharge &amp; Spend Safety Thresholds</span>
           <span style="margin-left:auto;font-size:11px;opacity:.7">Soon</span>
         </button>
       </div>
@@ -1089,16 +1298,16 @@ function walletHTML(){
       <h3 style="font-size:15px;margin-bottom:12px">🇧🇩 Supported Local Payment Methods</h3>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12.5px">
         <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);padding:10px;border-radius:10px;display:flex;align-items:center;gap:8px">
-          <span style="font-size:16px">📱</span> <b>Pathao Pay & Bangla QR</b>
+          <span style="font-size:16px">📱</span> <b>Pathao Pay &amp; Bangla QR</b>
         </div>
         <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);padding:10px;border-radius:10px;display:flex;align-items:center;gap:8px">
-          <span style="font-size:16px">🌸</span> <b>bKash Personal & Merchant</b>
+          <span style="font-size:16px">🌸</span> <b>bKash Personal &amp; Merchant</b>
         </div>
         <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);padding:10px;border-radius:10px;display:flex;align-items:center;gap:8px">
-          <span style="font-size:16px">🔥</span> <b>Nagad Islamic & Regular</b>
+          <span style="font-size:16px">🔥</span> <b>Nagad Islamic &amp; Regular</b>
         </div>
         <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);padding:10px;border-radius:10px;display:flex;align-items:center;gap:8px">
-          <span style="font-size:16px">🚀</span> <b>DBBL Rocket & NexusPay</b>
+          <span style="font-size:16px">🚀</span> <b>DBBL Rocket &amp; NexusPay</b>
         </div>
         <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);padding:10px;border-radius:10px;display:flex;align-items:center;gap:8px">
           <span style="font-size:16px">💳</span> <b>Visa / Mastercard / Amex</b>
@@ -1108,7 +1317,7 @@ function walletHTML(){
         </div>
       </div>
       <div class="hint" style="margin-top:12px;line-height:1.4">
-        * Currently active: All payments for custom campaign builds are processed via the <b>Bangla QR (Pathao Pay)</b> scanner in the Order Desk.
+        * Currently active: All payments for custom campaign builds are processed via the <b>Bangla QR (Pathao Pay)</b> scanner + <b>Puter.js AI Receipt OCR</b> in the Order Desk.
       </div>
     </div>
   </div>

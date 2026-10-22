@@ -432,7 +432,10 @@ func (st *OrderStore) List(filter ListFilter) []*Order {
 		if filter.Status != "" && o.Status != filter.Status {
 			continue
 		}
-		if filter.ClientEmail != "" && !strings.EqualFold(o.ClientEmail, filter.ClientEmail) {
+		if filter.ClientEmail != "" &&
+			!strings.EqualFold(o.ClientEmail, filter.ClientEmail) &&
+			!strings.EqualFold(o.Ref, filter.ClientEmail) &&
+			!strings.EqualFold(o.ID, filter.ClientEmail) {
 			continue
 		}
 		if filter.LocationID != "" && o.LocationID != filter.LocationID {
@@ -724,4 +727,77 @@ type ListFilter struct {
 	ClientEmail string
 	LocationID  string
 	Search      string
+}
+
+
+// SampleShowcaseOrders returns realistic client-facing showcase orders so new
+// visitors can preview the 6-step production tracker, Bangla QR verification,
+// and live linked campaign ROAS without submitting a form first.
+func SampleShowcaseOrders() []*Order {
+	now := time.Now().UTC()
+	delivAt := now.Add(-4 * time.Hour)
+	return []*Order{
+		{
+			ID:                    "demo-showcase-1",
+			Ref:                   "FAD-8K92P",
+			ClientName:            "Dr. Farhana Rahman",
+			ClientEmail:           "sample@client.demo",
+			ClientCompany:         "Apex Dental Clinics",
+			LocationID:            "loc-demo-1",
+			ServiceType:           "google_campaign",
+			Priority:              "HIGH",
+			Budget:                2400,
+			Currency:              "USD",
+			Items:                 []OrderItem{{Name: "Google Ads Campaign Build", Qty: 1, UnitPrice: 397}},
+			Requirements:          "High-intent Google Search & PMax campaign for $99 Dental Implant Consultation + Free 3D CT Scan. Target 15km radius with call extensions and instant SMS booking.",
+			Status:                StDelivered,
+			DeliverableCampaignID: "cmp-1001",
+			DeliveryNote:          "Your 'Emergency Dental — Search' campaign is live with 3 high-intent ad groups, 15 RSA headlines, negative keyword shield, and verified conversion tracking (13.8× ROAS).",
+			DeliveredAt:           &delivAt,
+			CreatedAt:             now.Add(-26 * time.Hour),
+			UpdatedAt:             delivAt,
+			SLAHours:              24,
+			PaymentMethod:         "bangla_qr",
+			PaymentStatus:         "PAID",
+			TransactionID:         "PTH9847261A",
+			SenderPhone:           "01755675963",
+			AmountBDT:             48434,
+			Timeline: []TimelineEvent{
+				{ID: 1, At: now.Add(-26 * time.Hour), Status: StNew, Title: "Order placed", Message: "Submitted Google Ads Campaign Build with AI-polished brief.", Actor: "client"},
+				{ID: 2, At: now.Add(-25 * time.Hour), Status: StNew, Title: "Payment verified ✅", Message: "Bangla QR / Pathao Pay payment verified via AI Receipt OCR (TrxID: PTH9847261A · ৳48,434 BDT).", Actor: "agency"},
+				{ID: 3, At: now.Add(-22 * time.Hour), Status: StQueued, Title: "In Production Queue", Message: "Assigned to Senior Search Architect; keyword & competitor audit completed.", Actor: "agency"},
+				{ID: 4, At: now.Add(-14 * time.Hour), Status: StInProgress, Title: "Specialist Working On It", Message: "Built 3 ad groups (High-Intent Search, PMax Local, Remarketing) and configured call/lead extensions.", Actor: "agency"},
+				{ID: 5, At: now.Add(-6 * time.Hour), Status: StReview, Title: "QA & Final Review", Message: "Conversion pixel, CAPI event deduplication, and negative keyword list verified.", Actor: "agency"},
+				{ID: 6, At: delivAt, Status: StDelivered, Title: "Delivered 🎉", Message: "Campaign activated and linked to your live performance dashboard!", Actor: "agency"},
+			},
+		},
+		{
+			ID:            "demo-showcase-2",
+			Ref:           "FAD-3M71X",
+			ClientName:    "Dr. Farhana Rahman",
+			ClientEmail:   "sample@client.demo",
+			ClientCompany: "Bella Medi-Spa",
+			LocationID:    "loc-demo-3",
+			ServiceType:   "tiktok_campaign",
+			Priority:      "URGENT",
+			Budget:        1500,
+			Currency:      "USD",
+			Items:         []OrderItem{{Name: "TikTok Ads Campaign", Qty: 1, UnitPrice: 297}},
+			Requirements:  "3 scroll-stopping 15s UGC Reels/TikTok hooks for HydraFacial + 20% VIP Voucher with instant lead form.",
+			Status:        StInProgress,
+			CreatedAt:     now.Add(-3 * time.Hour),
+			UpdatedAt:     now.Add(-45 * time.Minute),
+			SLAHours:      6,
+			PaymentMethod: "bangla_qr",
+			PaymentStatus: "PAID",
+			TransactionID: "BKS7419028X",
+			SenderPhone:   "01755675963",
+			AmountBDT:     36234,
+			Timeline: []TimelineEvent{
+				{ID: 10, At: now.Add(-3 * time.Hour), Status: StNew, Title: "Order placed", Message: "Submitted Express 6h TikTok UGC Campaign build.", Actor: "client"},
+				{ID: 11, At: now.Add(-165 * time.Minute), Status: StQueued, Title: "Payment verified ✅", Message: "bKash Bangla QR payment verified (TrxID: BKS7419028X · ৳36,234 BDT).", Actor: "agency"},
+				{ID: 12, At: now.Add(-45 * time.Minute), Status: StInProgress, Title: "Specialist Working On It", Message: "Generating voiceover hooks and configuring Spark Ads audience targeting stack.", Actor: "agency"},
+			},
+		},
+	}
 }

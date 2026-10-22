@@ -297,3 +297,55 @@ go vet ./... && go build -o freakinads .
 
 Files: `config.go` (brand + env) · `ghl.go` (API client) · `server.go` (routes)
 · `ui.go` (embedded SPA) · `demo.go` (sample data) · `orders.go` (order engine) · `main.go` (entrypoint).
+
+
+---
+
+## 8. ✨ Zero-Login Puter.js v2 AI & Cloud Suite
+
+FreakinADs embeds the official **Puter.js v2 SDK** (`https://js.puter.com/v2/`) paired with a **Zero-Login Hybrid Architecture** ([`pkg/app/ai.go`](file:///d:/AI%20Factory%20Workspace/Antigravity/FreakinADs/pkg/app/ai.go) + [`pkg/app/ui_puter.go`](file:///d:/AI%20Factory%20Workspace/Antigravity/FreakinADs/pkg/app/ui_puter.go)) so that **every visitor enjoys 100% of AI, OCR, Voiceover, Hosting & Vault features without ever hitting a Puter.js sign-in popup**:
+
+- **Zero-Popup Guard (`guardPuterZeroLogin`)**: Intercepts `puter.ui.authenticateWithPuter` during visitor sessions so no uninvited login window ever blocks a client.
+- **✨ AI Ad Studio (6 Sub-Tabs)**:
+  1. **Ad Copy & Hooks (`puter.ai.chat`)**: Generates ready-to-launch Google RSA headlines/descriptions/keywords, Meta FB/IG hooks & primary text, TikTok/Reels 15s UGC scripts, and LinkedIn B2B sponsored updates.
+  2. **1080p Visual Banner & Voiceover (`puter.ai.txt2img` + `puter.ai.txt2speech` + HTML5 Canvas)**: Live 1080p ad banner designer with downloadable PNGs, optional Puter `txt2img` backgrounds, and neural English/Bengali voiceover playback.
+  3. **ROAS & Media Planner**: Interactive budget simulator ($300–$25,000/mo) with USD + BDT (`৳`) projections, channel split bars, and 1-click Order Desk pre-fill.
+  4. **1-Click Offer Landing Page Builder (`puter.hosting` + `/lp/{slug}`)**: Generates mobile-responsive HTML offer funnels hosted immediately at `/lp/{slug}`, downloadable as standalone `.html`, or publishable to `*.puter.site`.
+  5. **1,020+ Live AI Model Explorer (`puter.ai.listModels`)**: Queries Puter's zero-auth catalog (`https://api.puter.com/puterai/chat/models/details`) across OpenAI, Anthropic, Google Gemini, DeepSeek, Meta, and Mistral.
+  6. **Zero-Login Client Vault (`IndexedDB` `puter_cache` + `/api/vault`)**: Auto-saves client order briefs, ad copy packs, media plans, and landing pages with zero login prompts.
+- **📸 Smart Bangla QR Receipt OCR (`puter.ai.img2txt` + `/api/ai/ocr`)**: Drag-and-drop or paste a **Pathao Pay, bKash, Nagad, Rocket, Upay, or Bank** receipt screenshot inside the Order Desk or Payment Modal to auto-extract the `Transaction ID`, `Sender Wallet Phone`, and `Amount (BDT ৳)`.
+- **🤖 Ops AI Co-Pilot & Dashboard ROAS Audit**: Inside the private Ops Console, 1-click AI Co-Pilot drafts executive delivery notes, QA summaries, and auto-builds linked campaigns.
+
+### Zero-Login AI & Cloud API Endpoints
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| `GET`  | `/api/ai/status` | Zero-login Puter.js v2 engine status & capabilities |
+| `GET`  | `/api/ai/models` | Live 1,020+ Puter AI model catalog (`?q=&provider=`) |
+| `POST` | `/api/ai/chat` | Unified zero-login AI tasks (`ad_copy`, `polish_brief`, `media_plan`, `landing_page`, `ops_copilot`, `concierge`, `brand_gen`, `dashboard_audit`) |
+| `POST` | `/api/ai/ocr` | Smart Bangla QR / Pathao Pay / bKash receipt OCR scanner |
+| `GET`  | `/api/lp` | List generated offer landing pages |
+| `POST` | `/api/lp` | Generate & host a new offer landing page |
+| `GET`  | `/lp/{slug}` | Serve live hosted HTML landing page funnel |
+| `GET`  | `/api/vault` | List or fetch saved client vault entries (`?key=`) |
+| `POST` | `/api/vault` | Save client brief, ad pack, or media plan to vault |
+| `POST` | `/api/ops/puter-token` | Configure optional agency-sponsored `PUTER_AUTH_TOKEN` (ops) |
+
+
+---
+
+## 9. 💎 Tri-Engine Interactive Motion & 3D UI (`Three.js` · `Anime.js` · `Motion.dev`)
+
+FreakinADs pairs its single-binary Go backend with a GPU-accelerated, spring-physics SaaS interface ([`pkg/app/ui_motion.go`](file:///d:/AI%20Factory%20Workspace/Antigravity/FreakinADs/pkg/app/ui_motion.go)):
+
+- **🌐 Three.js WebGL Engine (`three@0.160.0`)**:
+  - **Interactive 3D Ad Attribution Globe (`#threeGlobeCanvas`)**: Drag-to-rotate 1,600-node Fibonacci particle globe with orbital network rings (**Google**, **Meta**, **TikTok**, **Bangla QR**) inside the Dashboard Command Hero.
+  - **Ambient GPU Constellation (`#bgWebGL`)**: Mouse-reactive particle nebula & wireframe geometry dynamically tinted by the agency's live white-label `BRAND.primaryColor` and `BRAND.accentColor` (with a 1-click `🌐 3D FX: ON/OFF` toggle in the topbar).
+- **⚡ Motion.dev Spring & Scroll Engine (`motion@11.11.13`)**:
+  - **Spring Physics & 3D Perspective Tilt**: Cards and KPI tiles track pointer coordinates (`--mx`, `--my`) for radial specular spotlight borders and 3D perspective hover tilt that settles with spring physics.
+  - **Scroll-Linked Progress Bar (`#scrollProgressBar`) & `inView` Reveals**: Tracks scroll position smoothly at the top of the viewport.
+- **🎯 Anime.js Choreography & SVG Engine (`animejs@3.2.2`)**:
+  - **Interactive 4-Stage Value-Flow Blueprint**: Animated SVG energy pulses (`strokeDashoffset`) visually explain the entire platform flow (*1. Zero-Login AI Studio → 2. Order Desk & Bangla QR OCR → 3. Private Ops Co-Pilot → 4. Live GHL Attribution*).
+  - **KPI Odometers, Progress Bars & Celebrations**: Smooth tabular-numeral count-ups and physics confetti bursts on order placement and delivery confirmation.
+- **⌨️ Global `⌘K` Command Palette & `🎯 60s Tour`**:
+  - Press `⌘K` / `Ctrl+K` anywhere to search and trigger 15+ platform actions, or click `🎯 60s Tour` for an interactive spotlight walkthrough.

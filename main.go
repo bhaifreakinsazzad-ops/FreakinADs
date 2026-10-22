@@ -59,21 +59,29 @@ func main() {
 	}
 
 	sbURL := cleanEnv(app.EnvSupabaseURL, "")
+	for _, k := range []string{"NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_PROJECT_URL"} {
+		if sbURL == "" {
+			sbURL = cleanEnv(k, "")
+		}
+	}
 	if sbURL == "" {
-		sbURL = cleanEnv("NEXT_PUBLIC_SUPABASE_URL", "")
+		sbURL = app.DefaultSupabaseURL
 	}
 	sbKey := cleanEnv(app.EnvSupabaseKey, "")
-	if sbKey == "" {
-		sbKey = cleanEnv("SUPABASE_ANON_KEY", "")
-	}
-	if sbKey == "" {
-		sbKey = cleanEnv("SUPABASE_SERVICE_ROLE_KEY", "")
-	}
-	if sbKey == "" {
-		sbKey = cleanEnv("SUPABASE_SERVICE_KEY", "")
-	}
-	if sbKey == "" {
-		sbKey = cleanEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "")
+	for _, k := range []string{
+		"SUPABASE_ANON_KEY",
+		"SUPABASE_SERVICE_ROLE_KEY",
+		"SUPABASE_SERVICE_KEY",
+		"NEXT_PUBLIC_SUPABASE_ANON_KEY",
+		"NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY",
+		"NEXT_PUBLIC_SUPABASE_KEY",
+		"SUPABASE_PUBLISHABLE_KEY",
+		"SUPABASE_SECRET_KEY",
+		"SUPABASE_API_KEY",
+	} {
+		if sbKey == "" {
+			sbKey = cleanEnv(k, "")
+		}
 	}
 
 	cfg := app.GHLConfig{
@@ -84,6 +92,7 @@ func main() {
 		DataDir:     dataDir,
 		SupabaseURL: strings.TrimRight(sbURL, "/"),
 		SupabaseKey: sbKey,
+		PuterToken:  cleanEnv(app.EnvPuterToken, ""),
 	}
 
 	// PORT accepts "8080" or ":8080"; normalize so ListenAndServe never sees a bare number.

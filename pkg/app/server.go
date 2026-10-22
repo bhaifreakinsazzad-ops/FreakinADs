@@ -33,6 +33,7 @@ func NewServer(ghl *GHLClient, brand BrandConfig, orders *OrderStore, sb ...*Sup
 		s.sb = sb[0]
 	}
 	s.loadBrand()
+	s.initLPAndVault()
 	return s
 }
 
@@ -83,6 +84,15 @@ func (s *Server) Routes() http.Handler {
 		_, _ = w.Write(paymentQRBytes)
 	})
 
+	// --- Zero-Login Puter.js v2 Hybrid AI, OCR, Landing Pages & Vault ---
+	mux.HandleFunc("/api/ai/status", methodGuard(map[string]http.HandlerFunc{"GET": s.handleAIStatus}))
+	mux.HandleFunc("/api/ai/models", methodGuard(map[string]http.HandlerFunc{"GET": s.handleAIModels}))
+	mux.HandleFunc("/api/ai/chat", methodGuard(map[string]http.HandlerFunc{"POST": s.handleAIChat}))
+	mux.HandleFunc("/api/ai/ocr", methodGuard(map[string]http.HandlerFunc{"POST": s.handleAIOCR}))
+	mux.HandleFunc("/api/lp", s.handleLandingPages)
+	mux.HandleFunc("/lp/", s.handleServeLandingPage)
+	mux.HandleFunc("/api/vault", s.handleVault)
+
 	// --- Agency locations (sub-accounts / clients) ---
 	mux.HandleFunc("/api/locations", methodGuard(map[string]http.HandlerFunc{"GET": s.handleLocations}))
 
@@ -111,6 +121,9 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("/api/ops/stats", methodGuard(map[string]http.HandlerFunc{"GET": s.opsGuard(s.handleOpsStats)}))
 	mux.HandleFunc("/api/ops/orders", methodGuard(map[string]http.HandlerFunc{"GET": s.opsGuard(s.handleOpsList)}))
 	mux.HandleFunc("/api/ops/orders/", s.opsGuard(s.opsOrderRouter))
+	mux.HandleFunc("/api/ops/puter-token", methodGuard(map[string]http.HandlerFunc{"POST": s.opsGuard(s.handleSetPuterToken)}))
+	mux.HandleFunc("/api/ops/supabase", methodGuard(map[string]http.HandlerFunc{"POST": s.opsGuard(s.handleOpsSupabase)}))
+	mux.HandleFunc("/api/supabase/schema.sql", methodGuard(map[string]http.HandlerFunc{"GET": s.handleSupabaseSchema}))
 
 	// --- Platform verification (Google / Meta / TikTok / LinkedIn) ---
 	// Public read = cached health board; ops POST = run REAL live probes now.
@@ -123,10 +136,10 @@ func (s *Server) Routes() http.Handler {
 // ---- platform verification --------------------------------------------------
 
 type platformBoard struct {
-	Mode        string         `json:"mode"`
-	CheckedAt   string         `json:"checkedAt"`
-	AllOperational bool        `json:"allOperational"`
-	Platforms   []PlatformInfo `json:"platforms"`
+	Mode           string         `json:"mode"`
+	CheckedAt      string         `json:"checkedAt"`
+	AllOperational bool           `json:"allOperational"`
+	Platforms      []PlatformInfo `json:"platforms"`
 }
 
 var (
@@ -288,12 +301,14 @@ func (s *Server) handleCatalog(w http.ResponseWriter, _ *http.Request) {
 func (s *Server) ordersRouter(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
 	case http.MethodGet:
-		// Client lookup: /api/orders?email=jane@acme.com returns PUBLIC views only.
-		email := r.URL.Query().Get("email")
+		// Client lookup: /api/orders?email=jane@acme.com (or Order Ref FAD-XXXXX or "sample") returns PUBLIC views only.
+		email := strings.TrimSpace(r.URL.Query().Get("email"))
 		if email == "" {
-			// Without an email this endpoint serves public aggregate of NEW-ish states?
-			// Safer: require email so we never leak other clients' orders.
-			writeErr(w, 400, "email parameter required for client lookups (ops use /api/ops/orders)")
+			writeErr(w, 400, "email or order reference parameter required for client lookups")
+			return
+		}
+		if strings.EqualFold(email, "sample") || strings.EqualFold(email, "demo") {
+			writeJSON(w, 200, SampleShowcaseOrders())
 			return
 		}
 		list := s.orders.List(ListFilter{ClientEmail: email})
@@ -400,7 +415,7 @@ func cors(h http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", "*")
 		w.Header().Set("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS")
-		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Ops-Token")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Ops-Token, X-Puter-Token")
 		if r.Method == http.MethodOptions {
 			w.WriteHeader(http.StatusNoContent)
 			return
@@ -577,17 +592,24 @@ func (s *Server) saveBrand(b BrandConfig) {
 
 func (s *Server) handleStatus(w http.ResponseWriter, _ *http.Request) {
 	b := s.brandSnapshot()
+	sbURL := DefaultSupabaseURL
+	if s.sb != nil && s.sb.URL() != "" {
+		sbURL = s.sb.URL()
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
-		"connected":          s.ghl.Connected(),
-		"mode":               ModeOf(s.ghl),
-		"baseUrl":            s.ghl.cfg.BaseURL,
-		"locationId":         maskIfSet(s.ghl.cfg.LocationID),
-		"tokenSet":           s.ghl.cfg.Token != "",
-		"brandName":          b.Name,
-		"brandOwner":         b.Owner,
-		"version":            b.Version,
-		"supabaseConnected":  s.sb != nil && s.sb.Health(),
-		"supabaseConfigured": s.sb != nil && s.sb.IsConfigured(),
+		"connected":           s.ghl.Connected(),
+		"mode":                ModeOf(s.ghl),
+		"baseUrl":             s.ghl.cfg.BaseURL,
+		"locationId":          maskIfSet(s.ghl.cfg.LocationID),
+		"tokenSet":            s.ghl.cfg.Token != "",
+		"brandName":           b.Name,
+		"brandOwner":          b.Owner,
+		"version":             b.Version,
+		"supabaseUrl":         sbURL,
+		"supabaseConnected":   s.sb != nil && s.sb.Health(),
+		"supabaseConfigured":  s.sb != nil && s.sb.IsConfigured(),
+		"puterZeroLoginReady": true,
+		"puterSponsored":      s.puterToken() != "",
 	})
 }
 
