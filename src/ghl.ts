@@ -2,7 +2,7 @@ import { GHLConfig } from "./config.js";
 import {
   demoAdAccounts,
   demoAdGroups,
-  demoCampaigns,
+  demoAllCampaigns,
   demoLocations,
   demoSnapshots,
 } from "./demo.js";
@@ -41,6 +41,11 @@ export interface Campaign {
   tags: string[];
   locationId: string;
   locationName: string;
+  headline?: string;
+  adCopy?: string;
+  cta?: string;
+  landingUrl?: string;
+  targetGeo?: string;
 }
 
 export interface AdGroup {
@@ -111,6 +116,7 @@ export class GHLClient {
   cfg: GHLConfig;
   private cached: SubAccount[] | null = null;
   private cacheT = 0;
+  private demoList: Campaign[] = demoAllCampaigns().map((c) => ({ ...c, tags: [...c.tags] }));
 
   constructor(cfg: GHLConfig) {
     this.cfg = cfg;
@@ -211,7 +217,10 @@ export class GHLClient {
   }
 
   async listCampaigns(locationId: string): Promise<Campaign[]> {
-    if (!this.connected()) return demoCampaigns(pick(locationId, this.cfg.locationId));
+    if (!this.connected()) {
+      const loc = pick(locationId, this.cfg.locationId);
+      return loc ? this.demoList.filter((c) => c.locationId === loc) : this.demoList;
+    }
     try {
       const out = await this.doReq<{ campaigns?: Campaign[] }>("GET", "/v2/ads/campaigns", {
         locationId: pick(locationId, this.cfg.locationId),
@@ -227,19 +236,63 @@ export class GHLClient {
 
   async createCampaign(loc: string, camp: Partial<Campaign>): Promise<Record<string, unknown>> {
     if (!this.connected()) {
-      return { success: true, demo: true, id: `demo-camp-${Date.now()}` };
+      const locId = pick(camp.locationId || loc, demoLocations()[0]?.id || "loc-demo-1");
+      const locObj = demoLocations().find((l) => l.id === locId);
+      const plat = camp.platform || "google";
+      const acctObj =
+        demoAdAccounts(locId).find((a) => a.id === camp.adAccountId) ||
+        demoAdAccounts(locId).find((a) => a.type === plat);
+      const created: Campaign = {
+        id: `demo-camp-${Date.now()}`,
+        name: camp.name || "Untitled Campaign",
+        adAccountId: camp.adAccountId || acctObj?.id || "act-g-9001",
+        adAccountName: acctObj?.name || `${plat.toUpperCase()} Ad Account`,
+        platform: plat,
+        status: camp.status || "ACTIVE",
+        objective: camp.objective || "Leads",
+        dailyBudget: Number(camp.dailyBudget) || 50,
+        lifetimeBudget: Number(camp.lifetimeBudget) || 0,
+        spend: 0,
+        impressions: 0,
+        clicks: 0,
+        leads: 0,
+        appointments: 0,
+        pipelineValue: 0,
+        roi: 0,
+        startDate: camp.startDate || new Date().toISOString().slice(0, 10),
+        endDate: camp.endDate || "",
+        tags: Array.isArray(camp.tags) && camp.tags.length > 0 ? camp.tags : [plat, "new"],
+        locationId: locId,
+        locationName: locObj?.name || "Agency Account",
+        headline: camp.headline,
+        adCopy: camp.adCopy,
+        cta: camp.cta,
+        landingUrl: camp.landingUrl,
+        targetGeo: camp.targetGeo,
+      };
+      this.demoList.unshift(created);
+      return { success: true, demo: true, id: created.id, campaign: created };
     }
     const payload = { ...camp, locationId: pick(loc, this.cfg.locationId) };
     return this.doReq<Record<string, unknown>>("POST", "/v2/ads/campaigns", undefined, payload);
   }
 
   async updateCampaign(id: string, patch: Record<string, unknown>): Promise<Record<string, unknown>> {
-    if (!this.connected()) return { success: true, demo: true };
+    if (!this.connected()) {
+      const idx = this.demoList.findIndex((c) => c.id === id);
+      if (idx !== -1) {
+        this.demoList[idx] = { ...this.demoList[idx], ...(patch as Partial<Campaign>) };
+      }
+      return { success: true, demo: true };
+    }
     return this.doReq<Record<string, unknown>>("PUT", `/v2/ads/campaigns/${id}`, undefined, patch);
   }
 
   async deleteCampaign(id: string): Promise<Record<string, unknown>> {
-    if (!this.connected()) return { success: true, demo: true };
+    if (!this.connected()) {
+      this.demoList = this.demoList.filter((c) => c.id !== id);
+      return { success: true, demo: true };
+    }
     return this.doReq<Record<string, unknown>>("DELETE", `/v2/ads/campaigns/${id}`);
   }
 
