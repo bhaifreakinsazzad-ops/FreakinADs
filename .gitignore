@@ -7,4 +7,5 @@ freakinads.exe~
 freakinads.env
 data/
 brand.json
-pkg/app/brand.json
+node_modules/
+dist/
