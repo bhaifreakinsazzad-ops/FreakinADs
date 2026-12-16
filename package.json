@@ -5,16 +5,27 @@
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
-    "build": "tsc",
+    "build:client": "npx @tailwindcss/cli -i client/tailwind.css -o public/assets/tailwind.css --minify && esbuild client/ClientCharts.tsx --bundle --format=esm --platform=browser --define:process.env.NODE_ENV='\"production\"' --outfile=public/assets/client-charts.js --minify",
+    "build": "npm run build:client && tsc",
     "start": "node dist/server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit && tsc -p tsconfig.client.json --noEmit"
   },
   "dependencies": {
+    "@google/genai": "^3.10.0",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
     "express": "^5.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "recharts": "^3.11.3",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2"
   },
-  "devDependencies": {}
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
 }

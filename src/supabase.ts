@@ -3,9 +3,8 @@ import type { Order } from "./orders.js";
 import type { LandingPageDoc, VaultEntry } from "./ai.js";
 
 export const DefaultSupabaseSchemaSQL = `-- =============================================================================
--- FreakinADs v2.0.0 — Complete Supabase Cloud Database Schema
--- Run in Supabase SQL Editor: https://supabase.com/dashboard/project/zggbcdhpfyrsuiqmfhzh/sql/new
--- Project URL: https://zggbcdhpfyrsuiqmfhzh.supabase.co
+-- FreakinADs v2.2.0 — Complete Supabase Cloud Database Schema
+-- Run in your Supabase Dashboard SQL Editor
 -- =============================================================================
 
 CREATE TABLE IF NOT EXISTS public.brand (
@@ -78,6 +77,8 @@ CREATE TABLE IF NOT EXISTS public.vault (
     updated_at TIMESTAMPTZ DEFAULT TIMEZONE('utc'::text, NOW())
 );
 
+CREATE INDEX IF NOT EXISTS idx_vault_category ON public.vault (category);
+
 ALTER TABLE public.brand ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.landing_pages ENABLE ROW LEVEL SECURITY;
@@ -102,7 +103,62 @@ DROP POLICY IF EXISTS "Allow read vault" ON public.vault;
 CREATE POLICY "Allow read vault" ON public.vault FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Allow write vault" ON public.vault;
 CREATE POLICY "Allow write vault" ON public.vault FOR ALL USING (true) WITH CHECK (true);
+
+INSERT INTO public.brand (
+    id, name, tagline, owner, logo_text, favicon_emoji,
+    primary_color, accent_color, sidebar_bg, background_color, surface_color,
+    text_color, muted_color, domain, support_email, website_url, resale_note, version
+)
+VALUES (
+    'default',
+    'FreakinADs',
+    'Universal Ads Manager',
+    'Hoooplaaa Incorporated',
+    '∞↗',
+    '🚀',
+    '#A855F7',
+    '#38BDF8',
+    '#101522',
+    '#151B28',
+    '#1D2536',
+    '#F8FAFC',
+    '#94A3B8',
+    'freakinads.hoooplaaa.space',
+    'hoooplaaaincorporated@gmail.com',
+    'https://hoooplaaa.space',
+    'Digital Sales & Marketing Agency',
+    '2.2.0'
+) ON CONFLICT (id) DO UPDATE SET
+    tagline = EXCLUDED.tagline,
+    owner = EXCLUDED.owner,
+    primary_color = EXCLUDED.primary_color,
+    accent_color = EXCLUDED.accent_color,
+    sidebar_bg = EXCLUDED.sidebar_bg,
+    background_color = EXCLUDED.background_color,
+    surface_color = EXCLUDED.surface_color,
+    text_color = EXCLUDED.text_color,
+    muted_color = EXCLUDED.muted_color,
+    domain = EXCLUDED.domain,
+    support_email = EXCLUDED.support_email,
+    website_url = EXCLUDED.website_url,
+    resale_note = EXCLUDED.resale_note,
+    version = EXCLUDED.version,
+    updated_at = TIMEZONE('utc'::text, NOW());
 `;
+
+export interface TableSchemaCheck {
+  table: string;
+  ready: boolean;
+  status: number;
+  error?: string;
+}
+
+export interface SupabaseSchemaStatus {
+  configured: boolean;
+  url: string;
+  allTablesReady: boolean;
+  tables: TableSchemaCheck[];
+}
 
 export class SupabaseClient {
   private url: string;
@@ -152,6 +208,45 @@ export class SupabaseClient {
     } finally {
       clearTimeout(timer);
     }
+  }
+
+  async checkSchemaStatus(): Promise<SupabaseSchemaStatus> {
+    const tableNames = ["brand", "orders", "landing_pages", "vault"];
+    if (!this.isConfigured()) {
+      return {
+        configured: false,
+        url: this.getURL(),
+        allTablesReady: false,
+        tables: tableNames.map((table) => ({ table, ready: false, status: 0, error: "not configured" })),
+      };
+    }
+
+    const tables: TableSchemaCheck[] = [];
+    for (const table of tableNames) {
+      try {
+        const resp = await this.req("GET", `${table}?limit=1`);
+        if (resp.ok) {
+          tables.push({ table, ready: true, status: resp.status });
+        } else {
+          const text = await resp.text();
+          tables.push({ table, ready: false, status: resp.status, error: text.slice(0, 200) });
+        }
+      } catch (err) {
+        tables.push({
+          table,
+          ready: false,
+          status: 0,
+          error: err instanceof Error ? err.message : String(err),
+        });
+      }
+    }
+
+    return {
+      configured: true,
+      url: this.getURL(),
+      allTablesReady: tables.every((t) => t.ready),
+      tables,
+    };
   }
 
   async saveBrand(b: BrandConfig): Promise<void> {
@@ -341,11 +436,72 @@ export class SupabaseClient {
     return out;
   }
 
+  async tryExecuteSchemaSQL(sql: string): Promise<{ executed: boolean; method?: string; error?: string }> {
+    if (!this.isConfigured()) {
+      return { executed: false, error: "supabase is not configured" };
+    }
+    // 1. Check if a custom SQL RPC exists on PostgREST
+    for (const rpcName of ["exec_sql", "run_sql", "execute_sql"]) {
+      for (const paramName of ["sql", "query", "sql_query"]) {
+        try {
+          const resp = await this.req("POST", `rpc/${rpcName}`, { [paramName]: sql });
+          if (resp.ok) {
+            return { executed: true, method: `rpc/${rpcName}` };
+          }
+        } catch {
+          // ignore
+        }
+      }
+    }
+    // 2. Check pg-meta query endpoint (normally blocked on hosted Supabase without Management API token)
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 8000);
+      try {
+        const resp = await fetch(`${this.url}/pg/query`, {
+          method: "POST",
+          headers: {
+            apikey: this.key,
+            Authorization: `Bearer ${this.key}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ query: sql }),
+          signal: ctrl.signal,
+        });
+        if (resp.ok) {
+          return { executed: true, method: "pg/query" };
+        }
+      } finally {
+        clearTimeout(timer);
+      }
+    } catch {
+      // ignore
+    }
+
+    return {
+      executed: false,
+      error:
+        "Supabase service_role REST key cannot run DDL (CREATE TABLE) directly without a Postgres connection string, Management API token, or SQL Editor execution.",
+    };
+  }
+
+  async inspectOpenAPIPaths(): Promise<string[]> {
+    if (!this.isConfigured()) return [];
+    try {
+      const resp = await this.req("GET", "");
+      if (!resp.ok) return [];
+      const spec = (await resp.json()) as { paths?: Record<string, unknown> };
+      return Object.keys(spec.paths ?? {});
+    } catch {
+      return [];
+    }
+  }
+
   async health(): Promise<boolean> {
     if (!this.isConfigured()) return false;
     try {
-      const resp = await this.req("GET", "brand?limit=1");
-      return resp.status < 400 || resp.status === 404;
+      const status = await this.checkSchemaStatus();
+      return status.allTablesReady;
     } catch {
       return false;
     }

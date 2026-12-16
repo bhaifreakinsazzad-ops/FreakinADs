@@ -39,6 +39,22 @@ import {
   vaultStore,
 } from "./src/ai.js";
 import { renderIndexHTML } from "./src/ui.js";
+import {
+  analyzeAdDocument,
+  chatAdStrategist,
+  extractHttpError,
+  isGeminiConfigured,
+  scoreAndDecideAd,
+  searchGroundedAdIntel,
+  semanticSearchAndMatch,
+  transcribeAdAudio,
+  type AnalyzeDocReq,
+  type DecideAdReq,
+  type GeminiChatReq,
+  type MarketResearchReq,
+  type SemanticSearchReq,
+  type TranscribeAudioReq,
+} from "./src/gemini.js";
 
 // ---------------------------------------------------------------------------
 // Config & Bootstrap
@@ -122,8 +138,12 @@ async function loadBrand(): Promise<void> {
         console.log(`brand: loaded persisted brand "${brand.name}" from Supabase`);
         return;
       }
+      // Brand table exists and returned 0 rows — seed DefaultBrand
+      await sb.saveBrand({ ...DefaultBrand });
+      console.log(`brand: seeded default brand "${DefaultBrand.name}" in Supabase`);
+      return;
     } catch {
-      // fallback
+      // fallback if table doesn't exist yet
     }
   }
   try {
@@ -204,7 +224,7 @@ async function buildBoard(liveProbes: boolean): Promise<PlatformBoard> {
 // ---------------------------------------------------------------------------
 
 const app = express();
-app.use(express.json({ limit: "10mb" }));
+app.use(express.json({ limit: "35mb" }));
 
 // CORS
 app.use((req: Request, res: Response, next: NextFunction) => {
@@ -313,6 +333,7 @@ async function handleStatus(_req: Request, res: Response): Promise<void> {
     supabaseConfigured: Boolean(sb && sb.isConfigured()),
     puterZeroLoginReady: true,
     puterSponsored: cfg.puterToken.trim() !== "",
+    geminiConfigured: isGeminiConfigured(),
   });
 }
 
@@ -334,6 +355,8 @@ const serveBrandLogo = (_req: Request, res: Response) => {
 app.get("/api/brand-logo", serveBrandLogo);
 app.get("/logo.jpg", serveBrandLogo);
 app.get("/og-image.jpg", serveBrandLogo);
+
+app.use("/client-assets", express.static(path.join(process.cwd(), "public", "assets")));
 
 // Zero-Login Puter.js v2 Hybrid AI, OCR, Landing Pages & Vault
 app.get("/api/ai/status", (_req, res) => {
@@ -482,6 +505,107 @@ app.post("/api/ai/ocr", async (req, res) => {
   res.json(resp);
 });
 
+// ---------------------------------------------------------------------------
+// Server-Side Gemini Intelligence Suite Routes
+// ---------------------------------------------------------------------------
+
+app.get("/api/gemini/status", (_req, res) => {
+  res.json({
+    configured: isGeminiConfigured(),
+    models: {
+      decision: "gemini-decision-1",
+      documents: "gemini-4-hydrogen",
+      embeddings: "gemini-embedding-2",
+      searchGrounding: "gemini-4-hydrogen",
+      chat: ["gemini-4-hydrogen", "gemini-3.5-flash-lite"],
+      transcribe: "gemini-3.5-transcribe",
+    },
+  });
+});
+
+app.post("/api/gemini/decide-ad", async (req, res) => {
+  try {
+    const out = await scoreAndDecideAd((req.body ?? {}) as DecideAdReq);
+    res.json({ ok: true, ...out });
+  } catch (err) {
+    const { status, message } = extractHttpError(err);
+    res.status(status).json({ error: message });
+  }
+});
+
+app.post("/api/gemini/analyze-doc", async (req, res) => {
+  try {
+    const out = await analyzeAdDocument((req.body ?? {}) as AnalyzeDocReq);
+    res.json({ ok: true, ...out });
+  } catch (err) {
+    const { status, message } = extractHttpError(err);
+    res.status(status).json({ error: message });
+  }
+});
+
+app.post("/api/gemini/semantic-search", async (req, res) => {
+  try {
+    const [campaigns] = await Promise.all([ghl.listCampaigns(locParam(req))]);
+    const catalog = orders.catalog();
+    const vaultItems = Array.from(vaultStore.values());
+    const out = await semanticSearchAndMatch(
+      (req.body ?? {}) as SemanticSearchReq,
+      campaigns,
+      catalog,
+      vaultItems
+    );
+    res.json({ ok: true, ...out });
+  } catch (err) {
+    const { status, message } = extractHttpError(err);
+    res.status(status).json({ error: message });
+  }
+});
+
+app.post("/api/gemini/market-research", async (req, res) => {
+  try {
+    const out = await searchGroundedAdIntel((req.body ?? {}) as MarketResearchReq);
+    res.json({ ok: true, ...out });
+  } catch (err) {
+    const { status, message } = extractHttpError(err);
+    res.status(status).json({ error: message });
+  }
+});
+
+app.post("/api/gemini/chat", async (req, res) => {
+  try {
+    const body = (req.body ?? {}) as GeminiChatReq;
+    let portfolioSummary = body.portfolioSummary || "";
+    if (!portfolioSummary) {
+      const camps = await ghl.listCampaigns(locParam(req));
+      const active = camps.filter((c) => c.status === "ACTIVE").length;
+      const spend = camps.reduce((a, c) => a + c.spend, 0);
+      const leads = camps.reduce((a, c) => a + c.leads, 0);
+      const pipe = camps.reduce((a, c) => a + c.pipelineValue, 0);
+      const roas = spend > 0 ? (pipe / spend).toFixed(2) : "0";
+      const top = [...camps].sort((a, b) => b.roi - a.roi)[0];
+      portfolioSummary =
+        `${camps.length} campaigns (${active} active), total spend $${spend.toFixed(0)}, ` +
+        `${leads} leads, $${pipe.toFixed(0)} pipeline (${roas}x ROAS)` +
+        (top ? `. Top campaign: "${top.name}" (${top.platform.toUpperCase()}, ${top.roi.toFixed(1)}x ROAS).` : ".");
+    }
+    const out = await chatAdStrategist({ ...body, portfolioSummary }, brand);
+    res.json({ ok: true, ...out });
+  } catch (err) {
+    const { status, message } = extractHttpError(err);
+    res.status(status).json({ error: message });
+  }
+});
+
+app.post("/api/gemini/transcribe", async (req, res) => {
+  try {
+    const out = await transcribeAdAudio((req.body ?? {}) as TranscribeAudioReq);
+    res.json({ ok: true, ...out });
+  } catch (err) {
+    const { status, message } = extractHttpError(err);
+    res.status(status).json({ error: message });
+  }
+});
+
 app.get("/api/lp", (_req, res) => {
   const list = Array.from(landingPages.values()).sort(
     (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
@@ -565,6 +689,34 @@ app.get("/api/adaccounts", async (req, res) => {
 app.get("/api/campaigns", async (req, res) => {
   try {
     res.json(await ghl.listCampaigns(locParam(req)));
+  } catch (err) {
+    res.status(502).json({ error: err instanceof Error ? err.message : String(err) });
+  }
+});
+
+app.get("/api/client/timeseries", async (req, res) => {
+  try {
+    const days = Number(req.query.days ?? 14) || 14;
+    const statusFilter = String(req.query.status ?? "ALL").toUpperCase();
+    const platformFilter = String(req.query.platform ?? "ALL").toLowerCase();
+    const q = String(req.query.q ?? "").trim().toLowerCase();
+    let list = await ghl.listCampaigns(locParam(req));
+    list = list.filter((c) => {
+      if (statusFilter !== "ALL" && String(c.status || "").toUpperCase() !== statusFilter) return false;
+      if (platformFilter !== "all" && String(c.platform || "").toLowerCase() !== platformFilter) return false;
+      if (q) {
+        const hay = [c.name, c.locationName, c.adAccountName, c.platform, c.objective, ...(c.tags || [])]
+          .join(" ")
+          .toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    res.json({
+      days,
+      campaignsCount: list.length,
+      series: ghl.buildCampaignTimeSeries(list, days),
+    });
   } catch (err) {
     res.status(502).json({ error: err instanceof Error ? err.message : String(err) });
   }
@@ -817,9 +969,75 @@ app.post("/api/ops/puter-token", opsGuard, (req, res) => {
   });
 });
 
+app.get("/api/ops/supabase/status", opsGuard, async (_req, res) => {
+  const schema = sb
+    ? await sb.checkSchemaStatus()
+    : {
+        configured: false,
+        url: cfg.supabaseUrl,
+        allTablesReady: false,
+        tables: [],
+      };
+  const openApiPaths = sb ? await sb.inspectOpenAPIPaths() : [];
+  const dbEnvKeys = Object.keys(process.env).filter((k) =>
+    /^(SUPABASE|POSTGRES|PG|DATABASE)/i.test(k)
+  );
+  res.json({
+    schema,
+    openApiPaths,
+    dbEnvKeys,
+  });
+});
+
+app.post("/api/ops/supabase/prepare", opsGuard, async (_req, res) => {
+  if (!sb || !sb.isConfigured()) {
+    res.status(400).json({ ok: false, error: "Supabase URL and key are not configured" });
+    return;
+  }
+
+  let schema = await sb.checkSchemaStatus();
+  let ddlResult: { executed: boolean; method?: string; error?: string } | undefined;
+
+  if (!schema.allTablesReady) {
+    ddlResult = await sb.tryExecuteSchemaSQL(DefaultSupabaseSchemaSQL);
+    if (ddlResult.executed) {
+      schema = await sb.checkSchemaStatus();
+    }
+  }
+
+  let brandSynced = false;
+  let syncedOrders = 0;
+  if (schema.allTablesReady) {
+    try {
+      await sb.saveBrand(brand);
+      brandSynced = true;
+    } catch {
+      // ignore
+    }
+    for (const o of orders.list()) {
+      try {
+        await sb.saveOrder(o);
+        syncedOrders++;
+      } catch {
+        // ignore
+      }
+    }
+    initLPAndVault(cfg.dataDir, sb);
+  }
+
+  res.json({
+    ok: schema.allTablesReady,
+    schema,
+    ddlResult,
+    brandSynced,
+    syncedOrders,
+    sqlEndpoint: "/api/supabase/schema.sql",
+  });
+});
+
 app.post("/api/ops/supabase", opsGuard, async (req, res) => {
   const body = (req.body ?? {}) as { url?: string; key?: string };
-  const url = (body.url ?? "").trim() || DefaultSupabaseURL;
+  const url = (body.url ?? "").trim() || (sb ? sb.getURL() : DefaultSupabaseURL);
   const key = (body.key ?? "").trim();
 
   if (!sb) {

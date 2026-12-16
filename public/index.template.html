@@ -28,14 +28,19 @@
   import * as MotionESM from "https://esm.sh/motion@11.11.13";
   window.Motion = window.Motion || MotionESM;
 </script>
+<!-- Recharts + React bundle for Client Dashboard performance visualizations -->
+<script type="module" src="/client-assets/client-charts.js"></script>
 <!-- Puter.js — authless hybrid cloud & AI for the client portal -->
 <script src="https://js.puter.com/v2/"></script>
 <style>
+@layer theme, base, components, utilities;
 :root{
   --primary:@@PRIMARY@@; --accent:@@ACCENT@@; --sidebar:@@SIDEBAR@@; --bg:@@BG@@; --surface:@@SURFACE@@; --text:@@TEXT@@; --muted:@@MUTED@@;
   --radius:14px; --shadow:0 8px 30px rgba(0,0,0,.35);
 }
-*{box-sizing:border-box;margin:0;padding:0}
+@layer base {
+  *{box-sizing:border-box;margin:0;padding:0}
+}
 body{font-family:'Inter','Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
 a{color:var(--accent)}
 #app{display:flex;min-height:100vh}
@@ -67,10 +72,12 @@ button.btn.small{padding:5px 10px;font-size:11.5px;border-radius:7px}
 /* Cards & grids */
 .grid{display:grid;gap:16px}
 .kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
-.card{background:var(--surface);border:1px solid rgba(255,255,255,.08);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
-.kpi .lbl{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:700}
-.kpi .val{font-size:26px;font-weight:800;margin-top:6px}
-.kpi .sub{font-size:11.5px;color:var(--muted);margin-top:3px}
+@layer components {
+  .card{background:var(--surface);border:1px solid rgba(255,255,255,.08);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+  .kpi .lbl{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:700}
+  .kpi .val{font-size:26px;font-weight:800;margin-top:6px}
+  .kpi .sub{font-size:11.5px;color:var(--muted);margin-top:3px}
+}
 .bar-wrap{height:6px;background:rgba(255,255,255,.08);border-radius:99px;margin-top:10px;overflow:hidden}
 .bar{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:99px;transition:width .5s}
 /* Tables */
@@ -285,6 +292,7 @@ body.webgl-off #bgWebGL {
 }
 
 /* Specular Cursor-Tracking Spotlight Cards */
+@layer components {
 .card {
   position: relative;
   background: linear-gradient(165deg, rgba(29, 37, 54, 0.88) 0%, rgba(21, 27, 40, 0.94) 100%);
@@ -334,6 +342,7 @@ body.webgl-off #bgWebGL {
   background: linear-gradient(135deg, #F8FAFC 25%, #7DD3FC 65%, #F472B6 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+}
 }
 
 /* Tactile Spring Buttons (Matched to Infinity-F Logo Gradient) */
@@ -628,7 +637,604 @@ button.btn.ghost:hover {
   }
 }
 
+/* ---------- Client Dashboard View (Tabular, Single-Elevation SaaS Layout) ---------- */
+.cd-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.cd-filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.seg-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: rgba(16, 21, 34, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 9px;
+}
+.seg-btn {
+  background: transparent;
+  color: var(--muted);
+  border: 0;
+  border-radius: 6px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.seg-btn:hover {
+  color: var(--text);
+}
+.seg-btn.active {
+  background: rgba(168, 85, 247, 0.22);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px rgba(168, 85, 247, 0.42);
+}
+.seg-btn:focus-visible,
+.cd-action-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.cd-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.cd-kpi-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.cd-split {
+  display: grid;
+  grid-template-columns: 1.35fr 0.65fr;
+  gap: 16px;
+  align-items: stretch;
+}
+.cd-head-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.cd-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+.cd-submeta {
+  font-size: 12px;
+  color: var(--muted);
+}
+.cd-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cd-table th {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  font-weight: 600;
+  padding: 8px 10px;
+}
+.cd-table td {
+  padding: 10px;
+  font-size: 12.5px;
+}
+.cd-camp-meta {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.cd-status-txt {
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.cd-status-txt.ACTIVE { color: #4ade80; }
+.cd-status-txt.PAUSED { color: #fbbf24; }
+.cd-status-txt.DRAFT { color: #94a3b8; }
+.cd-status-txt.COMPLETED { color: #93c5fd; }
+.cd-funnel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cd-funnel-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.cd-funnel-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.cd-divider {
+  border: 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+  margin: 14px 0;
+}
+.cd-acct-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+  font-size: 12.5px;
+}
+.cd-acct-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+@media (max-width: 1080px) {
+  .cd-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cd-split {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .cd-kpis {
+    grid-template-columns: 1fr;
+  }
+}
+.cb-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr;
+  gap: 18px;
+  align-items: start;
+}
+.cb-section {
+  padding-top: 12px;
+  margin-top: 12px;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+}
+.cb-sec-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+.cb-preview-card {
+  background: rgba(16, 21, 34, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 12px;
+  padding: 14px;
+  position: sticky;
+  top: 0;
+}
+.cb-metric-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.cb-metric-row:last-child {
+  border-bottom: 0;
+}
+.cb-preset-btn {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  color: var(--muted);
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cb-preset-btn:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+@media (max-width: 780px) {
+  .cb-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.roi-card {
+  margin-bottom: 18px;
+}
+.roi-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.18fr;
+  gap: 24px;
+  align-items: start;
+}
+.roi-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-right: 22px;
+  border-right: 1px solid rgba(148, 163, 184, 0.14);
+}
+.roi-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.roi-field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.roi-field-head label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+.roi-num-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 7px;
+  padding: 3px 8px;
+}
+.roi-num-wrap:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.18);
+}
+.roi-num-prefix, .roi-num-suffix {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+  user-select: none;
+}
+.roi-num-input {
+  width: 78px;
+  background: transparent;
+  border: 0;
+  padding: 2px 0;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+.roi-range {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  height: 5px;
+}
+.roi-presets {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.roi-preset-btn {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  color: var(--muted);
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.roi-preset-btn:hover, .roi-preset-btn.active {
+  color: var(--text);
+  border-color: var(--accent);
+  background: rgba(34, 211, 238, 0.1);
+}
+.roi-results {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.roi-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+@layer components {
+.roi-kpi {
+  padding: 12px 10px;
+  border-right: 1px solid rgba(148, 163, 184, 0.12);
+}
+.roi-kpi:first-child {
+  padding-left: 0;
+}
+.roi-kpi:last-child {
+  border-right: 0;
+  padding-right: 0;
+}
+.roi-kpi-lbl {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.roi-kpi-val {
+  margin-top: 4px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.roi-kpi-sub {
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+}
+.roi-sub-metrics {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  padding: 4px 0 12px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+.roi-sub-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.roi-sub-item span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.roi-sub-item b {
+  font-size: 13.5px;
+  color: var(--text);
+}
+.roi-pos {
+  color: #4ade80 !important;
+}
+.roi-neg {
+  color: #fb7185 !important;
+}
+.roi-warn {
+  color: #fbbf24 !important;
+}
+.roi-scenario-row-active td {
+  color: var(--text);
+  font-weight: 700;
+  background: rgba(34, 211, 238, 0.05);
+}
+@media (max-width: 980px) {
+  .roi-grid {
+    grid-template-columns: 1fr;
+  }
+  .roi-controls {
+    padding-right: 0;
+    padding-bottom: 18px;
+    border-right: 0;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  }
+  .roi-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @layer components {
+    .roi-kpi:nth-child(2) {
+      border-right: 0;
+    }
+    .roi-kpi:nth-child(1), .roi-kpi:nth-child(2) {
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+  }
+  .roi-sub-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .roi-kpis {
+    grid-template-columns: 1fr;
+  }
+  @layer components {
+    .roi-kpi {
+      border-right: 0;
+      padding-left: 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .roi-kpi:last-child {
+      border-bottom: 0;
+    }
+  }
+}
+.gi-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  margin-bottom: 18px;
+}
+.gi-tab {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  color: var(--muted);
+  border-radius: 8px;
+  padding: 8px 13px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: border-color .15s, color .15s, background .15s;
+}
+.gi-tab:hover {
+  color: var(--text);
+  border-color: rgba(148, 163, 184, 0.35);
+}
+.gi-tab.active {
+  color: #0b0f1c;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.gi-split {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 22px;
+  align-items: start;
+}
+.gi-chat-wrap {
+  display: flex;
+  flex-direction: column;
+  height: 520px;
+}
+.gi-chat-thread {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 4px;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+.gi-msg {
+  max-width: 86%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.gi-msg.user {
+  align-self: flex-end;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: var(--text);
+}
+.gi-msg.assistant {
+  align-self: flex-start;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  color: var(--text);
+}
+.gi-msg-meta {
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+.gi-sources {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11.5px;
+}
+.gi-sources a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.gi-sources a:hover {
+  text-decoration: underline;
+}
+.gi-prob-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+  font-variant-numeric: tabular-nums;
+}
+.gi-prob-row:last-child {
+  border-bottom: 0;
+}
+.gi-prob-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+.gi-prob-bar-bg {
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(148, 163, 184, 0.14);
+  overflow: hidden;
+}
+.gi-prob-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--accent);
+}
+.gi-match-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+.gi-match-row:last-child {
+  border-bottom: 0;
+}
+.gi-dropzone {
+  border: 1.5px dashed rgba(148, 163, 184, 0.28);
+  border-radius: 10px;
+  padding: 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.gi-dropzone:hover {
+  border-color: var(--accent);
+  background: rgba(34, 211, 238, 0.05);
+}
+.gi-error {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(251, 113, 133, 0.1);
+  border: 1px solid rgba(251, 113, 133, 0.3);
+  color: #fda4af;
+  font-size: 12.5px;
+}
+.gi-pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text);
+}
+@media (max-width: 980px) {
+  .gi-split {
+    grid-template-columns: 1fr;
+  }
+}
+
 </style>
+<link rel="stylesheet" href="/client-assets/tailwind.css">
 </head>
 <body>
 <div id="scrollProgressBar"></div>
@@ -646,6 +1252,8 @@ button.btn.ghost:hover {
     </div>
     <div style="font-size:9.5px;font-weight:800;letter-spacing:1.1px;color:var(--muted);padding:4px 12px 2px;text-transform:uppercase">Client Growth Suite</div>
     <button class="navbtn active" data-view="dashboard">📊 Dashboard</button>
+    <button class="navbtn" data-view="client-dashboard">📈 Client Dashboard</button>
+    <button class="navbtn" data-view="ai-intel">🧠 Ad Intelligence Hub</button>
     <button class="navbtn" data-view="aistudio">✨ AI Ad Studio <span class="pill" style="font-size:9px;padding:2px 6px;margin-left:auto;color:#4ade80;border-color:#22c55e44;background:#22c55e14">FREE AI</span></button>
     <button class="navbtn" data-view="orders">🛒 Order Desk</button>
     <button class="navbtn" data-view="campaigns">🚀 Campaigns</button>
@@ -683,20 +1291,106 @@ button.btn.ghost:hover {
   </div>
 </div>
 
-<!-- Campaign create modal -->
-<div class="modal-bg" id="campModal"><div class="modal">
-  <h3>➕ Launch New Campaign <span style="font-size:11px;color:var(--muted)">(Multi-Channel Ad Network)</span></h3>
-  <div class="frow"><label>Campaign name *</label><input id="c_name" placeholder="e.g. Summer Roof Specials — Search"></div>
-  <div class="f2">
-    <div class="frow"><label>Platform</label><select id="c_platform"><option value="google">Google Ads</option><option value="facebook">Meta (FB/IG)</option><option value="tiktok">TikTok</option><option value="linkedin">LinkedIn</option></select></div>
-    <div class="frow"><label>Objective</label><select id="c_obj"><option>Leads</option><option>Bookings</option><option>Purchase</option><option>Awareness</option></select></div>
+<!-- Campaign create & launch studio modal -->
+<div class="modal-bg" id="campModal"><div class="modal" style="width:min(860px,95vw)">
+  <div class="flexrow" style="margin-bottom:10px">
+    <h3 style="margin:0">🚀 Create &amp; Launch Ad Campaign</h3>
+    <div class="spacer"></div>
+    <button type="button" class="btn ghost small" onclick="closeModal('campModal')">✕ Close</button>
   </div>
-  <div class="f2">
-    <div class="frow"><label>Daily budget ($)</label><input id="c_budget" type="number" min="1" value="50"></div>
-    <div class="frow"><label>Start date</label><input id="c_start" type="date"></div>
+  <div class="hint" style="margin-bottom:14px">Configure campaign settings, budget &amp; schedule, and target audience before launching across your connected ad accounts.</div>
+  <div class="cb-grid">
+    <div>
+      <div class="cb-sec-title" style="margin-top:0">1. Campaign Details</div>
+      <div class="frow"><label>Campaign Name *</label><input id="c_name" placeholder="e.g. Emergency Dental Implants — Search &amp; Maps" oninput="updateCampPreview()"></div>
+      <div class="f2">
+        <div class="frow"><label>Client Sub-Account</label><select id="c_loc" onchange="syncCampAccountOptions();updateCampPreview()"></select></div>
+        <div class="frow"><label>Ad Channel *</label><select id="c_platform" onchange="syncCampAccountOptions();updateCampPreview()"><option value="google">Google Ads</option><option value="facebook">Meta (FB/IG)</option><option value="tiktok">TikTok Ads</option><option value="linkedin">LinkedIn B2B</option></select></div>
+      </div>
+      <div class="f2">
+        <div class="frow"><label>Campaign Objective</label><select id="c_obj" onchange="updateCampPreview()"><option>Leads</option><option>Bookings</option><option>Purchase</option><option>Traffic</option><option>Awareness</option></select></div>
+        <div class="frow"><label>Ad Account</label><select id="c_account" onchange="updateCampPreview()"></select></div>
+      </div>
+
+      <div class="cb-section">
+        <div class="cb-sec-title">2. Budget &amp; Schedule</div>
+        <div class="f2">
+          <div class="frow">
+            <label>Budget Type</label>
+            <select id="c_budget_type" onchange="updateCampPreview()">
+              <option value="DAILY" selected>Daily Budget ($ / day)</option>
+              <option value="LIFETIME">Lifetime Budget ($ total)</option>
+            </select>
+          </div>
+          <div class="frow">
+            <label>Budget Amount (USD) *</label>
+            <input id="c_budget" type="number" min="5" value="75" oninput="updateCampPreview()">
+          </div>
+        </div>
+        <div class="flexrow" style="margin:-4px 0 10px;gap:6px">
+          <span class="hint">Quick budget:</span>
+          <button type="button" class="cb-preset-btn" onclick="setCampBudgetPreset(25)">$25</button>
+          <button type="button" class="cb-preset-btn" onclick="setCampBudgetPreset(50)">$50</button>
+          <button type="button" class="cb-preset-btn" onclick="setCampBudgetPreset(100)">$100</button>
+          <button type="button" class="cb-preset-btn" onclick="setCampBudgetPreset(250)">$250</button>
+        </div>
+        <div class="f2">
+          <div class="frow"><label>Bid Strategy</label><select id="c_bid" onchange="updateCampPreview()"><option>Maximize Conversions</option><option>Target CPA</option><option>Maximize Clicks</option><option>Target ROAS</option></select></div>
+          <div class="frow"><label>Launch State</label><select id="c_launch_status" onchange="updateCampPreview()"><option value="ACTIVE" selected>Launch Active Immediately</option><option value="DRAFT">Save as Draft</option></select></div>
+        </div>
+        <div class="f2">
+          <div class="frow"><label>Start Date</label><input id="c_start" type="date" onchange="updateCampPreview()"></div>
+          <div class="frow"><label>End Date (optional)</label><input id="c_end" type="date" onchange="updateCampPreview()"></div>
+        </div>
+      </div>
+
+      <div class="cb-section">
+        <div class="cb-sec-title">3. Target Audience Settings</div>
+        <div class="f2">
+          <div class="frow"><label>Target Locations (Geo)</label><input id="c_geo_locs" value="Austin, TX; Dallas, TX" placeholder="e.g. Austin, TX; New York, NY" oninput="updateCampPreview()"></div>
+          <div class="frow"><label>Location Radius (Miles)</label><input id="c_radius" type="number" min="5" max="250" value="25" oninput="updateCampPreview()"></div>
+        </div>
+        <div class="f2">
+          <div class="frow">
+            <label>Age Range (Min – Max)</label>
+            <div class="flexrow" style="gap:8px;flex-wrap:nowrap">
+              <input id="c_age_min" type="number" min="18" max="65" value="24" oninput="updateCampPreview()" style="width:50%">
+              <span class="hint">to</span>
+              <input id="c_age_max" type="number" min="18" max="65" value="58" oninput="updateCampPreview()" style="width:50%">
+            </div>
+          </div>
+          <div class="frow"><label>Gender</label><select id="c_gender" onchange="updateCampPreview()"><option value="All">All Genders</option><option value="Female">Female</option><option value="Male">Male</option></select></div>
+        </div>
+        <div class="frow"><label>Interests, Keywords &amp; Behaviors (comma-separated)</label><input id="c_interests" value="High-Intent Buyers, Local Services" placeholder="e.g. Emergency Dental, Homeowners, MedSpa" oninput="updateCampPreview()"></div>
+        <div class="flexrow" style="margin:-4px 0 10px;gap:6px">
+          <span class="hint">Presets:</span>
+          <button type="button" class="cb-preset-btn" onclick="applyAudiencePreset('dental')">Dental &amp; Medical</button>
+          <button type="button" class="cb-preset-btn" onclick="applyAudiencePreset('home')">Homeowners &amp; Roofing</button>
+          <button type="button" class="cb-preset-btn" onclick="applyAudiencePreset('medspa')">MedSpa &amp; Beauty</button>
+          <button type="button" class="cb-preset-btn" onclick="applyAudiencePreset('b2b')">B2B Decision Makers</button>
+        </div>
+        <div class="f2">
+          <div class="frow"><label>Ad Placements</label><select id="c_placements" onchange="updateCampPreview()"><option value="Automatic (Advantage+)">Automatic (Advantage+)</option><option value="Search &amp; Local Maps">Search &amp; Local Maps</option><option value="Reels, Shorts &amp; Stories">Reels, Shorts &amp; Stories</option><option value="News Feed &amp; Display">News Feed &amp; Display</option></select></div>
+          <div class="frow"><label>Landing Page URL (optional)</label><input id="c_landing_url" placeholder="https://…" oninput="updateCampPreview()"></div>
+        </div>
+        <div class="frow"><label>Primary Ad Hook / Headline (optional)</label><input id="c_headline" placeholder="e.g. Same-Day Consultation + Free 3D Scan" oninput="updateCampPreview()"></div>
+      </div>
+    </div>
+
+    <div class="cb-preview-card">
+      <div class="cd-title" style="margin-bottom:4px">Estimated Reach &amp; Forecast</div>
+      <div class="cd-submeta" style="margin-bottom:12px">Real-time projections based on budget, channel &amp; audience</div>
+      <div id="c_forecast_box"></div>
+      <div id="c_decision_box" style="margin-top:10px"></div>
+      <div class="flexrow" style="margin-top:12px">
+        <button type="button" class="btn ghost small" id="c_score_btn" onclick="scoreCampModalDraft()" style="width:100%">Score Readiness (Decision AI)</button>
+      </div>
+      <div class="flexrow" style="margin-top:10px">
+        <button type="button" class="btn" style="flex:1" onclick="submitCampaign()">Launch Campaign</button>
+        <button type="button" class="btn ghost" onclick="closeModal('campModal')">Cancel</button>
+      </div>
+    </div>
   </div>
-  <div class="frow"><label>Ad account ID (optional)</label><input id="c_account" placeholder="act-…"></div>
-  <div class="flexrow" style="margin-top:8px"><button class="btn" onclick="submitCampaign()">Create Campaign</button><button class="btn ghost" onclick="closeModal('campModal')">Cancel</button></div>
 </div></div>
 
 <!-- Detail drawer modal -->
@@ -1006,10 +1700,12 @@ function locQ(){const el=$("locSel");const v=el?el.value:"";return v?("?location
 document.querySelectorAll(".navbtn").forEach(b=>b.onclick=()=>{VIEW=b.dataset.view;
   document.querySelectorAll(".navbtn").forEach(x=>x.classList.toggle("active",x===b));render();});
 
-function setViewTitle(){$("viewTitle").textContent={dashboard:"Executive Command Center",aistudio:"AI Ad Studio — Zero-Login Copy, Creative, Media & Funnel Hub",campaigns:"Multi-Channel Campaigns",accounts:"Connected Ad Accounts",snapshots:"Revenue Attribution Snapshots",platforms:"Platform Health — Google · Meta · TikTok · LinkedIn",orders:"Order Desk — Launch & Track Custom Campaigns",wallet:"FreakinWallet — BDT ↔ USD Ad Budget Hub",ops:"Agency Ops — Fulfillment & SLA Queue",branding:"White-Label Brand Studio"}[VIEW];}
+function setViewTitle(){$("viewTitle").textContent={dashboard:"Executive Command Center","client-dashboard":"Client Dashboard — Active Campaigns & Performance","ai-intel":"Ad Intelligence Hub — Strategy Chat, Scorer, Docs, Match & Audio",aistudio:"AI Ad Studio — Zero-Login Copy, Creative, Media & Funnel Hub",campaigns:"Multi-Channel Campaigns",accounts:"Connected Ad Accounts",snapshots:"Revenue Attribution Snapshots",platforms:"Platform Health — Google · Meta · TikTok · LinkedIn",orders:"Order Desk — Launch & Track Custom Campaigns",wallet:"FreakinWallet — BDT ↔ USD Ad Budget Hub",ops:"Agency Ops — Fulfillment & SLA Queue",branding:"White-Label Brand Studio"}[VIEW]||"Dashboard";}
 
 function render(){setViewTitle();const c=$("content");
   if(VIEW==="dashboard")c.innerHTML=dashHTML();
+  else if(VIEW==="client-dashboard"){c.innerHTML=clientDashHTML();drawClientDashCharts();}
+  else if(VIEW==="ai-intel"){aiIntelHTML();return;}
   else if(VIEW==="aistudio"){aiStudioHTML();return;}
   else if(VIEW==="campaigns")c.innerHTML=campsHTML();
   else if(VIEW==="accounts")c.innerHTML=accountsHTML();
@@ -1026,7 +1722,7 @@ function render(){setViewTitle();const c=$("content");
 function hasAnime(){return typeof window.anime==="function";}
 function animateIn(scope){
   if(!hasAnime())return;
-  const cards=(scope||document).querySelectorAll(".card,.kpi,.navbtn");
+  const cards=(scope||document).querySelectorAll(".card:not(.kpi),.navbtn");
   window.anime({targets:cards,opacity:[0,1],translateY:[16,0],scale:[.97,1],
     delay:window.anime.stagger(28,{start:40}),duration:520,easing:"easeOutExpo"});
 }
@@ -1080,11 +1776,11 @@ function dashHTML(){
   return `
   ${heroBlueprint}
   <div class="grid kpis">
-    ${kpi("Total Spend",fmt$(t.spend),"across "+CAMPS.length+" campaigns")}
-    ${kpi("Pipeline Value",fmt$(t.pipe),"GHL-attributed revenue")}
-    ${kpi("ROAS",roi.toFixed(2)+"×",roi>=5?"crushing it 🚀":"room to scale")}
-    ${kpi("Leads",fmtN(t.leads),fmtN(t.appt)+" appointments")}
-    ${kpi("CTR",ctr.toFixed(2)+"%","CPL "+fmt$(cpl))}
+    ${kpi("Total Spend",fmt$(t.spend),"across "+CAMPS.length+" campaigns",0)}
+    ${kpi("Pipeline Value",fmt$(t.pipe),"GHL-attributed revenue",1)}
+    ${kpi("ROAS",roi.toFixed(2)+"×",roi>=5?"crushing it 🚀":"room to scale",2)}
+    ${kpi("Leads",fmtN(t.leads),fmtN(t.appt)+" appointments",3)}
+    ${kpi("CTR",ctr.toFixed(2)+"%","CPL "+fmt$(cpl),4)}
   </div>
   <div class="grid" style="grid-template-columns:1.2fr .8fr">
     <div class="card"><h2 class="sec" style="margin-bottom:10px">Spend vs Pipeline by Client</h2><canvas id="chartBar" height="150"></canvas></div>
@@ -1094,7 +1790,10 @@ function dashHTML(){
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${clientRows||'<div class="empty">No clients yet.</div>'}</div>
   <div class="card"><h2 class="sec" style="margin-bottom:8px">Top Performers</h2><table><thead><tr><th>Campaign</th><th>Status</th><th>Spend</th><th>Leads</th><th>ROAS</th></tr></thead><tbody>${top}</tbody></table></div>`;
 }
-function kpi(l,v,s){return `<div class="card kpi"><div class="lbl">${l}</div><div class="val">${v}</div><div class="sub">${s}</div></div>`;}
+const METRIC_DELAY_CLS=["[animation-delay:0ms]","[animation-delay:75ms]","[animation-delay:150ms]","[animation-delay:225ms]","[animation-delay:300ms]"];
+const METRIC_CARD_TW="group relative overflow-hidden animate-metric-enter motion-reduce:animate-none transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-[1.015] hover:border-cyan-400/50 hover:bg-slate-800/80 hover:shadow-[0_14px_34px_-10px_rgba(34,211,238,0.28)] motion-reduce:transition-none motion-reduce:hover:transform-none";
+const METRIC_BAR_HTML=`<span aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 z-10 h-0.5 bg-gradient-to-r from-violet-500 via-cyan-400 to-sky-400 opacity-0 transition-opacity duration-300 group-hover:opacity-100"></span>`;
+function kpi(l,v,s,idx=0){const d=METRIC_DELAY_CLS[idx%METRIC_DELAY_CLS.length];return `<div class="card kpi ${METRIC_CARD_TW} ${d}">${METRIC_BAR_HTML}<div class="lbl transition-colors duration-300 group-hover:text-cyan-300">${l}</div><div class="val origin-left transition-transform duration-300 group-hover:scale-[1.02]">${v}</div><div class="sub">${s}</div></div>`;}
 
 function drawCharts(){
   const bc=$("chartBar"),pc=$("chartPie");if(!bc)return;
@@ -1149,6 +1848,730 @@ function pieChart(cv,labels,vals){
   x.fillText(fmt$(tot)+"/d",cx,cy+4);x.textAlign="start";
 }
 
+/* ---------- Client Dashboard (Active Campaigns & Performance Metrics) ---------- */
+let CD_STATUS="ACTIVE"; // ACTIVE | ALL | PAUSED
+let CD_PLATFORM="ALL";  // ALL | google | facebook | tiktok | linkedin
+let CD_SEARCH="";
+let CD_DAYS=14;         // 7 | 14 | 30 | 90
+const ROI_CALC_DEFAULTS={budget:1500,cpc:1.85,convRate:4.5,closeRate:35,dealValue:950};
+let ROI_CALC={...ROI_CALC_DEFAULTS};
+
+function getClientDashCampaigns(){
+  const q=CD_SEARCH.trim().toLowerCase();
+  return (CAMPS||[]).filter(c=>{
+    if(CD_STATUS!=="ALL"&&String(c.status||"").toUpperCase()!==CD_STATUS)return false;
+    if(CD_PLATFORM!=="ALL"&&String(c.platform||"").toLowerCase()!==CD_PLATFORM)return false;
+    if(q){
+      const hay=[c.name,c.locationName,c.adAccountName,c.platform,c.objective,...(c.tags||[])].join(" ").toLowerCase();
+      if(!hay.includes(q))return false;
+    }
+    return true;
+  });
+}
+
+function platformDisplayName(p){
+  return ({google:"Google Ads",facebook:"Meta (FB/IG)",tiktok:"TikTok Ads",linkedin:"LinkedIn B2B"})[String(p||"").toLowerCase()]||String(p||"Other");
+}
+
+function clientDashHTML(){
+  const selEl=$("locSel");
+  const curLoc=selEl?selEl.value:"";
+  const curLocObj=(LOCS||[]).find(l=>l.id===curLoc);
+  const clientLabel=curLocObj?curLocObj.name:"All Client Sub-Accounts";
+
+  const filtered=getClientDashCampaigns();
+  const activeCount=(CAMPS||[]).filter(c=>c.status==="ACTIVE").length;
+  const agg=filtered.reduce((a,c)=>{
+    a.spend+=Number(c.spend||0);
+    a.daily+=Number(c.dailyBudget||0);
+    a.imp+=Number(c.impressions||0);
+    a.clicks+=Number(c.clicks||0);
+    a.leads+=Number(c.leads||0);
+    a.appt+=Number(c.appointments||0);
+    a.pipe+=Number(c.pipelineValue||0);
+    return a;
+  },{spend:0,daily:0,imp:0,clicks:0,leads:0,appt:0,pipe:0});
+
+  const roas=agg.spend>0?(agg.pipe/agg.spend):0;
+  const ctr=agg.imp>0?(agg.clicks/agg.imp*100):0;
+  const cpc=agg.clicks>0?(agg.spend/agg.clicks):0;
+  const cpl=agg.leads>0?(agg.spend/agg.leads):0;
+  const leadRate=agg.clicks>0?(agg.leads/agg.clicks*100):0;
+  const bookRate=agg.leads>0?(agg.appt/agg.leads*100):0;
+
+  const clientOpts='<option value="">All Client Accounts</option>'+(LOCS||[]).map(l=>
+    `<option value="${esc(l.id)}" ${l.id===curLoc?'selected':''}>${esc(l.name)}</option>`
+  ).join("");
+
+  const statusSeg=[
+    {id:"ACTIVE",label:`Active (${activeCount})`},
+    {id:"ALL",label:`All (${(CAMPS||[]).length})`},
+    {id:"PAUSED",label:"Paused"}
+  ].map(s=>`<button type="button" class="seg-btn ${CD_STATUS===s.id?'active':''}" onclick="setClientDashStatus('${s.id}')">${esc(s.label)}</button>`).join("");
+
+  const platSeg=[
+    {id:"ALL",label:"All Channels"},
+    {id:"google",label:"Google"},
+    {id:"facebook",label:"Meta"},
+    {id:"tiktok",label:"TikTok"},
+    {id:"linkedin",label:"LinkedIn"}
+  ].map(p=>`<button type="button" class="seg-btn ${CD_PLATFORM===p.id?'active':''}" onclick="setClientDashPlatform('${p.id}')">${esc(p.label)}</button>`).join("");
+
+  // Channel summary aggregation
+  const byPlat={};
+  filtered.forEach(c=>{
+    const k=String(c.platform||"other").toLowerCase();
+    if(!byPlat[k])byPlat[k]={platform:k,count:0,daily:0,spend:0,imp:0,clicks:0,leads:0,pipe:0};
+    byPlat[k].count++;
+    byPlat[k].daily+=Number(c.dailyBudget||0);
+    byPlat[k].spend+=Number(c.spend||0);
+    byPlat[k].imp+=Number(c.impressions||0);
+    byPlat[k].clicks+=Number(c.clicks||0);
+    byPlat[k].leads+=Number(c.leads||0);
+    byPlat[k].pipe+=Number(c.pipelineValue||0);
+  });
+  const channelRows=Object.values(byPlat).sort((a,b)=>b.pipe-a.pipe).map(ch=>{
+    const chCtr=ch.imp>0?(ch.clicks/ch.imp*100):0;
+    const chCpl=ch.leads>0?(ch.spend/ch.leads):0;
+    const chRoas=ch.spend>0?(ch.pipe/ch.spend):0;
+    return `<tr>
+      <td><b>${esc(platformDisplayName(ch.platform))}</b></td>
+      <td class="cd-num">${ch.count}</td>
+      <td class="cd-num">${fmt$(ch.daily)}/d</td>
+      <td class="cd-num">${fmt$(ch.spend)}</td>
+      <td class="cd-num">${chCtr.toFixed(2)}%</td>
+      <td class="cd-num">${fmtN(ch.leads)}</td>
+      <td class="cd-num">${ch.leads?fmt$(chCpl):"—"}</td>
+      <td class="cd-num ${roiClass(chRoas)}">${chRoas.toFixed(1)}×</td>
+    </tr>`;
+  }).join("");
+
+  // Client accounts matching selected location
+  const matchingAccounts=curLocObj
+    ?(ACCOUNTS||[]).filter(a=>a.ownerLocation===curLocObj.name)
+    :(ACCOUNTS||[]);
+  const accountsListHTML=matchingAccounts.map(a=>`
+    <div class="cd-acct-row">
+      <div style="min-width:0">
+        <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(a.name)}</div>
+        <div class="cd-camp-meta">${esc(platformDisplayName(a.type))} · Daily cap ${fmt$(a.dailyBudget)}/d · Balance ${fmt$(a.balance)}</div>
+      </div>
+      <span class="cd-status-txt ${a.status==='CONNECTED'?'ACTIVE':'PAUSED'}">${a.status==='CONNECTED'?'Connected':'Needs Reauth'}</span>
+    </div>`).join("")||'<div class="hint">No ad accounts linked to this filter.</div>';
+
+  // Campaign rows
+  const campRows=filtered.map(c=>{
+    const cCtr=c.impressions>0?(c.clicks/c.impressions*100):0;
+    const cCpl=c.leads>0?(c.spend/c.leads):0;
+    const isActive=c.status==="ACTIVE";
+    const nextStatus=isActive?"PAUSED":"ACTIVE";
+    return `<tr style="cursor:pointer" onclick="openDetail('${esc(c.id)}')">
+      <td>
+        <b>${esc(c.name)}</b>
+        <div class="cd-camp-meta">${esc(c.locationName||"Client")} · ${esc(c.objective||"Leads")} · Started ${esc(c.startDate||"—")}</div>
+      </td>
+      <td>${esc(platformDisplayName(c.platform))}</td>
+      <td><span class="cd-status-txt ${esc(c.status)}">${esc(c.status)}</span></td>
+      <td class="cd-num">${fmt$(c.dailyBudget)}/d</td>
+      <td class="cd-num">${fmt$(c.spend)}</td>
+      <td class="cd-num">${fmtN(c.impressions)}</td>
+      <td class="cd-num">${fmtN(c.clicks)}</td>
+      <td class="cd-num">${cCtr.toFixed(2)}%</td>
+      <td class="cd-num">${fmtN(c.leads)}</td>
+      <td class="cd-num">${c.leads?fmt$(cCpl):"—"}</td>
+      <td class="cd-num">${fmt$(c.pipelineValue)}</td>
+      <td class="cd-num ${roiClass(c.roi)}">${Number(c.roi||0).toFixed(1)}×</td>
+      <td class="cd-num" onclick="event.stopPropagation()">
+        <button type="button" class="btn ghost small cd-action-btn" onclick="toggleClientCampaignStatus('${esc(c.id)}','${nextStatus}')">${isActive?'Pause':'Activate'}</button>
+      </td>
+    </tr>`;
+  }).join("");
+
+  const emptyStateHTML=`<tr><td colspan="13">
+    <div class="empty" style="padding:28px 16px">
+      <div style="font-weight:700;font-size:14px;color:var(--text);margin-bottom:6px">No campaigns match these filters</div>
+      <div class="hint" style="margin-bottom:14px">Adjust the status or channel filter above, switch client sub-accounts, or launch a new campaign.</div>
+      <div class="flexrow" style="justify-content:center">
+        <button type="button" class="btn ghost small" onclick="resetClientDashFilters()">Clear Filters</button>
+        <button type="button" class="btn small" onclick="openNewCamp()">Launch Campaign</button>
+      </div>
+    </div>
+  </td></tr>`;
+
+  return `
+  <div class="card">
+    <div class="cd-toolbar">
+      <div>
+        <div class="cd-title">${esc(clientLabel)}</div>
+        <div class="cd-submeta">${filtered.length} ${CD_STATUS==="ALL"?"total":CD_STATUS.toLowerCase()} campaigns · ${matchingAccounts.length} linked ad accounts · ${STATUS&&STATUS.connected?"Live GoHighLevel sync":"Demo portfolio metrics"}</div>
+      </div>
+      <div class="flexrow">
+        <select aria-label="Filter by client account" onchange="setClientDashLoc(this.value)">${clientOpts}</select>
+        <button type="button" class="btn ghost small cd-action-btn" onclick="exportClientDashCSV()">Export CSV</button>
+        <button type="button" class="btn ghost small cd-action-btn" onclick="openOrderModal('')">Request Managed Build</button>
+        <button type="button" class="btn small cd-action-btn" onclick="openNewCamp()">+ Create &amp; Launch Campaign</button>
+      </div>
+    </div>
+    <hr class="cd-divider">
+    <div class="cd-filters">
+      <div class="seg-group" role="group" aria-label="Campaign status filter">${statusSeg}</div>
+      <div class="seg-group" role="group" aria-label="Ad channel filter">${platSeg}</div>
+      <input id="cdSearchInput" type="search" value="${esc(CD_SEARCH)}" placeholder="Filter campaigns, tags, or account…" oninput="setClientDashSearch(this.value)" style="flex:1;min-width:210px">
+    </div>
+  </div>
+
+  <div class="cd-kpis">
+    <div class="card kpi ${METRIC_CARD_TW} [animation-delay:0ms]">
+      ${METRIC_BAR_HTML}
+      <div class="lbl transition-colors duration-300 group-hover:text-cyan-300">Campaigns &amp; Daily Cap</div>
+      <div class="val origin-left transition-transform duration-300 group-hover:scale-[1.02]">${filtered.length}</div>
+      <div class="cd-kpi-meta"><span>${fmt$(agg.daily)}/day budget</span><span>·</span><span>${activeCount} active total</span></div>
+    </div>
+    <div class="card kpi ${METRIC_CARD_TW} [animation-delay:75ms]">
+      ${METRIC_BAR_HTML}
+      <div class="lbl transition-colors duration-300 group-hover:text-cyan-300">Ad Spend &amp; Traffic</div>
+      <div class="val origin-left transition-transform duration-300 group-hover:scale-[1.02]">${fmt$(agg.spend)}</div>
+      <div class="cd-kpi-meta"><span>${fmtN(agg.clicks)} clicks</span><span>·</span><span>Avg CPC ${fmt$(cpc)}</span></div>
+    </div>
+    <div class="card kpi ${METRIC_CARD_TW} [animation-delay:150ms]">
+      ${METRIC_BAR_HTML}
+      <div class="lbl transition-colors duration-300 group-hover:text-cyan-300">Leads &amp; Bookings</div>
+      <div class="val origin-left transition-transform duration-300 group-hover:scale-[1.02]">${fmtN(agg.leads)}</div>
+      <div class="cd-kpi-meta"><span>${fmtN(agg.appt)} appointments</span><span>·</span><span>CPL ${agg.leads?fmt$(cpl):"—"}</span></div>
+    </div>
+    <div class="card kpi ${METRIC_CARD_TW} [animation-delay:225ms]">
+      ${METRIC_BAR_HTML}
+      <div class="lbl transition-colors duration-300 group-hover:text-cyan-300">Pipeline &amp; Blended ROAS</div>
+      <div class="val origin-left transition-transform duration-300 group-hover:scale-[1.02]">${fmt$(agg.pipe)}</div>
+      <div class="cd-kpi-meta"><span class="${roiClass(roas)}">${roas.toFixed(2)}× ROAS</span><span>·</span><span>CTR ${ctr.toFixed(2)}%</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="cd-head-row">
+      <div>
+        <div class="cd-title">Performance Over Time — Impressions, Clicks &amp; Conversions</div>
+        <div class="cd-submeta">Interactive Recharts timeline across your ${filtered.length} filtered campaigns (${CD_DAYS}-day window)</div>
+      </div>
+      <div class="seg-group" role="group" aria-label="Timeframe selector">
+        ${[7,14,30,90].map(d=>`<button type="button" class="seg-btn ${CD_DAYS===d?'active':''}" onclick="setClientDashDays(${d})">${d}D</button>`).join("")}
+      </div>
+    </div>
+    <div id="cdTimeSeriesChart" style="min-height:290px">
+      <div class="hint" style="padding:24px;text-align:center">Loading Recharts performance timeline…</div>
+    </div>
+  </div>
+
+  <div class="cd-split">
+    <div class="card">
+      <div class="cd-head-row">
+        <div>
+          <div class="cd-title">Spend vs. Attributed Pipeline</div>
+          <div class="cd-submeta">Recharts breakdown across filtered campaigns and channels</div>
+        </div>
+        <div class="cd-submeta">Blended ROAS ${roas.toFixed(2)}×</div>
+      </div>
+      <div id="cdSpendPipelineChart" style="min-height:220px;margin-bottom:14px"></div>
+      <div style="overflow:auto">
+        <table class="cd-table">
+          <thead>
+            <tr>
+              <th>Channel</th>
+              <th class="cd-num">Campaigns</th>
+              <th class="cd-num">Daily Cap</th>
+              <th class="cd-num">Spend</th>
+              <th class="cd-num">CTR</th>
+              <th class="cd-num">Leads</th>
+              <th class="cd-num">CPL</th>
+              <th class="cd-num">ROAS</th>
+            </tr>
+          </thead>
+          <tbody>${channelRows||'<tr><td colspan="8" class="empty">No channel metrics in current filter.</td></tr>'}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="cd-head-row">
+        <div>
+          <div class="cd-title">Conversion Funnel</div>
+          <div class="cd-submeta">Impression to booked appointment efficiency</div>
+        </div>
+      </div>
+      <div class="cd-funnel-list">
+        <div class="cd-funnel-row">
+          <div class="cd-funnel-top"><span>Impressions</span><b>${fmtN(agg.imp)}</b></div>
+          <div class="bar-wrap" style="margin-top:0"><div class="bar" style="width:${agg.imp?100:0}%"></div></div>
+        </div>
+        <div class="cd-funnel-row">
+          <div class="cd-funnel-top"><span>Link Clicks (${ctr.toFixed(2)}% CTR)</span><b>${fmtN(agg.clicks)}</b></div>
+          <div class="bar-wrap" style="margin-top:0"><div class="bar" style="width:${Math.min(100,Math.max(agg.clicks?6:0,ctr*8)).toFixed(1)}%"></div></div>
+        </div>
+        <div class="cd-funnel-row">
+          <div class="cd-funnel-top"><span>Qualified Leads (${leadRate.toFixed(2)}% Conv.)</span><b>${fmtN(agg.leads)}</b></div>
+          <div class="bar-wrap" style="margin-top:0"><div class="bar" style="width:${Math.min(100,Math.max(agg.leads?6:0,leadRate*4)).toFixed(1)}%"></div></div>
+        </div>
+        <div class="cd-funnel-row">
+          <div class="cd-funnel-top"><span>Booked Appointments (${bookRate.toFixed(1)}% Book Rate)</span><b>${fmtN(agg.appt)}</b></div>
+          <div class="bar-wrap" style="margin-top:0"><div class="bar" style="width:${Math.min(100,Math.max(agg.appt?6:0,bookRate)).toFixed(1)}%"></div></div>
+        </div>
+      </div>
+
+      <hr class="cd-divider">
+      <div class="cd-head-row" style="margin-bottom:6px">
+        <div class="cd-title" style="font-size:13.5px">Linked Ad Accounts</div>
+        <span class="cd-submeta">${matchingAccounts.length} accounts</span>
+      </div>
+      <div>${accountsListHTML}</div>
+    </div>
+  </div>
+
+  ${roiCalculatorCardHTML()}
+
+  <div class="card" style="overflow:auto">
+    <div class="cd-head-row">
+      <div>
+        <div class="cd-title">Ad Campaigns &amp; Live Metrics</div>
+        <div class="cd-submeta">Select any campaign row to inspect target audience settings, ad groups, and attribution</div>
+      </div>
+      <div class="cd-submeta">${filtered.length} shown</div>
+    </div>
+    <table class="cd-table" id="clientCampTable">
+      <thead>
+        <tr>
+          <th>Campaign</th>
+          <th>Channel</th>
+          <th>Status</th>
+          <th class="cd-num">Daily Budget</th>
+          <th class="cd-num">Spend</th>
+          <th class="cd-num">Impr.</th>
+          <th class="cd-num">Clicks</th>
+          <th class="cd-num">CTR</th>
+          <th class="cd-num">Leads</th>
+          <th class="cd-num">CPL</th>
+          <th class="cd-num">Pipeline</th>
+          <th class="cd-num">ROAS</th>
+          <th class="cd-num">Action</th>
+        </tr>
+      </thead>
+      <tbody>${campRows||emptyStateHTML}</tbody>
+    </table>
+  </div>`;
+}
+
+function buildLocalTimeSeries(campaigns,days){
+  const safeDays=Math.min(90,Math.max(7,Math.round(days||14)));
+  const t=campaigns.reduce((a,c)=>{
+    a.imp+=Number(c.impressions||0);a.clk+=Number(c.clicks||0);a.conv+=Number(c.leads||0);
+    a.sp+=Number(c.spend||0);a.pipe+=Number(c.pipelineValue||0);return a;
+  },{imp:0,clk:0,conv:0,sp:0,pipe:0});
+  const weights=[];
+  for(let i=0;i<safeDays;i++){
+    const w=0.85+0.22*Math.sin((i/safeDays)*Math.PI*2.5)+0.28*(i/Math.max(1,safeDays-1));
+    weights.push(Math.max(0.4,w));
+  }
+  const wSum=weights.reduce((s,w)=>s+w,0)||1;
+  const now=Date.now();
+  return weights.map((w,i)=>{
+    const dt=new Date(now-(safeDays-1-i)*86400000);
+    const f=w/wSum;
+    const impressions=Math.round(t.imp*f);
+    const clicks=Math.round(t.clk*f*(0.94+0.12*Math.cos(i*0.9)));
+    const conversions=Math.round(t.conv*f*(0.92+0.16*Math.sin(i*1.1)));
+    const spend=Number((t.sp*f).toFixed(2));
+    const pipeline=Number((t.pipe*f).toFixed(2));
+    return {
+      date:dt.toISOString().slice(0,10),
+      label:dt.toLocaleDateString("en-US",{month:"short",day:"numeric"}),
+      impressions,clicks,conversions,spend,pipeline,
+      ctr:impressions>0?Number((clicks/impressions*100).toFixed(2)):0,
+      cvr:clicks>0?Number((conversions/clicks*100).toFixed(2)):0
+    };
+  });
+}
+
+async function ensureFreakinCharts(){
+  if(window.FreakinCharts)return window.FreakinCharts;
+  try{
+    const mod=await import("/client-assets/client-charts.js");
+    if(mod&&mod.FreakinCharts)window.FreakinCharts=mod.FreakinCharts;
+  }catch(e){console.warn("Recharts bundle load warning:",e);}
+  return window.FreakinCharts||null;
+}
+
+async function drawClientDashCharts(){
+  const tsEl=$("cdTimeSeriesChart"),spEl=$("cdSpendPipelineChart");
+  if(!tsEl&&!spEl)return;
+  const filtered=getClientDashCampaigns();
+  const fc=await ensureFreakinCharts();
+  if(!fc){
+    if(tsEl)tsEl.innerHTML='<div class="empty">Chart engine unavailable — refresh page to retry.</div>';
+    return;
+  }
+  const barData=filtered.slice(0,7).map(c=>({
+    name:c.name||"Campaign",
+    spend:Number(c.spend||0),
+    pipeline:Number(c.pipelineValue||0),
+    conversions:Number(c.leads||0)
+  }));
+  if(spEl){
+    fc.renderSpendPipeline(spEl,{data:barData,primaryColor:BRAND.primaryColor,accentColor:BRAND.accentColor});
+  }
+  const localSeries=buildLocalTimeSeries(filtered,CD_DAYS);
+  if(tsEl){
+    fc.renderTimeSeries(tsEl,{data:localSeries,primaryColor:BRAND.primaryColor,accentColor:BRAND.accentColor});
+  }
+  try{
+    const locVal=($("locSel")&&$("locSel").value)||"";
+    const qs=new URLSearchParams({
+      days:String(CD_DAYS),
+      status:CD_STATUS,
+      platform:CD_PLATFORM,
+      q:CD_SEARCH
+    });
+    if(locVal)qs.set("location",locVal);
+    const resp=await api("/api/client/timeseries?"+qs.toString());
+    if(VIEW==="client-dashboard"&&$("cdTimeSeriesChart")&&resp&&Array.isArray(resp.series)){
+      fc.renderTimeSeries($("cdTimeSeriesChart"),{
+        data:resp.series,
+        primaryColor:BRAND.primaryColor,
+        accentColor:BRAND.accentColor
+      });
+    }
+  }catch(_){}
+}
+
+function setClientDashDays(d){CD_DAYS=Number(d)||14;render();}
+function setClientDashStatus(st){CD_STATUS=st;render();}
+function setClientDashPlatform(pl){CD_PLATFORM=pl;render();}
+function setClientDashSearch(q){
+  CD_SEARCH=q;
+  const selStart=$("cdSearchInput")?$("cdSearchInput").selectionStart:null;
+  render();
+  const inp=$("cdSearchInput");
+  if(inp){
+    inp.focus();
+    if(typeof selStart==="number")inp.setSelectionRange(selStart,selStart);
+  }
+}
+function setClientDashLoc(loc){
+  const sel=$("locSel");
+  if(sel){sel.value=loc;refreshAll();}
+}
+function resetClientDashFilters(){
+  CD_STATUS="ALL";CD_PLATFORM="ALL";CD_SEARCH="";
+  const sel=$("locSel");if(sel&&sel.value){sel.value="";refreshAll();return;}
+  render();
+}
+async function toggleClientCampaignStatus(id,nextStatus){
+  try{
+    await api("/api/campaigns/"+encodeURIComponent(id)+"/toggle",{method:"POST",body:JSON.stringify({status:nextStatus})});
+    toast("Campaign "+nextStatus.toLowerCase()+" ✔");
+    await refreshAll();
+  }catch(e){toast("Could not update campaign: "+e.message);}
+}
+function exportClientDashCSV(){
+  const rows=getClientDashCampaigns();
+  if(!rows.length)return toast("No campaigns in current filter to export");
+  const escCsv=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const header=["Campaign","Client","Channel","Status","Objective","Daily Budget (USD)","Spend (USD)","Impressions","Clicks","CTR (%)","Leads","CPL (USD)","Appointments","Pipeline Value (USD)","ROAS"];
+  const lines=[header.map(escCsv).join(",")];
+  rows.forEach(c=>{
+    const ctr=c.impressions>0?(c.clicks/c.impressions*100).toFixed(2):"0.00";
+    const cpl=c.leads>0?(c.spend/c.leads).toFixed(2):"0.00";
+    lines.push([c.name,c.locationName,platformDisplayName(c.platform),c.status,c.objective,c.dailyBudget,c.spend,c.impressions,c.clicks,ctr,c.leads,cpl,c.appointments||0,c.pipelineValue,c.roi].map(escCsv).join(","));
+  });
+  const blob=new Blob([lines.join("\n")],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="client-campaigns-report.csv";
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  toast("Exported "+rows.length+" campaigns to CSV");
+}
+
+function roiCalcMetrics(cfg){
+  const budget=Math.max(10,Number(cfg.budget)||0);
+  const cpc=Math.max(0.05,Number(cfg.cpc)||0.05);
+  const convRate=Math.min(100,Math.max(0.1,Number(cfg.convRate)||0.1));
+  const closeRate=Math.min(100,Math.max(1,Number(cfg.closeRate)||1));
+  const dealValue=Math.max(1,Number(cfg.dealValue)||1);
+  const clicks=budget/cpc;
+  const conversions=clicks*(convRate/100);
+  const closedDeals=conversions*(closeRate/100);
+  const revenue=closedDeals*dealValue;
+  const netProfit=revenue-budget;
+  const roas=budget>0?(revenue/budget):0;
+  const roiPct=budget>0?((netProfit/budget)*100):0;
+  const cpl=conversions>0?(budget/conversions):0;
+  const cpa=closedDeals>0?(budget/closedDeals):0;
+  const breakevenConvRate=(100*cpc)/((closeRate/100)*dealValue);
+  return {budget,cpc,convRate,closeRate,dealValue,clicks,conversions,closedDeals,revenue,netProfit,roas,roiPct,cpl,cpa,breakevenConvRate};
+}
+function roiCalcOutputHTML(cfg, animateEntry=false){
+  const m=roiCalcMetrics(cfg);
+  const bdtRev=Math.round(m.revenue*122);
+  const bdtSpend=Math.round(m.budget*122);
+  const isPositive=m.netProfit>=0;
+  const profitSign=isPositive?"+":"-";
+  const roiSign=m.roiPct>=0?"+":"";
+  const roasTone=m.roas>=3?"roi-pos":(m.roas>=1?"roi-warn":"roi-neg");
+  const roiHoverCls="group relative overflow-hidden rounded-lg px-3 py-3 transition-all duration-300 ease-out hover:-translate-y-1 hover:bg-slate-800/75 hover:shadow-[0_12px_28px_-10px_rgba(34,211,238,0.24)] motion-reduce:transition-none motion-reduce:hover:transform-none";
+  const roiAnimCls=animateEntry?" animate-metric-enter motion-reduce:animate-none":"";
+  const scenarios=[
+    {label:"Conservative (−25% Conv.)",mult:0.75,active:false},
+    {label:"Expected Target",mult:1,active:true},
+    {label:"Optimistic (+25% Conv.)",mult:1.25,active:false}
+  ].map(s=>{
+    const sc=roiCalcMetrics({...cfg,convRate:Math.min(100,Math.max(0.1,m.convRate*s.mult))});
+    const scProfitPositive=sc.netProfit>=0;
+    const scTone=sc.roas>=3?"roi-pos":(sc.roas>=1?"roi-warn":"roi-neg");
+    return `<tr class="${s.active?'roi-scenario-row-active':''}">
+      <td>${esc(s.label)}</td>
+      <td class="cd-num">${sc.convRate.toFixed(1)}%</td>
+      <td class="cd-num">${fmtN(Math.round(sc.conversions))}</td>
+      <td class="cd-num">${fmt$(Math.round(sc.revenue))}</td>
+      <td class="cd-num ${scProfitPositive?'roi-pos':'roi-neg'}">${scProfitPositive?'+':'-'}${fmt$(Math.abs(Math.round(sc.netProfit)))}</td>
+      <td class="cd-num ${scTone}">${sc.roas.toFixed(2)}×</td>
+    </tr>`;
+  }).join("");
+
+  return `
+    <div class="roi-kpis">
+      <div class="roi-kpi ${roiHoverCls}${roiAnimCls} [animation-delay:0ms]">
+        ${METRIC_BAR_HTML}
+        <div class="roi-kpi-lbl transition-colors duration-300 group-hover:text-cyan-300">Est. Gross Return</div>
+        <div class="roi-kpi-val origin-left transition-transform duration-300 group-hover:scale-[1.02]">${fmt$(Math.round(m.revenue))}</div>
+        <div class="roi-kpi-sub">৳${fmtN(bdtRev)} BDT</div>
+      </div>
+      <div class="roi-kpi ${roiHoverCls}${roiAnimCls} [animation-delay:75ms]">
+        ${METRIC_BAR_HTML}
+        <div class="roi-kpi-lbl transition-colors duration-300 group-hover:text-cyan-300">Projected ROAS</div>
+        <div class="roi-kpi-val ${roasTone} origin-left transition-transform duration-300 group-hover:scale-[1.02]">${m.roas.toFixed(2)}×</div>
+        <div class="roi-kpi-sub">On ${fmt$(Math.round(m.budget))} spend</div>
+      </div>
+      <div class="roi-kpi ${roiHoverCls}${roiAnimCls} [animation-delay:150ms]">
+        ${METRIC_BAR_HTML}
+        <div class="roi-kpi-lbl transition-colors duration-300 group-hover:text-cyan-300">Estimated Net ROI</div>
+        <div class="roi-kpi-val ${isPositive?'roi-pos':'roi-neg'} origin-left transition-transform duration-300 group-hover:scale-[1.02]">${roiSign}${Math.round(m.roiPct).toLocaleString()}%</div>
+        <div class="roi-kpi-sub">${isPositive?'Profitable return':'Below breakeven'}</div>
+      </div>
+      <div class="roi-kpi ${roiHoverCls}${roiAnimCls} [animation-delay:225ms]">
+        ${METRIC_BAR_HTML}
+        <div class="roi-kpi-lbl transition-colors duration-300 group-hover:text-cyan-300">Net Profit</div>
+        <div class="roi-kpi-val ${isPositive?'roi-pos':'roi-neg'} origin-left transition-transform duration-300 group-hover:scale-[1.02]">${profitSign}${fmt$(Math.abs(Math.round(m.netProfit)))}</div>
+        <div class="roi-kpi-sub">After ৳${fmtN(bdtSpend)} spend</div>
+      </div>
+    </div>
+
+    <div class="roi-sub-metrics">
+      <div class="roi-sub-item"><span>Est. Clicks</span><b>${fmtN(Math.round(m.clicks))}</b></div>
+      <div class="roi-sub-item"><span>Conversions (Leads)</span><b>${fmtN(Math.round(m.conversions))}</b></div>
+      <div class="roi-sub-item"><span>Closed Customers</span><b>${m.closedDeals>=10?fmtN(Math.round(m.closedDeals)):m.closedDeals.toFixed(1)}</b></div>
+      <div class="roi-sub-item"><span>Cost / Acquisition</span><b>${m.cpa>0?fmt$(Math.round(m.cpa)):'—'}</b></div>
+      <div class="roi-sub-item"><span>Breakeven Conv.</span><b>${m.breakevenConvRate.toFixed(2)}%</b></div>
+    </div>
+
+    <div style="overflow:auto">
+      <table class="cd-table" aria-label="ROI sensitivity scenarios">
+        <thead>
+          <tr>
+            <th>Sensitivity Scenario</th>
+            <th class="cd-num">Conv. Rate</th>
+            <th class="cd-num">Conversions</th>
+            <th class="cd-num">Est. Revenue</th>
+            <th class="cd-num">Net Profit</th>
+            <th class="cd-num">ROAS</th>
+          </tr>
+        </thead>
+        <tbody>${scenarios}</tbody>
+      </table>
+    </div>
+
+    <div class="flexrow" style="padding-top:4px">
+      <button type="button" class="btn small" onclick="launchFromRoiCalc()">Launch Campaign with ${fmt$(Math.round(m.budget))}/mo Budget</button>
+      <button type="button" class="btn ghost small" onclick="resetRoiCalc()">Reset Defaults</button>
+      <div class="spacer"></div>
+      <span class="cd-submeta">Cost/Lead: ${m.cpl>0?fmt$(m.cpl):'—'} · Daily run rate: ${fmt$(Math.round(m.budget/30))}/day</span>
+    </div>`;
+}
+function roiCalculatorCardHTML(){
+  const presets=[500,1500,3000,5000,10000].map(amt=>
+    `<button type="button" class="roi-preset-btn ${Number(ROI_CALC.budget)===amt?'active':''}" onclick="setRoiBudgetPreset(${amt})">${fmt$(amt)}</button>`
+  ).join("");
+  return `
+  <div class="card roi-card" id="roiCalculatorCard">
+    <div class="cd-head-row">
+      <div>
+        <div class="cd-title">Interactive ROI &amp; Return Calculator</div>
+        <div class="cd-submeta">Model expected conversions, net profit, and ROAS from ad budget, conversion rate, and customer value</div>
+      </div>
+      <button type="button" class="btn ghost small cd-action-btn" onclick="loadLiveRoiBenchmarks()">Use Live Account Benchmarks</button>
+    </div>
+
+    <div class="roi-grid">
+      <div class="roi-controls">
+        <div class="roi-field">
+          <div class="roi-field-head">
+            <label for="roi_budget_num">Monthly Ad Budget</label>
+            <div class="roi-num-wrap">
+              <span class="roi-num-prefix">$</span>
+              <input id="roi_budget_num" class="roi-num-input" type="number" min="100" max="50000" step="50" value="${ROI_CALC.budget}" oninput="updateRoiCalc('budget',this.value,'input')">
+            </div>
+          </div>
+          <input id="roi_budget_range" class="roi-range" type="range" min="100" max="25000" step="100" value="${Math.min(25000,ROI_CALC.budget)}" aria-label="Monthly ad budget slider" oninput="updateRoiCalc('budget',this.value,'range')">
+          <div class="roi-presets" id="roiBudgetPresets">${presets}</div>
+        </div>
+
+        <div class="roi-field">
+          <div class="roi-field-head">
+            <label for="roi_conv_num">Click Conversion Rate</label>
+            <div class="roi-num-wrap">
+              <input id="roi_conv_num" class="roi-num-input" type="number" min="0.1" max="50" step="0.1" value="${ROI_CALC.convRate}" oninput="updateRoiCalc('convRate',this.value,'input')">
+              <span class="roi-num-suffix">%</span>
+            </div>
+          </div>
+          <input id="roi_conv_range" class="roi-range" type="range" min="0.5" max="25" step="0.1" value="${Math.min(25,ROI_CALC.convRate)}" aria-label="Click conversion rate slider" oninput="updateRoiCalc('convRate',this.value,'range')">
+        </div>
+
+        <div class="roi-field">
+          <div class="roi-field-head">
+            <label for="roi_cpc_num">Average Cost Per Click (CPC)</label>
+            <div class="roi-num-wrap">
+              <span class="roi-num-prefix">$</span>
+              <input id="roi_cpc_num" class="roi-num-input" type="number" min="0.1" max="50" step="0.05" value="${ROI_CALC.cpc}" oninput="updateRoiCalc('cpc',this.value,'input')">
+            </div>
+          </div>
+          <input id="roi_cpc_range" class="roi-range" type="range" min="0.25" max="20" step="0.05" value="${Math.min(20,ROI_CALC.cpc)}" aria-label="Average CPC slider" oninput="updateRoiCalc('cpc',this.value,'range')">
+        </div>
+
+        <div class="roi-field">
+          <div class="roi-field-head">
+            <label for="roi_close_num">Lead-to-Close Rate</label>
+            <div class="roi-num-wrap">
+              <input id="roi_close_num" class="roi-num-input" type="number" min="1" max="100" step="1" value="${ROI_CALC.closeRate}" oninput="updateRoiCalc('closeRate',this.value,'input')">
+              <span class="roi-num-suffix">%</span>
+            </div>
+          </div>
+          <input id="roi_close_range" class="roi-range" type="range" min="5" max="100" step="1" value="${ROI_CALC.closeRate}" aria-label="Lead to close rate slider" oninput="updateRoiCalc('closeRate',this.value,'range')">
+        </div>
+
+        <div class="roi-field">
+          <div class="roi-field-head">
+            <label for="roi_deal_num">Avg. Customer / Deal Value</label>
+            <div class="roi-num-wrap">
+              <span class="roi-num-prefix">$</span>
+              <input id="roi_deal_num" class="roi-num-input" type="number" min="10" max="50000" step="25" value="${ROI_CALC.dealValue}" oninput="updateRoiCalc('dealValue',this.value,'input')">
+            </div>
+          </div>
+          <input id="roi_deal_range" class="roi-range" type="range" min="50" max="10000" step="50" value="${Math.min(10000,ROI_CALC.dealValue)}" aria-label="Average customer value slider" oninput="updateRoiCalc('dealValue',this.value,'range')">
+        </div>
+      </div>
+
+      <div class="roi-results" id="roiCalcOutput">${roiCalcOutputHTML(ROI_CALC, true)}</div>
+    </div>
+  </div>`;
+}
+function syncRoiControlElements(){
+  const pairs=[
+    ["budget","roi_budget_num","roi_budget_range",25000],
+    ["convRate","roi_conv_num","roi_conv_range",25],
+    ["cpc","roi_cpc_num","roi_cpc_range",20],
+    ["closeRate","roi_close_num","roi_close_range",100],
+    ["dealValue","roi_deal_num","roi_deal_range",10000]
+  ];
+  pairs.forEach(([key,numId,rngId,rngMax])=>{
+    const numEl=$(numId),rngEl=$(rngId);
+    if(numEl&&document.activeElement!==numEl)numEl.value=String(ROI_CALC[key]);
+    if(rngEl&&document.activeElement!==rngEl)rngEl.value=String(Math.min(rngMax,ROI_CALC[key]));
+  });
+  const presetsWrap=$("roiBudgetPresets");
+  if(presetsWrap){
+    presetsWrap.querySelectorAll(".roi-preset-btn").forEach(btn=>{
+      const amt=Number(btn.textContent.replace(/[^0-9.]/g,""));
+      btn.classList.toggle("active",amt===Number(ROI_CALC.budget));
+    });
+  }
+}
+function updateRoiCalc(field,val,source){
+  const n=Number(val);
+  if(!Number.isFinite(n))return;
+  if(field==="budget")ROI_CALC.budget=Math.max(10,Math.min(500000,n));
+  else if(field==="cpc")ROI_CALC.cpc=Math.max(0.05,Math.min(200,n));
+  else if(field==="convRate")ROI_CALC.convRate=Math.max(0.1,Math.min(100,n));
+  else if(field==="closeRate")ROI_CALC.closeRate=Math.max(1,Math.min(100,n));
+  else if(field==="dealValue")ROI_CALC.dealValue=Math.max(1,Math.min(250000,n));
+
+  const map={
+    budget:["roi_budget_num","roi_budget_range",25000],
+    convRate:["roi_conv_num","roi_conv_range",25],
+    cpc:["roi_cpc_num","roi_cpc_range",20],
+    closeRate:["roi_close_num","roi_close_range",100],
+    dealValue:["roi_deal_num","roi_deal_range",10000]
+  };
+  const cfg=map[field];
+  if(cfg){
+    const numEl=$(cfg[0]),rngEl=$(cfg[1]);
+    if(source==="range"&&numEl)numEl.value=String(ROI_CALC[field]);
+    if(source==="input"&&rngEl)rngEl.value=String(Math.min(cfg[2],ROI_CALC[field]));
+  }
+  const presetsWrap=$("roiBudgetPresets");
+  if(presetsWrap&&field==="budget"){
+    presetsWrap.querySelectorAll(".roi-preset-btn").forEach(btn=>{
+      const amt=Number(btn.textContent.replace(/[^0-9.]/g,""));
+      btn.classList.toggle("active",amt===Number(ROI_CALC.budget));
+    });
+  }
+  const out=$("roiCalcOutput");
+  if(out)out.innerHTML=roiCalcOutputHTML(ROI_CALC);
+}
+function setRoiBudgetPreset(amt){
+  ROI_CALC.budget=amt;
+  syncRoiControlElements();
+  const out=$("roiCalcOutput");
+  if(out)out.innerHTML=roiCalcOutputHTML(ROI_CALC);
+}
+function loadLiveRoiBenchmarks(){
+  const filtered=getClientDashCampaigns();
+  const src=filtered.length?filtered:(CAMPS||[]);
+  const t=src.reduce((a,c)=>{
+    a.spend+=Number(c.spend||0);
+    a.clicks+=Number(c.clicks||0);
+    a.leads+=Number(c.leads||0);
+    a.appt+=Number(c.appointments||0);
+    a.pipe+=Number(c.pipelineValue||0);
+    a.daily+=Number(c.dailyBudget||0);
+    return a;
+  },{spend:0,clicks:0,leads:0,appt:0,pipe:0,daily:0});
+  if(t.clicks<=0||t.spend<=0){
+    toast("No active click/spend metrics in current filter — using defaults");
+    return;
+  }
+  if(t.daily>0)ROI_CALC.budget=Math.max(100,Math.min(50000,Math.round(t.daily*30/50)*50));
+  ROI_CALC.cpc=Number(Math.max(0.1,Math.min(50,t.spend/t.clicks)).toFixed(2));
+  if(t.leads>0)ROI_CALC.convRate=Number(Math.max(0.5,Math.min(50,(t.leads/t.clicks)*100)).toFixed(1));
+  if(t.leads>0&&t.appt>0)ROI_CALC.closeRate=Math.max(5,Math.min(100,Math.round((t.appt/t.leads)*100)));
+  const denom=t.appt>0?t.appt:t.leads;
+  if(denom>0&&t.pipe>0)ROI_CALC.dealValue=Math.max(50,Math.min(50000,Math.round(t.pipe/denom)));
+  syncRoiControlElements();
+  const out=$("roiCalcOutput");
+  if(out)out.innerHTML=roiCalcOutputHTML(ROI_CALC);
+  toast("Loaded live benchmarks from "+src.length+" campaign(s)");
+}
+function resetRoiCalc(){
+  ROI_CALC={...ROI_CALC_DEFAULTS};
+  syncRoiControlElements();
+  const out=$("roiCalcOutput");
+  if(out)out.innerHTML=roiCalcOutputHTML(ROI_CALC);
+}
+function launchFromRoiCalc(){
+  openNewCamp();
+  const daily=Math.max(10,Math.round(Number(ROI_CALC.budget||1500)/30));
+  if($("c_budget_type"))$("c_budget_type").value="DAILY";
+  if($("c_budget"))$("c_budget").value=String(daily);
+  updateCampPreview();
+}
+
 /* ---------- Campaigns ---------- */
 function campsHTML(){
   const rows=CAMPS.map(c=>`<tr style="cursor:pointer" onclick="openDetail('${esc(c.id)}')">
@@ -1165,24 +2588,160 @@ function campsHTML(){
   <div class="card" style="overflow:auto"><table id="campTable"><thead><tr><th>Campaign</th><th>Platform</th><th>Status</th><th>Budget</th><th>Spend</th><th>Impr.</th><th>Clicks</th><th>Leads</th><th>ROAS</th><th>Tags</th></tr></thead><tbody>${rows||'<tr><td colspan=10 class="empty">No campaigns found.</td></tr>'}</tbody></table></div>`;
 }
 function filterCamps(q){q=q.toLowerCase();document.querySelectorAll("#campTable tbody tr").forEach(tr=>{tr.style.display=tr.textContent.toLowerCase().includes(q)?"":"none";});}
-function openNewCamp(){$("c_start").value=new Date().toISOString().slice(0,10);openModal("campModal");}
+function openNewCamp(){
+  $("c_start").value=new Date().toISOString().slice(0,10);
+  const locSel=$("c_loc");
+  if(locSel){
+    const curTopLoc=($("locSel")&&$("locSel").value)||"";
+    locSel.innerHTML=(LOCS||[]).map(l=>`<option value="${esc(l.id)}" ${l.id===curTopLoc?'selected':''}>${esc(l.name)}</option>`).join("")||'<option value="loc-demo-1">Primary Client Account</option>';
+  }
+  syncCampAccountOptions();
+  if($("c_decision_box"))$("c_decision_box").innerHTML="";
+  updateCampPreview();
+  openModal("campModal");
+}
+function syncCampAccountOptions(){
+  const acctSel=$("c_account");if(!acctSel)return;
+  const locId=($("c_loc")&&$("c_loc").value)||"";
+  const locObj=(LOCS||[]).find(l=>l.id===locId);
+  const plat=($("c_platform")&&$("c_platform").value)||"google";
+  let list=(ACCOUNTS||[]).filter(a=>(!locObj||a.ownerLocation===locObj.name)&&a.type===plat);
+  if(!list.length)list=(ACCOUNTS||[]).filter(a=>a.type===plat);
+  if(!list.length)list=ACCOUNTS||[];
+  acctSel.innerHTML=list.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("")+'<option value="">Auto-assign account</option>';
+}
+function setCampBudgetPreset(amt){
+  const el=$("c_budget");if(el){el.value=String(amt);updateCampPreview();}
+}
+function applyAudiencePreset(key){
+  const map={
+    dental:{geo:"Austin, TX; Round Rock, TX",rad:20,min:25,max:62,gender:"All",ints:"Dental Implants, Cosmetic Dentistry, Emergency Dentist"},
+    home:{geo:"Dallas, TX; Fort Worth, TX",rad:35,min:28,max:65,gender:"All",ints:"Homeowners, Roof Repair, Storm Restoration, Home Equity"},
+    medspa:{geo:"Miami, FL; Coral Gables, FL",rad:15,min:23,max:54,gender:"Female",ints:"MedSpa, Skincare, HydraFacial, Aesthetics"},
+    b2b:{geo:"New York, NY; Chicago, IL; San Francisco, CA",rad:50,min:28,max:60,gender:"All",ints:"Founders, VP Marketing, SaaS Decision Makers, B2B Growth"}
+  };
+  const p=map[key];if(!p)return;
+  if($("c_geo_locs"))$("c_geo_locs").value=p.geo;
+  if($("c_radius"))$("c_radius").value=String(p.rad);
+  if($("c_age_min"))$("c_age_min").value=String(p.min);
+  if($("c_age_max"))$("c_age_max").value=String(p.max);
+  if($("c_gender"))$("c_gender").value=p.gender;
+  if($("c_interests"))$("c_interests").value=p.ints;
+  updateCampPreview();
+}
+function updateCampPreview(){
+  const box=$("c_forecast_box");if(!box)return;
+  const plat=($("c_platform")&&$("c_platform").value)||"google";
+  const bType=($("c_budget_type")&&$("c_budget_type").value)||"DAILY";
+  const amt=Math.max(5,Number(($("c_budget")&&$("c_budget").value)||75));
+  const daily=bType==="DAILY"?amt:amt/30;
+  const monthly=bType==="DAILY"?amt*30:amt;
+  const bdt=Math.round(monthly*122);
+  const ageMin=Math.max(18,Number(($("c_age_min")&&$("c_age_min").value)||24));
+  const ageMax=Math.max(ageMin,Number(($("c_age_max")&&$("c_age_max").value)||58));
+  const gender=($("c_gender")&&$("c_gender").value)||"All";
+  const geo=($("c_geo_locs")&&$("c_geo_locs").value)||"United States";
+  const rad=Number(($("c_radius")&&$("c_radius").value)||25);
+  const ints=(($("c_interests")&&$("c_interests").value)||"").split(",").map(s=>s.trim()).filter(Boolean);
+  const plc=($("c_placements")&&$("c_placements").value)||"Automatic (Advantage+)";
+  const cpm=({google:14,facebook:9.5,tiktok:6.2,linkedin:26})[plat]||11;
+  const ctr=({google:2.9,facebook:1.85,tiktok:1.4,linkedin:1.1})[plat]||1.8;
+  const cvr=({google:6.4,facebook:4.2,tiktok:3.1,linkedin:4.8})[plat]||4.2;
+  const estImp=Math.round((monthly/cpm)*1000);
+  const estClicks=Math.round(estImp*(ctr/100));
+  const estConv=Math.max(1,Math.round(estClicks*(cvr/100)));
+  const ageSpan=Math.max(5,ageMax-ageMin);
+  const geoCount=Math.max(1,geo.split(/[;,]+/).filter(s=>s.trim()).length);
+  const estReach=Math.round((ageSpan*14500+rad*1800)*geoCount*(gender==="All"?1:0.54)*(ints.length?Math.max(0.35,1-ints.length*0.08):1));
+  const launchMode=($("c_launch_status")&&$("c_launch_status").value)||"ACTIVE";
+
+  box.innerHTML=`
+    <div class="cb-metric-row"><span>Channel</span><b>${esc(platformDisplayName(plat))}</b></div>
+    <div class="cb-metric-row"><span>Daily Run Rate</span><b>${fmt$(daily)}/day</b></div>
+    <div class="cb-metric-row"><span>30-Day Spend Est.</span><b>${fmt$(monthly)} <span class="cd-submeta">(৳${fmtN(bdt)})</span></b></div>
+    <div class="cb-metric-row"><span>Est. Audience Size</span><b>${fmtN(estReach)} people</b></div>
+    <div class="cb-metric-row"><span>Projected Impressions / mo</span><b>${fmtN(estImp)}</b></div>
+    <div class="cb-metric-row"><span>Projected Clicks / mo</span><b>${fmtN(estClicks)} (${ctr}%)</b></div>
+    <div class="cb-metric-row"><span>Projected Conversions / mo</span><b style="color:#4ade80">${fmtN(estConv)} leads</b></div>
+    <div class="cb-metric-row"><span>Launch Status</span><b class="cd-status-txt ${launchMode}">${launchMode}</b></div>
+    <hr class="cd-divider">
+    <div style="font-size:11.5px;color:var(--muted);line-height:1.5">
+      <b style="color:var(--text)">Target Audience Summary:</b><br>
+      ${esc(geo)} (+${rad} mi) · Ages ${ageMin}–${ageMax} · ${esc(gender)}<br>
+      Placements: ${esc(plc)}<br>
+      ${ints.length?'Interests: '+esc(ints.join(', ')):''}
+    </div>`;
+}
 async function submitCampaign(){
   const name=($("c_name").value||"").trim();
   if(!name){toast("Please enter a campaign name first.");shake($("campModal").querySelector(".modal"));$("c_name").focus();return;}
-  const body={name,platform:$("c_platform").value,objective:$("c_obj").value,dailyBudget:Number($("c_budget").value)||50,startDate:$("c_start").value,adAccountId:$("c_account").value,status:"DRAFT"};
-  try{await api("/api/campaigns"+locQ(),{method:"POST",body:JSON.stringify(body)});closeModal("campModal");$("c_name").value="";toast("Campaign launched ✔");refreshAll();}
-  catch(e){toast("Error: "+e.message);}}
+  const bType=($("c_budget_type")&&$("c_budget_type").value)||"DAILY";
+  const amt=Math.max(5,Number($("c_budget").value)||50);
+  const dailyBudget=bType==="DAILY"?amt:Math.round(amt/30);
+  const lifetimeBudget=bType==="LIFETIME"?amt:0;
+  const locId=($("c_loc")&&$("c_loc").value)||(($("locSel")&&$("locSel").value)||"");
+  const locObj=(LOCS||[]).find(l=>l.id===locId);
+  const geoLocs=(($("c_geo_locs")&&$("c_geo_locs").value)||"United States").split(/[;,]+/).map(s=>s.trim()).filter(Boolean);
+  const interests=(($("c_interests")&&$("c_interests").value)||"").split(",").map(s=>s.trim()).filter(Boolean);
+  const placements=[($("c_placements")&&$("c_placements").value)||"Automatic (Advantage+)"];
+  const ageMin=Math.max(18,Number(($("c_age_min")&&$("c_age_min").value)||24));
+  const ageMax=Math.max(ageMin,Number(($("c_age_max")&&$("c_age_max").value)||58));
+  const launchStatus=($("c_launch_status")&&$("c_launch_status").value)||"ACTIVE";
+
+  const body={
+    name,
+    locationId:locId,
+    locationName:locObj?locObj.name:undefined,
+    platform:$("c_platform").value,
+    objective:$("c_obj").value,
+    budgetType:bType,
+    dailyBudget,
+    lifetimeBudget,
+    bidStrategy:($("c_bid")&&$("c_bid").value)||"Maximize Conversions",
+    startDate:$("c_start").value,
+    endDate:($("c_end")&&$("c_end").value)||"",
+    adAccountId:$("c_account").value,
+    status:launchStatus,
+    headline:($("c_headline")&&$("c_headline").value)||"",
+    landingUrl:($("c_landing_url")&&$("c_landing_url").value)||"",
+    tags:interests.slice(0,3),
+    targetAudience:{
+      locations:geoLocs.length?geoLocs:["United States"],
+      radiusMiles:Number(($("c_radius")&&$("c_radius").value)||25),
+      ageMin,
+      ageMax,
+      gender:($("c_gender")&&$("c_gender").value)||"All",
+      interests,
+      placements
+    }
+  };
+  try{
+    await api("/api/campaigns"+(locId?"?location="+encodeURIComponent(locId):locQ()),{method:"POST",body:JSON.stringify(body)});
+    closeModal("campModal");
+    $("c_name").value="";
+    toast(launchStatus==="ACTIVE"?"Campaign launched & active ✔":"Campaign saved as draft ✔");
+    if(VIEW==="client-dashboard"&&launchStatus==="DRAFT")CD_STATUS="ALL";
+    await refreshAll();
+  }catch(e){toast("Error: "+e.message);}
+}
 
 async function openDetail(id){CUR=id;const c=CAMPS.find(x=>x.id===id);if(!c)return;
   $("d_title").textContent=c.name;
   let groups=[];try{groups=await api("/api/adgroups?campaignId="+encodeURIComponent(id));}catch(e){}
+  const ta=c.targetAudience;
+  const audienceHTML=ta?`<div style="background:rgba(16,21,34,.65);border:1px solid rgba(148,163,184,.14);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12px;line-height:1.55">
+    <b>Target Audience:</b> ${esc((ta.locations||[]).join(", "))}${ta.radiusMiles?` (+${ta.radiusMiles} mi)`:""} · Ages ${ta.ageMin}–${ta.ageMax} · ${esc(ta.gender||"All")}<br>
+    ${ta.interests&&ta.interests.length?`<b>Interests:</b> ${esc(ta.interests.join(", "))} · `:""}<b>Placements:</b> ${esc((ta.placements||["Automatic"]).join(", "))}
+    ${c.bidStrategy?`<br><b>Bid Strategy:</b> ${esc(c.bidStrategy)}`:""}${c.headline?` · <b>Hook:</b> ${esc(c.headline)}`:""}
+  </div>`:"";
   $("d_body").innerHTML=`
    <div class="grid kpis" style="grid-template-columns:repeat(3,1fr);margin-bottom:14px">
-     ${kpi("Status",`<span class="badge ${c.status}">${c.status}</span>`,"")}
-     ${kpi("ROAS",c.roi.toFixed(1)+"×","pipeline "+fmt$(c.pipelineValue))}
-     ${kpi("Spend",fmt$(c.spend),fmt$(c.dailyBudget)+"/day")}
+     ${kpi("Status",`<span class="badge ${c.status}">${c.status}</span>`,"",0)}
+     ${kpi("ROAS",Number(c.roi||0).toFixed(1)+"×","pipeline "+fmt$(c.pipelineValue),1)}
+     ${kpi("Spend",fmt$(c.spend),fmt$(c.dailyBudget)+"/day",2)}
    </div>
-   <div class="hint" style="margin-bottom:12px"><b>Objective:</b> ${esc(c.objective)} · <b>Account:</b> ${esc(c.adAccountName)} · <b>Client:</b> ${esc(c.locationName)} · <b>Started:</b> ${esc(c.startDate)}</div>
+   <div class="hint" style="margin-bottom:10px"><b>Objective:</b> ${esc(c.objective)} · <b>Account:</b> ${esc(c.adAccountName)} · <b>Client:</b> ${esc(c.locationName)} · <b>Started:</b> ${esc(c.startDate)}</div>
+   ${audienceHTML}
    <h2 class="sec" style="margin-bottom:8px">Ad Groups</h2>
    <table><thead><tr><th>Group</th><th>Status</th><th>Targeting</th><th>Spend</th><th>Results</th></tr></thead><tbody>
    ${groups.map(g=>`<tr><td><b>${esc(g.name)}</b></td><td><span class="badge ${g.status}">${g.status}</span></td><td style="font-size:11.5px">${esc(g.targeting)}</td><td>${fmt$(g.spend)}</td><td>${fmtN(g.results)}</td></tr>`).join("")||'<tr><td colspan=5 class="empty">No ad groups.</td></tr>'}
@@ -1588,15 +3147,15 @@ function opsInner(){
       <div class="flexrow" style="margin-bottom:6px">
         <h3 style="font-size:14px">🗄 Supabase Cloud Database</h3>
         <div class="spacer"></div>
-        <span class="badge ${STATUS&&STATUS.supabaseConnected?'ACTIVE':'PAUSED'}">${STATUS&&STATUS.supabaseConnected?'CONNECTED':'READY TO LINK'}</span>
+        <span class="badge ${STATUS&&STATUS.supabaseConnected?'ACTIVE':'PAUSED'}">${STATUS&&STATUS.supabaseConnected?'CONNECTED':(STATUS&&STATUS.supabaseConfigured?'SCHEMA PENDING':'READY TO LINK')}</span>
       </div>
-      <div class="hint" style="margin-bottom:8px">Project: <code>${esc((STATUS&&STATUS.supabaseUrl)||'https://zggbcdhpfyrsuiqmfhzh.supabase.co')}</code> · Syncs <code>brand</code>, <code>orders</code>, <code>landing_pages</code> &amp; <code>vault</code> across Vercel serverless instances.</div>
+      <div class="hint" style="margin-bottom:8px">Project: <code>${esc((STATUS&&STATUS.supabaseUrl)||'Not configured')}</code> · Syncs <code>brand</code>, <code>orders</code>, <code>landing_pages</code> &amp; <code>vault</code>.${STATUS&&STATUS.supabaseConfigured&&!STATUS.supabaseConnected?' <span style="color:#F59E0B">Run <b>schema.sql</b> in Supabase SQL Editor, then click Sync DB.</span>':''}</div>
       <div class="flexrow" style="margin-bottom:8px">
-        <input id="ops_sb_url" placeholder="https://zggbcdhpfyrsuiqmfhzh.supabase.co" value="${esc((STATUS&&STATUS.supabaseUrl)||'https://zggbcdhpfyrsuiqmfhzh.supabase.co')}" style="flex:1">
-        <input id="ops_sb_key" type="password" placeholder="Paste SUPABASE_KEY (anon or service_role)…" style="flex:1">
+        <input id="ops_sb_url" placeholder="https://your-project.supabase.co" value="${esc((STATUS&&STATUS.supabaseUrl)||'')}" style="flex:1">
+        <input id="ops_sb_key" type="password" placeholder="${STATUS&&STATUS.supabaseConfigured?'Configured via env (leave blank to sync)':'Paste SUPABASE_KEY (anon or service_role)…'}" style="flex:1">
       </div>
       <div class="flexrow">
-        <button class="btn small" onclick="saveOpsSupabase()">🔗 Connect &amp; Sync DB</button>
+        <button class="btn small" onclick="saveOpsSupabase()">🔗 ${STATUS&&STATUS.supabaseConfigured?'Prepare &amp; Sync DB':'Connect &amp; Sync DB'}</button>
         <button class="btn ghost small" onclick="copySupabaseSchema()">📋 Copy 4-Table SQL Schema</button>
         <a class="btn ghost small" href="/api/supabase/schema.sql" target="_blank" style="text-decoration:none">⬇ schema.sql</a>
       </div>
@@ -1612,9 +3171,9 @@ function opsInner(){
   </div>`;
 }
 async function saveOpsSupabase(){
-  const url=($("ops_sb_url")&&$("ops_sb_url").value)||"https://zggbcdhpfyrsuiqmfhzh.supabase.co";
+  const url=($("ops_sb_url")&&$("ops_sb_url").value)||(STATUS&&STATUS.supabaseUrl)||"";
   const key=($("ops_sb_key")&&$("ops_sb_key").value)||"";
-  if(!key)return toast("Paste your Supabase anon or service_role key first");
+  if(!key&&!(STATUS&&STATUS.supabaseConfigured))return toast("Paste your Supabase anon or service_role key first");
   try{
     const res=await opsApi("/api/ops/supabase",{method:"POST",body:JSON.stringify({url,key})});
     STATUS=await api("/api/status");
@@ -1843,6 +3402,11 @@ function walletHTML(){
 /* ---------- boot ---------- */
 (async()=>{
   try{
+    const initView=new URLSearchParams(location.search).get("view");
+    if(initView&&["dashboard","client-dashboard","aistudio","orders","campaigns","accounts","snapshots","platforms","wallet","ops","branding"].includes(initView)){
+      VIEW=initView;
+      document.querySelectorAll(".navbtn").forEach(x=>x.classList.toggle("active",x.dataset.view===VIEW));
+    }
     await loadShell();
     await refreshAll();
   }catch(e){
@@ -1852,6 +3416,9 @@ function walletHTML(){
   }
 })();
 window.closeModal=closeModal;window.refreshAll=refreshAll;window.submitCampaign=submitCampaign;window.openDetail=openDetail;window.openNewCamp=openNewCamp;window.filterCamps=filterCamps;window.saveBrand=saveBrand;window.resetBrand=resetBrand;window.preset=preset;
+window.setClientDashDays=setClientDashDays;window.setClientDashStatus=setClientDashStatus;window.setClientDashPlatform=setClientDashPlatform;window.setClientDashSearch=setClientDashSearch;window.setClientDashLoc=setClientDashLoc;window.resetClientDashFilters=resetClientDashFilters;window.toggleClientCampaignStatus=toggleClientCampaignStatus;window.exportClientDashCSV=exportClientDashCSV;
+window.updateRoiCalc=updateRoiCalc;window.setRoiBudgetPreset=setRoiBudgetPreset;window.loadLiveRoiBenchmarks=loadLiveRoiBenchmarks;window.resetRoiCalc=resetRoiCalc;window.launchFromRoiCalc=launchFromRoiCalc;
+window.syncCampAccountOptions=syncCampAccountOptions;window.setCampBudgetPreset=setCampBudgetPreset;window.applyAudiencePreset=applyAudiencePreset;window.updateCampPreview=updateCampPreview;
 window.openOrderModal=openOrderModal;window.submitOrder=submitOrder;window.commentOrder=commentOrder;window.askTweak=askTweak;window.confirmDelivery=confirmDelivery;window.refreshOrdersNow=refreshOrdersNow;
 window.opsLogin=opsLogin;window.opsLogout=opsLogout;window.openOps=openOps;window.opsAdvance=opsAdvance;window.render=render;
 window.platformsHTML=platformsHTML;window.platformsInner=platformsInner;window.runLiveProbes=runLiveProbes;window.loadPlatforms=loadPlatforms;
@@ -3548,8 +5115,8 @@ function bindCardSpotlightsAndTilt(scope) {
       card.style.setProperty("--mx", x + "px");
       card.style.setProperty("--my", y + "px");
 
-      // Subtle 3D perspective tilt on KPI and platform cards
-      if (card.classList.contains("kpi") || card.classList.contains("plat-card")) {
+      // Subtle 3D perspective tilt on platform cards (.kpi uses Tailwind CSS hover effects)
+      if (card.classList.contains("plat-card")) {
         const rx = ((y / rect.height) - 0.5) * -7;
         const ry = ((x / rect.width) - 0.5) * 7;
         card.style.transform = "perspective(700px) rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg) translateY(-2px)";
@@ -3557,7 +5124,7 @@ function bindCardSpotlightsAndTilt(scope) {
     }, { passive: true });
 
     card.addEventListener("pointerleave", () => {
-      if (card.classList.contains("kpi") || card.classList.contains("plat-card")) {
+      if (card.classList.contains("plat-card")) {
         card.style.transform = "perspective(700px) rotateX(0deg) rotateY(0deg) translateY(0px)";
         if (M && M.animate) {
           M.animate(card, { scale: [1.01, 1] }, { type: "spring", stiffness: 300, damping: 20 });
@@ -3771,6 +5338,8 @@ function animateValuePipelineSVG() {
 
 /* ---------- 7. Global ⌘K / Ctrl+K Command Palette ---------- */
 const CMD_ACTIONS = [
+  { icon: "📈", title: "Open Client Dashboard", sub: "Active ad campaigns, ROAS, CPL, funnel efficiency & ROI calculator", kbd: "G D", run: () => smoothNavigateView("client-dashboard") },
+  { icon: "🧠", title: "Open Ad Intelligence Hub (Gemini)", sub: "Strategist Chat, Decision Scorer, Doc Brief Extractor, Semantic Match & Audio", kbd: "G I", run: () => smoothNavigateView("ai-intel") },
   { icon: "✨", title: "Open AI Ad Studio (Zero-Login)", sub: "Generate Ad Copy, 1080p Banners, Voiceover & Funnels", kbd: "G S", run: () => smoothNavigateView("aistudio") },
   { icon: "✍️", title: "AI Generate Multi-Channel Ad Copy Pack", sub: "Google RSA + Meta FB/IG + TikTok UGC + LinkedIn", kbd: "A C", run: () => { smoothNavigateView("aistudio"); setTimeout(() => setStudioTab("copy"), 60); } },
   { icon: "🖼", title: "1080p Ad Banner & Neural Voiceover Studio", sub: "HTML5 Canvas + puter.ai.txt2img + txt2speech", kbd: "A B", run: () => { smoothNavigateView("aistudio"); setTimeout(() => setStudioTab("creative"), 60); } },
@@ -4073,5 +5642,902 @@ function enhanceRenderedView() {
     }, { passive: true });
   }, 60);
 })();
+
+/* ==========================================================================
+   GEMINI AD INTELLIGENCE HUB
+   1) Strategist Multi-Turn Chat  2) Decision Scorer  3) Docs & Brief Analyzer
+   4) Multimodal Semantic Search  5) Google Search Benchmarks  6) Audio Transcribe
+   ========================================================================== */
+
+let GI_TAB = "chat"; // chat | decide | docs | search | research | transcribe
+let GI_CHAT_SESSION = "sess-" + Math.random().toString(36).slice(2, 10);
+let GI_CHAT_HISTORY = [];
+let GI_CHAT_MODEL = "gemini-4-hydrogen";
+let GI_CHAT_THINK = "medium";
+let GI_CHAT_SEARCH = false;
+let GI_CHAT_BUSY = false;
+
+let GI_DECIDE_RESULT = null;
+let GI_DECIDE_IMG = null; // { name, mimeType, base64 }
+let GI_DOC_FILE = null;   // { name, mimeType, base64, sizeBytes }
+let GI_DOC_RESULT = null;
+let GI_SEARCH_IMG = null;
+let GI_SEARCH_AUD = null;
+let GI_SEARCH_RESULT = null;
+let GI_RESEARCH_RESULT = null;
+let GI_AUDIO_FILE = null; // { name, mimeType, base64 }
+let GI_TRANSCRIPT_RESULT = null;
+let GI_RECORDER = null;
+let GI_REC_CHUNKS = [];
+let GI_REC_TIMER = null;
+let GI_REC_SECS = 0;
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const s = String(reader.result || "");
+      const idx = s.indexOf(",");
+      resolve(idx >= 0 ? s.slice(idx + 1) : s);
+    };
+    reader.onerror = () => reject(new Error("Could not read file."));
+    reader.readAsDataURL(file);
+  });
+}
+
+function giPortfolioSummaryText() {
+  const list = CAMPS || [];
+  const active = list.filter((c) => c.status === "ACTIVE").length;
+  const spend = list.reduce((a, c) => a + Number(c.spend || 0), 0);
+  const leads = list.reduce((a, c) => a + Number(c.leads || 0), 0);
+  const pipe = list.reduce((a, c) => a + Number(c.pipelineValue || 0), 0);
+  const roas = spend > 0 ? (pipe / spend).toFixed(2) : "0";
+  return `${list.length} campaigns (${active} active) · Spend ${fmt$(spend)} · ${fmtN(leads)} leads · Pipeline ${fmt$(pipe)} · ${roas}× ROAS`;
+}
+
+function aiIntelHTML() {
+  const c = $("content");
+  if (!c) return;
+  const tabs = [
+    { id: "chat", label: "Ad Strategist Chat" },
+    { id: "decide", label: "Campaign Scorer & Decider" },
+    { id: "docs", label: "Docs & Media Kit Analyzer" },
+    { id: "search", label: "Semantic Creative Match" },
+    { id: "research", label: "Google Search Market Intel" },
+    { id: "transcribe", label: "Audio & Voice Transcriber" },
+  ];
+  const tabBtns = tabs
+    .map((t) => `<button type="button" class="gi-tab ${GI_TAB === t.id ? "active" : ""}" onclick="switchIntelTab('${t.id}')">${esc(t.label)}</button>`)
+    .join("");
+
+  let body = "";
+  if (GI_TAB === "chat") body = giChatTabHTML();
+  else if (GI_TAB === "decide") body = giDecideTabHTML();
+  else if (GI_TAB === "docs") body = giDocsTabHTML();
+  else if (GI_TAB === "search") body = giSearchTabHTML();
+  else if (GI_TAB === "research") body = giResearchTabHTML();
+  else body = giTranscribeTabHTML();
+
+  c.innerHTML = `
+  <div class="card">
+    <div class="cd-head-row" style="margin-bottom:10px">
+      <div>
+        <div class="cd-title">Ad Intelligence Hub</div>
+        <div class="cd-submeta">Portfolio context: ${esc(giPortfolioSummaryText())}</div>
+      </div>
+      <button type="button" class="btn ghost small" onclick="switchView('client-dashboard')">Back to Client Dashboard</button>
+    </div>
+    <div class="gi-tabs">${tabBtns}</div>
+    <div id="giTabBody">${body}</div>
+  </div>`;
+  animateIn(c);
+  if (GI_TAB === "chat") {
+    const th = $("giChatThread");
+    if (th) th.scrollTop = th.scrollHeight;
+  }
+}
+
+function switchIntelTab(tab) {
+  GI_TAB = tab;
+  if (VIEW === "ai-intel") aiIntelHTML();
+}
+
+/* --- 1. Multi-Turn Ad Strategist Chat --- */
+function giChatTabHTML() {
+  const starters = [
+    "Audit my active campaigns and identify where to shift budget for higher ROAS",
+    "Write 3 scroll-stopping Meta Reels ad hooks and primary copy for our top offer",
+    "Suggest a 30-day Google Search vs. Meta budget split for a $3,000/mo budget",
+    "Check current 2026 Google & Meta CPC benchmarks for local service lead gen",
+  ];
+  const msgsHTML = GI_CHAT_HISTORY.length
+    ? GI_CHAT_HISTORY.map((m) => {
+        const srcHTML =
+          m.sources && m.sources.length
+            ? `<div class="gi-sources"><b>Grounded Sources:</b>${m.sources
+                .map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || s.url)}</a>`)
+                .join("")}</div>`
+            : "";
+        return `<div class="gi-msg ${m.role === "user" ? "user" : "assistant"}">
+          <div class="gi-msg-meta">${m.role === "user" ? "You" : "Ad Strategist · " + esc(m.model || GI_CHAT_MODEL)}</div>
+          <div>${esc(m.text)}</div>
+          ${srcHTML}
+        </div>`;
+      }).join("")
+    : `<div class="empty" style="padding:28px 16px">
+        <b>Multi-Turn Paid Media Strategist</b>
+        <div class="hint" style="margin-top:6px;max-width:480px;margin-left:auto;margin-right:auto">Ask strategy, ROAS, copywriting, or funnel optimization questions grounded in your live campaigns.</div>
+        <div class="flexrow" style="justify-content:center;margin-top:14px;gap:8px">
+          ${starters.map((s, i) => `<button type="button" class="cb-preset-btn" onclick="sendIntelStarter(${i})">${esc(s.slice(0, 52))}…</button>`).join("")}
+        </div>
+      </div>`;
+
+  return `
+  <div class="gi-chat-wrap">
+    <div class="flexrow" style="margin-bottom:10px;gap:10px">
+      <select id="giChatModelSel" onchange="GI_CHAT_MODEL=this.value" style="font-size:12.5px;padding:6px 10px">
+        <option value="gemini-4-hydrogen" ${GI_CHAT_MODEL === "gemini-4-hydrogen" ? "selected" : ""}>gemini-4-hydrogen (Balanced Strategy)</option>
+        <option value="gemini-3.5-flash-lite" ${GI_CHAT_MODEL === "gemini-3.5-flash-lite" ? "selected" : ""}>gemini-3.5-flash-lite (Fast Copy &amp; Q&amp;A)</option>
+      </select>
+      <select id="giChatThinkSel" onchange="GI_CHAT_THINK=this.value" style="font-size:12.5px;padding:6px 10px" title="Thinking depth for gemini-4-hydrogen">
+        <option value="low" ${GI_CHAT_THINK === "low" ? "selected" : ""}>Thinking: Low (Fast)</option>
+        <option value="medium" ${GI_CHAT_THINK === "medium" ? "selected" : ""}>Thinking: Medium</option>
+        <option value="high" ${GI_CHAT_THINK === "high" ? "selected" : ""}>Thinking: High (Deep)</option>
+      </select>
+      <label class="flexrow" style="gap:6px;font-size:12.5px;color:var(--text);cursor:pointer">
+        <input type="checkbox" id="giChatSearchChk" ${GI_CHAT_SEARCH ? "checked" : ""} onchange="GI_CHAT_SEARCH=this.checked">
+        <span>Use Google Search Grounding</span>
+      </label>
+      <div class="spacer"></div>
+      <button type="button" class="btn ghost small" onclick="clearIntelChat()">New Thread</button>
+    </div>
+
+    <div class="gi-chat-thread" id="giChatThread">${msgsHTML}</div>
+
+    <div class="flexrow" style="margin-top:12px;gap:8px;flex-wrap:nowrap">
+      <input id="giChatInput" placeholder="Ask about your campaigns, ad angles, CPL targets, or budget shifts…" style="flex:1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendIntelChat();}">
+      <button type="button" class="btn" id="giChatSendBtn" onclick="sendIntelChat()">${GI_CHAT_BUSY ? "Thinking…" : "Send"}</button>
+    </div>
+  </div>`;
+}
+
+window.__GI_CHAT_STARTERS = [
+  "Audit my active campaigns and identify where to shift budget for higher ROAS",
+  "Write 3 scroll-stopping Meta Reels ad hooks and primary copy for our top offer",
+  "Suggest a 30-day Google Search vs. Meta budget split for a $3,000/mo budget",
+  "Check current 2026 Google & Meta CPC benchmarks for local service lead gen",
+];
+
+function sendIntelStarter(idx) {
+  const txt = window.__GI_CHAT_STARTERS[idx];
+  if (!txt) return;
+  const inp = $("giChatInput");
+  if (inp) inp.value = txt;
+  if (idx === 3) {
+    GI_CHAT_SEARCH = true;
+    const chk = $("giChatSearchChk");
+    if (chk) chk.checked = true;
+  }
+  sendIntelChat();
+}
+
+function clearIntelChat() {
+  GI_CHAT_HISTORY = [];
+  GI_CHAT_SESSION = "sess-" + Math.random().toString(36).slice(2, 10);
+  if (VIEW === "ai-intel" && GI_TAB === "chat") aiIntelHTML();
+}
+
+async function sendIntelChat() {
+  if (GI_CHAT_BUSY) return;
+  const inp = $("giChatInput");
+  const msg = (inp ? inp.value : "").trim();
+  if (!msg) return;
+
+  const priorHistory = GI_CHAT_HISTORY.map((m) => ({ role: m.role, text: m.text }));
+  GI_CHAT_HISTORY.push({ role: "user", text: msg });
+  if (inp) inp.value = "";
+  GI_CHAT_BUSY = true;
+  if (VIEW === "ai-intel" && GI_TAB === "chat") aiIntelHTML();
+
+  try {
+    const res = await api("/api/gemini/chat" + locQ(), {
+      method: "POST",
+      body: JSON.stringify({
+        message: msg,
+        model: GI_CHAT_MODEL,
+        thinkingLevel: GI_CHAT_THINK,
+        useSearch: GI_CHAT_SEARCH,
+        sessionId: GI_CHAT_SESSION,
+        history: priorHistory,
+      }),
+    });
+    GI_CHAT_HISTORY.push({
+      role: "assistant",
+      text: res.reply || "(Empty reply)",
+      model: res.model,
+      sources: res.sources || [],
+    });
+  } catch (e) {
+    GI_CHAT_HISTORY.push({
+      role: "assistant",
+      text: "Error: " + (e.message || String(e)),
+      model: GI_CHAT_MODEL,
+      sources: [],
+    });
+  } finally {
+    GI_CHAT_BUSY = false;
+    if (VIEW === "ai-intel" && GI_TAB === "chat") aiIntelHTML();
+  }
+}
+
+/* --- 2. Sort, Score & Decide (gemini-decision-1) --- */
+function giDecideTabHTML() {
+  const campOpts =
+    '<option value="">— Custom Draft / Paste Below —</option>' +
+    (CAMPS || [])
+      .map((c) => `<option value="${esc(c.id)}">${esc(c.name)} (${esc(c.platform.toUpperCase())} · ${esc(c.status)})</option>`)
+      .join("");
+
+  return `
+  <div class="gi-split">
+    <div>
+      <div class="frow">
+        <label>Load Existing Campaign (optional)</label>
+        <select id="giDecideCampSel" onchange="prefillDecideFromCamp(this.value)">${campOpts}</select>
+      </div>
+      <div class="f2">
+        <div class="frow"><label>Campaign Name</label><input id="giDecName" placeholder="Emergency Dental — Search" value="Emergency Dental — Search"></div>
+        <div class="frow"><label>Primary Channel</label>
+          <select id="giDecPlat">
+            <option value="google">Google Ads</option>
+            <option value="facebook">Meta (FB / IG)</option>
+            <option value="tiktok">TikTok Ads</option>
+            <option value="linkedin">LinkedIn B2B</option>
+          </select>
+        </div>
+      </div>
+      <div class="f2">
+        <div class="frow"><label>Daily Budget ($)</label><input id="giDecBudget" type="number" min="5" value="80"></div>
+        <div class="frow"><label>Landing URL</label><input id="giDecUrl" placeholder="https://example.com/offer"></div>
+      </div>
+      <div class="frow"><label>Ad Headline / Hook</label><input id="giDecHeadline" value="Same-Day Emergency Dentist + Free 3D Implant Scan ($250 Value)"></div>
+      <div class="frow"><label>Offer &amp; Ad Body Copy</label><textarea id="giDecCopy" rows="3">Book your emergency dental consultation in under 60 seconds. Licensed specialists, transparent pricing, and 4.9-star patient care in Austin.</textarea></div>
+      <div class="frow"><label>Target Audience</label><input id="giDecAud" value="Austin Metro (+20 mi), Ages 25-60, In-Market Dental & Implant Seekers"></div>
+      <div class="frow">
+        <label>Optional Ad Creative Image (Multimodal Check)</label>
+        <div class="flexrow" style="gap:8px">
+          <label class="btn ghost small" style="cursor:pointer;margin:0">
+            Attach Image<input type="file" accept="image/*" style="display:none" onchange="onDecideImagePick(this)">
+          </label>
+          <span class="cd-submeta" id="giDecImgLbl">${GI_DECIDE_IMG ? esc(GI_DECIDE_IMG.name) : "No image attached"}</span>
+          ${GI_DECIDE_IMG ? `<button type="button" class="btn ghost small" onclick="GI_DECIDE_IMG=null;aiIntelHTML()">Clear</button>` : ""}
+        </div>
+      </div>
+      <div class="flexrow" style="margin-top:10px">
+        <button type="button" class="btn" id="giDecRunBtn" onclick="runDecisionScorer()">Score &amp; Evaluate Ad (gemini-decision-1)</button>
+      </div>
+    </div>
+
+    <div id="giDecideResultBox">
+      ${GI_DECIDE_RESULT ? renderDecisionScoreHTML(GI_DECIDE_RESULT) : '<div class="empty" style="padding:40px 18px"><b>Calibrated Policy, Channel &amp; Quality Scoring</b><div class="hint" style="margin-top:6px">Evaluate ad compliance, launch readiness, best channel fit, funnel stage, and conversion rubric score with zero generated token latency.</div></div>'}
+    </div>
+  </div>`;
+}
+
+function prefillDecideFromCamp(cid) {
+  const c = (CAMPS || []).find((x) => x.id === cid);
+  if (!c) return;
+  if ($("giDecName")) $("giDecName").value = c.name || "";
+  if ($("giDecPlat")) $("giDecPlat").value = c.platform || "google";
+  if ($("giDecBudget")) $("giDecBudget").value = String(c.dailyBudget || 50);
+  if ($("giDecUrl")) $("giDecUrl").value = c.landingUrl || "";
+  if ($("giDecHeadline")) $("giDecHeadline").value = c.headline || c.name || "";
+  if ($("giDecCopy")) $("giDecCopy").value = `Objective: ${c.objective || "Leads"}. Tags: ${(c.tags || []).join(", ")}. Current spend ${fmt$(c.spend)}, ${c.leads} leads, ${Number(c.roi || 0).toFixed(1)}x ROAS.`;
+  if ($("giDecAud")) {
+    const t = c.targetAudience || {};
+    $("giDecAud").value = `${(t.locations || [c.locationName || "Local Metro"]).join("; ")} · Ages ${t.ageMin || 24}-${t.ageMax || 58} · ${(t.interests || []).join(", ")}`;
+  }
+}
+
+async function onDecideImagePick(inp) {
+  const f = inp && inp.files && inp.files[0];
+  if (!f) return;
+  const b64 = await fileToBase64(f);
+  GI_DECIDE_IMG = { name: f.name, mimeType: f.type || "image/png", base64: b64 };
+  if (VIEW === "ai-intel" && GI_TAB === "decide") aiIntelHTML();
+}
+
+function renderDecisionScoreHTML(res) {
+  if (res.error) return `<div class="gi-error">${esc(res.error)}</div>`;
+  const pol = res.policyCompliant || {};
+  const rdy = res.launchReady || {};
+  const ch = res.recommendedChannel || {};
+  const fn = res.funnelStage || {};
+  const st = res.creativeStrength || {};
+  const chLabel = {
+    google_search: "Google Search",
+    meta_feed_reels: "Meta Feed & Reels",
+    tiktok_ugc: "TikTok UGC",
+    linkedin_b2b: "LinkedIn B2B",
+    other: "Other",
+  };
+  const fnLabel = {
+    awareness: "Top-Funnel Awareness",
+    consideration: "Consideration / Lead Magnet",
+    direct_conversion: "Direct Conversion",
+    retargeting: "Warm Retargeting",
+    other: "Mixed",
+  };
+
+  const probBars = (probs, labels) =>
+    Object.entries(probs || {})
+      .sort(([, a], [, b]) => b - a)
+      .map(
+        ([k, v]) => `<div class="gi-prob-row">
+          <div class="gi-prob-top"><span>${esc((labels && labels[k]) || k)}</span><b>${Math.round(v * 100)}%</b></div>
+          <div class="gi-prob-bar-bg"><div class="gi-prob-bar-fill" style="width:${Math.round(v * 100)}%"></div></div>
+        </div>`
+      )
+      .join("");
+
+  return `
+  <div>
+    <div class="roi-kpis" style="margin-bottom:14px">
+      <div class="roi-kpi group relative overflow-hidden rounded-lg px-3 py-3 animate-metric-enter motion-reduce:animate-none [animation-delay:0ms] transition-all duration-300 ease-out hover:-translate-y-1 hover:bg-slate-800/75 hover:shadow-[0_12px_28px_-10px_rgba(34,211,238,0.24)] motion-reduce:transition-none motion-reduce:hover:transform-none">
+        ${METRIC_BAR_HTML}
+        <div class="roi-kpi-lbl transition-colors duration-300 group-hover:text-cyan-300">Creative Score</div>
+        <div class="roi-kpi-val ${st.normalized100 >= 70 ? "roi-pos" : st.normalized100 >= 45 ? "roi-warn" : "roi-neg"} origin-left transition-transform duration-300 group-hover:scale-[1.02]">${st.normalized100 ?? 0}/100</div>
+        <div class="roi-kpi-sub">Conf. ${Math.round((st.confidence || 0) * 100)}%</div>
+      </div>
+      <div class="roi-kpi group relative overflow-hidden rounded-lg px-3 py-3 animate-metric-enter motion-reduce:animate-none [animation-delay:75ms] transition-all duration-300 ease-out hover:-translate-y-1 hover:bg-slate-800/75 hover:shadow-[0_12px_28px_-10px_rgba(34,211,238,0.24)] motion-reduce:transition-none motion-reduce:hover:transform-none">
+        ${METRIC_BAR_HTML}
+        <div class="roi-kpi-lbl transition-colors duration-300 group-hover:text-cyan-300">Policy Compliant</div>
+        <div class="roi-kpi-val ${pol.passed ? "roi-pos" : "roi-neg"} origin-left transition-transform duration-300 group-hover:scale-[1.02]">${Math.round((pol.probability || 0) * 100)}%</div>
+        <div class="roi-kpi-sub">${pol.passed ? "Compliant" : "Review Copy"}</div>
+      </div>
+      <div class="roi-kpi group relative overflow-hidden rounded-lg px-3 py-3 animate-metric-enter motion-reduce:animate-none [animation-delay:150ms] transition-all duration-300 ease-out hover:-translate-y-1 hover:bg-slate-800/75 hover:shadow-[0_12px_28px_-10px_rgba(34,211,238,0.24)] motion-reduce:transition-none motion-reduce:hover:transform-none">
+        ${METRIC_BAR_HTML}
+        <div class="roi-kpi-lbl transition-colors duration-300 group-hover:text-cyan-300">Launch Ready</div>
+        <div class="roi-kpi-val ${rdy.passed ? "roi-pos" : "roi-warn"} origin-left transition-transform duration-300 group-hover:scale-[1.02]">${Math.round((rdy.probability || 0) * 100)}%</div>
+        <div class="roi-kpi-sub">${rdy.passed ? "Ready to Launch" : "Needs Detail"}</div>
+      </div>
+      <div class="roi-kpi group relative overflow-hidden rounded-lg px-3 py-3 animate-metric-enter motion-reduce:animate-none [animation-delay:225ms] transition-all duration-300 ease-out hover:-translate-y-1 hover:bg-slate-800/75 hover:shadow-[0_12px_28px_-10px_rgba(34,211,238,0.24)] motion-reduce:transition-none motion-reduce:hover:transform-none">
+        ${METRIC_BAR_HTML}
+        <div class="roi-kpi-lbl transition-colors duration-300 group-hover:text-cyan-300">Best Channel</div>
+        <div class="roi-kpi-val origin-left transition-transform duration-300 group-hover:scale-[1.02]" style="font-size:15px">${esc(chLabel[ch.choice] || ch.choice || "—")}</div>
+        <div class="roi-kpi-sub">${esc(fnLabel[fn.choice] || fn.choice || "—")}</div>
+      </div>
+    </div>
+
+    ${st.topLabel ? `<div style="font-size:12.5px;color:var(--text);padding:8px 0;border-bottom:1px solid rgba(148,163,184,.12)"><b>Rubric Assessment:</b> ${esc(st.topLabel)}</div>` : ""}
+
+    <div style="margin-top:12px">
+      <div class="cd-title" style="font-size:13px;margin-bottom:4px">Channel Fit Distribution</div>
+      ${probBars(ch.probabilities, chLabel)}
+    </div>
+
+    <div style="margin-top:14px">
+      <div class="cd-title" style="font-size:13px;margin-bottom:4px">Funnel Stage Distribution</div>
+      ${probBars(fn.probabilities, fnLabel)}
+    </div>
+  </div>`;
+}
+
+async function runDecisionScorer() {
+  const btn = $("giDecRunBtn");
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Scoring…";
+  }
+  try {
+    const body = {
+      campaignName: ($("giDecName") || {}).value || "",
+      platform: ($("giDecPlat") || {}).value || "google",
+      dailyBudget: Number(($("giDecBudget") || {}).value || 50),
+      landingUrl: ($("giDecUrl") || {}).value || "",
+      headline: ($("giDecHeadline") || {}).value || "",
+      adCopy: ($("giDecCopy") || {}).value || "",
+      targetAudience: ($("giDecAud") || {}).value || "",
+      imageBase64: GI_DECIDE_IMG ? GI_DECIDE_IMG.base64 : undefined,
+      imageMimeType: GI_DECIDE_IMG ? GI_DECIDE_IMG.mimeType : undefined,
+    };
+    GI_DECIDE_RESULT = await api("/api/gemini/decide-ad", { method: "POST", body: JSON.stringify(body) });
+  } catch (e) {
+    GI_DECIDE_RESULT = { error: e.message || String(e) };
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "Score & Evaluate Ad (gemini-decision-1)";
+    }
+    const box = $("giDecideResultBox");
+    if (box && GI_DECIDE_RESULT) box.innerHTML = renderDecisionScoreHTML(GI_DECIDE_RESULT);
+  }
+}
+
+async function scoreCampModalDraft() {
+  const btn = $("c_score_btn");
+  const box = $("c_decision_box");
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Scoring Readiness…";
+  }
+  try {
+    const res = await api("/api/gemini/decide-ad", {
+      method: "POST",
+      body: JSON.stringify({
+        campaignName: ($("c_name") && $("c_name").value) || "New Campaign Draft",
+        platform: ($("c_platform") && $("c_platform").value) || "google",
+        objective: ($("c_obj") && $("c_obj").value) || "Leads",
+        dailyBudget: Number(($("c_budget") && $("c_budget").value) || 50),
+        headline: ($("c_headline") && $("c_headline").value) || "",
+        landingUrl: ($("c_landing_url") && $("c_landing_url").value) || "",
+        targetAudience: `${($("c_geo_locs") && $("c_geo_locs").value) || ""} | Ages ${($("c_age_min") && $("c_age_min").value) || 24}-${($("c_age_max") && $("c_age_max").value) || 58} | ${($("c_interests") && $("c_interests").value) || ""}`,
+      }),
+    });
+    if (box) {
+      const pol = res.policyCompliant || {};
+      const rdy = res.launchReady || {};
+      const st = res.creativeStrength || {};
+      box.innerHTML = `
+        <hr class="cd-divider">
+        <div class="cb-metric-row"><span>Decision Readiness</span><b class="${rdy.passed ? "roi-pos" : "roi-warn"}">${Math.round((rdy.probability || 0) * 100)}%</b></div>
+        <div class="cb-metric-row"><span>Ad Policy Safe</span><b class="${pol.passed ? "roi-pos" : "roi-neg"}">${Math.round((pol.probability || 0) * 100)}%</b></div>
+        <div class="cb-metric-row"><span>Creative Rubric</span><b>${st.normalized100 ?? 0}/100</b></div>`;
+    }
+  } catch (e) {
+    if (box) box.innerHTML = `<div class="gi-error" style="margin-top:8px">${esc(e.message || String(e))}</div>`;
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "Score Readiness (Decision AI)";
+    }
+  }
+}
+
+/* --- 3. Analyze Docs & Files (gemini-4-hydrogen) --- */
+function giDocsTabHTML() {
+  return `
+  <div class="gi-split">
+    <div>
+      <label class="gi-dropzone" style="display:block;margin-bottom:12px">
+        <input type="file" accept=".pdf,.docx,.xlsx,.pptx,.csv,.txt" style="display:none" onchange="onDocFilePick(this)">
+        <div style="font-weight:700;color:var(--text);font-size:13.5px">${GI_DOC_FILE ? esc(GI_DOC_FILE.name) : "Upload PDF, Word (.docx), Excel (.xlsx), or PowerPoint (.pptx)"}</div>
+        <div class="cd-submeta" style="margin-top:4px">${GI_DOC_FILE ? esc(GI_DOC_FILE.mimeType) + " · " + fmtN(Math.round(GI_DOC_FILE.sizeBytes / 1024)) + " KB" : "Click to attach client brief, media kit, performance sheet, or brand deck"}</div>
+      </label>
+
+      <div class="frow">
+        <label>Analysis Mode</label>
+        <select id="giDocModeSel" onchange="$('giDocQWrap').style.display=this.value==='qa'?'block':'none'">
+          <option value="extract_brief">Extract Structured Ad Campaign Brief (JSON)</option>
+          <option value="summarize">Summarize Key Takeaways &amp; Metrics</option>
+          <option value="qa">Ask a Question Grounded in Document</option>
+        </select>
+      </div>
+      <div class="frow" id="giDocQWrap" style="display:none">
+        <label>Your Question</label>
+        <input id="giDocQuestion" placeholder="e.g. What is the target CPA and primary buyer persona in this deck?">
+      </div>
+      <div class="flexrow" style="margin-top:10px">
+        <button type="button" class="btn" id="giDocRunBtn" onclick="runDocAnalyzer()">Analyze Document (gemini-4-hydrogen)</button>
+      </div>
+    </div>
+
+    <div id="giDocResultBox">
+      ${GI_DOC_RESULT ? renderDocResultHTML(GI_DOC_RESULT) : '<div class="empty" style="padding:40px 18px"><b>Client Brief &amp; Report Intelligence</b><div class="hint" style="margin-top:6px">Upload a client RFP, historical Excel report, or pitch deck to extract structured offers, target audiences, and budgets ready to launch.</div></div>'}
+    </div>
+  </div>`;
+}
+
+async function onDocFilePick(inp) {
+  const f = inp && inp.files && inp.files[0];
+  if (!f) return;
+  const b64 = await fileToBase64(f);
+  GI_DOC_FILE = { name: f.name, mimeType: f.type || "", base64: b64, sizeBytes: f.size };
+  if (VIEW === "ai-intel" && GI_TAB === "docs") aiIntelHTML();
+}
+
+function renderDocResultHTML(res) {
+  if (res.error) return `<div class="gi-error">${esc(res.error)}</div>`;
+  if (res.mode === "extract_brief" && res.extracted) {
+    const ex = res.extracted;
+    return `
+    <div>
+      <div class="cb-metric-row"><span>Client / Brand</span><b>${esc(ex.brandOrClient || "—")}</b></div>
+      <div class="cb-metric-row"><span>Core Offer</span><b>${esc(ex.coreOffer || "—")}</b></div>
+      <div class="cb-metric-row"><span>Target Audience</span><b>${esc(ex.targetAudience || "—")}</b></div>
+      <div class="cb-metric-row"><span>Target Locations</span><b>${esc(ex.targetLocations || "—")}</b></div>
+      <div class="cb-metric-row"><span>Recommended Monthly Budget</span><b>${ex.recommendedMonthlyBudgetUsd ? fmt$(ex.recommendedMonthlyBudgetUsd) : "—"}</b></div>
+      <div class="cb-metric-row"><span>Primary Channels</span><b>${esc((ex.primaryChannels || []).join(", ") || "—")}</b></div>
+      <div style="margin-top:10px;font-size:12.5px;line-height:1.55;color:var(--muted)"><b style="color:var(--text)">Summary:</b> ${esc(ex.documentSummary || "")}</div>
+      ${(ex.keyAdHooks || []).length ? `<div style="margin-top:10px;font-size:12.5px"><b>Key Ad Hooks:</b><ul style="margin:6px 0 0 18px">${ex.keyAdHooks.map((h) => `<li>${esc(h)}</li>`).join("")}</ul></div>` : ""}
+      ${(ex.actionItems || []).length ? `<div style="margin-top:10px;font-size:12.5px"><b>Action Items:</b><ul style="margin:6px 0 0 18px">${ex.actionItems.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></div>` : ""}
+      <div class="flexrow" style="margin-top:14px">
+        <button type="button" class="btn small" onclick="launchCampFromExtractedDoc()">Load Brief into Campaign Builder</button>
+      </div>
+    </div>`;
+  }
+  return `<div class="gi-pre">${esc(res.answer || "")}</div>`;
+}
+
+function launchCampFromExtractedDoc() {
+  const ex = GI_DOC_RESULT && GI_DOC_RESULT.extracted;
+  if (!ex) return;
+  openNewCamp();
+  if ($("c_name") && ex.brandOrClient) $("c_name").value = `${ex.brandOrClient} — Campaign`;
+  if ($("c_geo_locs") && ex.targetLocations) $("c_geo_locs").value = ex.targetLocations;
+  if ($("c_interests") && ex.targetAudience) $("c_interests").value = ex.targetAudience;
+  if ($("c_headline") && ex.coreOffer) $("c_headline").value = ex.coreOffer;
+  if ($("c_budget") && ex.recommendedMonthlyBudgetUsd) {
+    $("c_budget_type").value = "DAILY";
+    $("c_budget").value = String(Math.max(10, Math.round(Number(ex.recommendedMonthlyBudgetUsd) / 30)));
+  }
+  updateCampPreview();
+}
+
+async function runDocAnalyzer() {
+  if (!GI_DOC_FILE) return toast("Select a PDF, DOCX, XLSX, or PPTX file first.");
+  const btn = $("giDocRunBtn");
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Analyzing Document…";
+  }
+  try {
+    const mode = ($("giDocModeSel") && $("giDocModeSel").value) || "extract_brief";
+    const question = ($("giDocQuestion") && $("giDocQuestion").value) || "";
+    GI_DOC_RESULT = await api("/api/gemini/analyze-doc", {
+      method: "POST",
+      body: JSON.stringify({
+        fileName: GI_DOC_FILE.name,
+        mimeType: GI_DOC_FILE.mimeType,
+        base64Data: GI_DOC_FILE.base64,
+        mode,
+        question,
+      }),
+    });
+  } catch (e) {
+    GI_DOC_RESULT = { error: e.message || String(e) };
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "Analyze Document (gemini-4-hydrogen)";
+    }
+    const box = $("giDocResultBox");
+    if (box && GI_DOC_RESULT) box.innerHTML = renderDocResultHTML(GI_DOC_RESULT);
+  }
+}
+
+/* --- 4. Smart Search & Match (gemini-embedding-2) --- */
+function giSearchTabHTML() {
+  return `
+  <div class="gi-split">
+    <div>
+      <div class="frow">
+        <label>Semantic Search Query</label>
+        <input id="giSemQuery" placeholder="e.g. high-ROAS emergency local search offer or short-form beauty video" onkeydown="if(event.key==='Enter')runSemanticSearch()">
+      </div>
+      <div class="f2">
+        <div class="frow">
+          <label>Optional Creative Image Match</label>
+          <div class="flexrow" style="gap:6px">
+            <label class="btn ghost small" style="cursor:pointer;margin:0">
+              Attach Image<input type="file" accept="image/*" style="display:none" onchange="onSearchMediaPick(this,'image')">
+            </label>
+            <span class="cd-submeta">${GI_SEARCH_IMG ? esc(GI_SEARCH_IMG.name) : "None"}</span>
+            ${GI_SEARCH_IMG ? `<button type="button" class="btn ghost small" onclick="GI_SEARCH_IMG=null;aiIntelHTML()">Clear</button>` : ""}
+          </div>
+        </div>
+        <div class="frow">
+          <label>Optional Audio Clip Match</label>
+          <div class="flexrow" style="gap:6px">
+            <label class="btn ghost small" style="cursor:pointer;margin:0">
+              Attach Audio<input type="file" accept="audio/*" style="display:none" onchange="onSearchMediaPick(this,'audio')">
+            </label>
+            <span class="cd-submeta">${GI_SEARCH_AUD ? esc(GI_SEARCH_AUD.name) : "None"}</span>
+            ${GI_SEARCH_AUD ? `<button type="button" class="btn ghost small" onclick="GI_SEARCH_AUD=null;aiIntelHTML()">Clear</button>` : ""}
+          </div>
+        </div>
+      </div>
+      <div class="flexrow" style="margin-top:8px">
+        <button type="button" class="btn" id="giSemBtn" onclick="runSemanticSearch()">Match Campaigns &amp; Packages (gemini-embedding-2)</button>
+      </div>
+    </div>
+
+    <div id="giSemResultBox">
+      ${GI_SEARCH_RESULT ? renderSemanticMatchesHTML(GI_SEARCH_RESULT) : '<div class="empty" style="padding:40px 18px"><b>Multimodal Vector Matching</b><div class="hint" style="margin-top:6px">Search across campaigns, agency packages, and vault assets using text, an ad banner image, or a voiceover clip ranked by cosine similarity.</div></div>'}
+    </div>
+  </div>`;
+}
+
+async function onSearchMediaPick(inp, kind) {
+  const f = inp && inp.files && inp.files[0];
+  if (!f) return;
+  const b64 = await fileToBase64(f);
+  if (kind === "image") GI_SEARCH_IMG = { name: f.name, mimeType: f.type || "image/png", base64: b64 };
+  else GI_SEARCH_AUD = { name: f.name, mimeType: f.type || "audio/mpeg", base64: b64 };
+  if (VIEW === "ai-intel" && GI_TAB === "search") aiIntelHTML();
+}
+
+function renderSemanticMatchesHTML(res) {
+  if (res.error) return `<div class="gi-error">${esc(res.error)}</div>`;
+  const list = res.matches || [];
+  if (!list.length) return '<div class="empty">No matches found.</div>';
+  return `
+  <div>
+    <div class="cd-submeta" style="margin-bottom:8px">Ranked top ${list.length} of ${res.corpusSize} indexed campaigns, packages &amp; vault items</div>
+    ${list
+      .map((m) => {
+        const actionBtn =
+          m.kind === "campaign" && m.meta && m.meta.campaignId
+            ? `<button type="button" class="btn ghost small" onclick="openDetail('${esc(m.meta.campaignId)}')">Inspect</button>`
+            : m.kind === "service" && m.meta && m.meta.serviceKey
+            ? `<button type="button" class="btn ghost small" onclick="openOrderModal('${esc(m.meta.serviceKey)}')">Order</button>`
+            : "";
+        return `<div class="gi-match-row">
+          <div>
+            <div style="font-weight:700;font-size:13px">${esc(m.title)}</div>
+            <div class="cd-submeta">${esc(m.subtitle)}</div>
+          </div>
+          <div class="flexrow" style="gap:10px;flex-wrap:nowrap">
+            <b class="cd-num ${m.similarityPct >= 75 ? "roi-pos" : ""}">${m.similarityPct}% match</b>
+            ${actionBtn}
+          </div>
+        </div>`;
+      })
+      .join("")}
+  </div>`;
+}
+
+async function runSemanticSearch() {
+  const btn = $("giSemBtn");
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Matching Embeddings…";
+  }
+  try {
+    GI_SEARCH_RESULT = await api("/api/gemini/semantic-search" + locQ(), {
+      method: "POST",
+      body: JSON.stringify({
+        query: ($("giSemQuery") && $("giSemQuery").value) || "",
+        imageBase64: GI_SEARCH_IMG ? GI_SEARCH_IMG.base64 : undefined,
+        imageMimeType: GI_SEARCH_IMG ? GI_SEARCH_IMG.mimeType : undefined,
+        audioBase64: GI_SEARCH_AUD ? GI_SEARCH_AUD.base64 : undefined,
+        audioMimeType: GI_SEARCH_AUD ? GI_SEARCH_AUD.mimeType : undefined,
+        limit: 8,
+      }),
+    });
+  } catch (e) {
+    GI_SEARCH_RESULT = { error: e.message || String(e) };
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "Match Campaigns & Packages (gemini-embedding-2)";
+    }
+    const box = $("giSemResultBox");
+    if (box && GI_SEARCH_RESULT) box.innerHTML = renderSemanticMatchesHTML(GI_SEARCH_RESULT);
+  }
+}
+
+/* --- 5. Use Google Search Data (gemini-4-hydrogen + google_search) --- */
+function giResearchTabHTML() {
+  return `
+  <div class="gi-split">
+    <div>
+      <div class="frow">
+        <label>Market &amp; Competitor Intelligence Query</label>
+        <textarea id="giResQuery" rows="3" placeholder="e.g. Current Google Search and Meta Ads CPC, CTR, and CPL benchmarks for dental implants in 2026">Current Google Search and Meta Ads CPC, CTR, and CPL benchmarks for local dental implant clinics in 2026</textarea>
+      </div>
+      <div class="f2">
+        <div class="frow"><label>Industry / Niche</label><input id="giResNiche" value="Dental &amp; Implant Clinic"></div>
+        <div class="frow"><label>Target Market / Geo</label><input id="giResGeo" value="United States"></div>
+      </div>
+      <div class="flexrow" style="gap:6px;margin-bottom:10px">
+        <span class="cd-submeta">Quick queries:</span>
+        <button type="button" class="cb-preset-btn" onclick="fillResearchQuery('Latest 2026 Meta Advantage+ targeting updates and Reels CPM trends')">Meta Advantage+ Trends</button>
+        <button type="button" class="cb-preset-btn" onclick="fillResearchQuery('Current Google Ads average CPC and conversion rate for home roofing lead generation')">Roofing Google CPC</button>
+        <button type="button" class="cb-preset-btn" onclick="fillResearchQuery('TikTok Ads creative policy guidelines for healthcare and beauty promotions in 2026')">TikTok Policy Check</button>
+      </div>
+      <button type="button" class="btn" id="giResBtn" onclick="runMarketResearch()">Search Live Web Intel (gemini-4-hydrogen)</button>
+    </div>
+
+    <div id="giResResultBox">
+      ${GI_RESEARCH_RESULT ? renderResearchResultHTML(GI_RESEARCH_RESULT) : '<div class="empty" style="padding:40px 18px"><b>Live Google Search Grounding</b><div class="hint" style="margin-top:6px">Fetch up-to-date advertising benchmarks, platform updates, and competitor positioning backed by live web citations.</div></div>'}
+    </div>
+  </div>`;
+}
+
+function fillResearchQuery(q) {
+  if ($("giResQuery")) $("giResQuery").value = q;
+  runMarketResearch();
+}
+
+function renderResearchResultHTML(res) {
+  if (res.error) return `<div class="gi-error">${esc(res.error)}</div>`;
+  const srcs = (res.sources || []).length
+    ? `<div class="gi-sources" style="margin-top:14px"><b>Verified Web Citations:</b>${res.sources
+        .map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || s.url)}</a>`)
+        .join("")}</div>`
+    : "";
+  return `<div><div class="gi-pre">${esc(res.answer || "")}</div>${srcs}</div>`;
+}
+
+async function runMarketResearch() {
+  const btn = $("giResBtn");
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Searching Live Web…";
+  }
+  try {
+    GI_RESEARCH_RESULT = await api("/api/gemini/market-research", {
+      method: "POST",
+      body: JSON.stringify({
+        query: ($("giResQuery") && $("giResQuery").value) || "",
+        niche: ($("giResNiche") && $("giResNiche").value) || "",
+        location: ($("giResGeo") && $("giResGeo").value) || "",
+      }),
+    });
+  } catch (e) {
+    GI_RESEARCH_RESULT = { error: e.message || String(e) };
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "Search Live Web Intel (gemini-4-hydrogen)";
+    }
+    const box = $("giResResultBox");
+    if (box && GI_RESEARCH_RESULT) box.innerHTML = renderResearchResultHTML(GI_RESEARCH_RESULT);
+  }
+}
+
+/* --- 6. Transcribe Audio (gemini-3.5-transcribe) --- */
+function giTranscribeTabHTML() {
+  const isRec = Boolean(GI_RECORDER && GI_RECORDER.state === "recording");
+  return `
+  <div class="gi-split">
+    <div>
+      <label class="gi-dropzone" style="display:block;margin-bottom:12px">
+        <input type="file" accept="audio/*,.mp3,.wav,.webm,.m4a,.ogg" style="display:none" onchange="onAudioFilePick(this)">
+        <div style="font-weight:700;color:var(--text);font-size:13.5px">${GI_AUDIO_FILE ? esc(GI_AUDIO_FILE.name) : "Upload Client Voice Note, UGC Script or Ad Audio"}</div>
+        <div class="cd-submeta" style="margin-top:4px">${GI_AUDIO_FILE ? esc(GI_AUDIO_FILE.mimeType) : "Supports .mp3, .wav, .webm, .m4a, .ogg"}</div>
+      </label>
+
+      <div class="flexrow" style="gap:8px;margin-bottom:12px">
+        <button type="button" class="btn ${isRec ? "danger" : "ghost"} small" onclick="toggleAudioMicRecord()">
+          ${isRec ? `Stop Recording (${GI_REC_SECS}s)` : "Record Voice Brief from Mic"}
+        </button>
+        <span class="cd-submeta">${isRec ? "Recording microphone audio…" : "Or upload an existing audio file above"}</span>
+      </div>
+
+      <div class="frow">
+        <label>Transcription Instruction (optional)</label>
+        <input id="giTransPrompt" value="Transcribe this ad brief or UGC voiceover cleanly, preserving offers, pricing, and brand terms.">
+      </div>
+      <button type="button" class="btn" id="giTransBtn" onclick="runAudioTranscribe()">Transcribe Audio (gemini-3.5-transcribe)</button>
+    </div>
+
+    <div id="giTransResultBox">
+      ${GI_TRANSCRIPT_RESULT ? renderTranscriptResultHTML(GI_TRANSCRIPT_RESULT) : '<div class="empty" style="padding:40px 18px"><b>Audio &amp; Voice Brief Transcriber</b><div class="hint" style="margin-top:6px">Convert client voice memos or creator UGC audio into clean text ready for campaign creation and ad copy generation.</div></div>'}
+    </div>
+  </div>`;
+}
+
+async function onAudioFilePick(inp) {
+  const f = inp && inp.files && inp.files[0];
+  if (!f) return;
+  const b64 = await fileToBase64(f);
+  GI_AUDIO_FILE = { name: f.name, mimeType: f.type || "audio/mp3", base64: b64 };
+  if (VIEW === "ai-intel" && GI_TAB === "transcribe") aiIntelHTML();
+}
+
+async function toggleAudioMicRecord() {
+  if (GI_RECORDER && GI_RECORDER.state === "recording") {
+    GI_RECORDER.stop();
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    toast("Microphone recording is not supported in this browser.");
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    GI_REC_CHUNKS = [];
+    GI_REC_SECS = 0;
+    const rec = new MediaRecorder(stream);
+    GI_RECORDER = rec;
+    rec.ondataavailable = (ev) => {
+      if (ev.data && ev.data.size > 0) GI_REC_CHUNKS.push(ev.data);
+    };
+    rec.onstop = async () => {
+      clearInterval(GI_REC_TIMER);
+      stream.getTracks().forEach((t) => t.stop());
+      const blob = new Blob(GI_REC_CHUNKS, { type: rec.mimeType || "audio/webm" });
+      GI_AUDIO_FILE = {
+        name: "voice-brief-" + GI_REC_SECS + "s.webm",
+        mimeType: blob.type || "audio/webm",
+        base64: await fileToBase64(blob),
+      };
+      GI_RECORDER = null;
+      if (VIEW === "ai-intel" && GI_TAB === "transcribe") aiIntelHTML();
+      await runAudioTranscribe();
+    };
+    rec.start();
+    GI_REC_TIMER = setInterval(() => {
+      GI_REC_SECS++;
+      if (VIEW === "ai-intel" && GI_TAB === "transcribe") aiIntelHTML();
+    }, 1000);
+    if (VIEW === "ai-intel" && GI_TAB === "transcribe") aiIntelHTML();
+  } catch (e) {
+    toast("Microphone access denied: " + (e.message || e));
+  }
+}
+
+function renderTranscriptResultHTML(res) {
+  if (res.error) return `<div class="gi-error">${esc(res.error)}</div>`;
+  return `
+  <div>
+    <div class="cd-submeta" style="margin-bottom:8px">Transcribed from ${esc(res.fileName || "audio")} (${esc(res.mimeType || "")})</div>
+    <div class="gi-pre" style="padding:12px;border:1px solid rgba(148,163,184,.16);border-radius:8px;background:rgba(15,23,42,.5)">${esc(res.transcript || "(No speech detected)")}</div>
+    <div class="flexrow" style="margin-top:12px">
+      <button type="button" class="btn small" onclick="launchCampFromTranscript()">Create Campaign from Transcript</button>
+      <button type="button" class="btn ghost small" onclick="copyTextToClip(GI_TRANSCRIPT_RESULT&&GI_TRANSCRIPT_RESULT.transcript||'')">Copy Transcript</button>
+    </div>
+  </div>`;
+}
+
+function launchCampFromTranscript() {
+  const txt = (GI_TRANSCRIPT_RESULT && GI_TRANSCRIPT_RESULT.transcript) || "";
+  if (!txt) return;
+  openNewCamp();
+  if ($("c_headline")) $("c_headline").value = txt.slice(0, 140);
+  updateCampPreview();
+}
+
+async function runAudioTranscribe() {
+  if (!GI_AUDIO_FILE) return toast("Upload an audio file or record a voice memo first.");
+  const btn = $("giTransBtn");
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Transcribing…";
+  }
+  try {
+    GI_TRANSCRIPT_RESULT = await api("/api/gemini/transcribe", {
+      method: "POST",
+      body: JSON.stringify({
+        audioBase64: GI_AUDIO_FILE.base64,
+        mimeType: GI_AUDIO_FILE.mimeType,
+        fileName: GI_AUDIO_FILE.name,
+        prompt: ($("giTransPrompt") && $("giTransPrompt").value) || "",
+      }),
+    });
+  } catch (e) {
+    GI_TRANSCRIPT_RESULT = { error: e.message || String(e) };
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "Transcribe Audio (gemini-3.5-transcribe)";
+    }
+    const box = $("giTransResultBox");
+    if (box && GI_TRANSCRIPT_RESULT) box.innerHTML = renderTranscriptResultHTML(GI_TRANSCRIPT_RESULT);
+  }
+}
+
+window.aiIntelHTML = aiIntelHTML;
+window.switchIntelTab = switchIntelTab;
+window.sendIntelChat = sendIntelChat;
+window.sendIntelStarter = sendIntelStarter;
+window.clearIntelChat = clearIntelChat;
+window.prefillDecideFromCamp = prefillDecideFromCamp;
+window.onDecideImagePick = onDecideImagePick;
+window.runDecisionScorer = runDecisionScorer;
+window.scoreCampModalDraft = scoreCampModalDraft;
+window.onDocFilePick = onDocFilePick;
+window.runDocAnalyzer = runDocAnalyzer;
+window.launchCampFromExtractedDoc = launchCampFromExtractedDoc;
+window.onSearchMediaPick = onSearchMediaPick;
+window.runSemanticSearch = runSemanticSearch;
+window.fillResearchQuery = fillResearchQuery;
+window.runMarketResearch = runMarketResearch;
+window.onAudioFilePick = onAudioFilePick;
+window.toggleAudioMicRecord = toggleAudioMicRecord;
+window.runAudioTranscribe = runAudioTranscribe;
+window.launchCampFromTranscript = launchCampFromTranscript;
 </script>
 </body></html>

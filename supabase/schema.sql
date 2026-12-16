@@ -1,8 +1,6 @@
 -- =============================================================================
--- FreakinADs v2.0.0 — Complete Supabase Cloud Database Schema
--- Run this in your Supabase SQL Editor:
---   https://supabase.com/dashboard/project/zggbcdhpfyrsuiqmfhzh/sql/new
--- Project URL: https://zggbcdhpfyrsuiqmfhzh.supabase.co
+-- FreakinADs v2.2.0 — Complete Supabase Cloud Database Schema
+-- Run this in your Supabase SQL Editor (Project -> SQL Editor -> New query)
 -- =============================================================================
 
 -- 1. Brand configuration table (stores live-editable white-label branding)
