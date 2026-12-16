@@ -1,5 +1,5 @@
 {
-  "name": "FreakinADs — Universal Ads Manager",
+  "name": "FreakinADs",
   "description": "White-label agency Ads Manager, Client Order Desk, Ops Console, Bangla QR OCR, and Zero-Login AI Ad Studio.",
   "requestFramePermissions": ["microphone"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
