@@ -2,6 +2,8 @@ import "dotenv/config";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
+import crypto from "node:crypto";
+import dns from "node:dns/promises";
 import express, { NextFunction, Request, Response } from "express";
 import {
   BrandConfig,
@@ -16,12 +18,17 @@ import {
   maskIfSet,
   orDefault,
   round2,
+  sanitizeBrandDomain,
   sanitizeHex,
+  sanitizeLogoUrl,
+  sanitizeWebUrl,
+  validateBrandImageDataUrl,
 } from "./src/config.js";
 import { GHLClient, PlatformInfo } from "./src/ghl.js";
 import { OrderStore, publicView, sampleShowcaseOrders } from "./src/orders.js";
 import { DefaultSupabaseSchemaSQL, SupabaseClient } from "./src/supabase.js";
 import { AIEngine, AIChatReq, OCRReceiptReq, parseBanglaReceipt, VaultEntry } from "./src/ai.js";
+import { OpsMonitor, verifyWebhookSignature } from "./src/ops-monitor.js";
 
 const ROOT_DIR = process.cwd();
 const TEMPLATE_PATH = path.join(ROOT_DIR, "public", "template.html");
@@ -32,6 +39,8 @@ const BRAND_LOGO_PATH = path.join(ROOT_DIR, "assets", "brand-logo.jpg");
 const indexTemplate = fs.readFileSync(TEMPLATE_PATH, "utf8");
 const paymentQRBytes = fs.existsSync(PAYMENT_QR_PATH) ? fs.readFileSync(PAYMENT_QR_PATH) : Buffer.alloc(0);
 const brandLogoBytes = fs.existsSync(BRAND_LOGO_PATH) ? fs.readFileSync(BRAND_LOGO_PATH) : Buffer.alloc(0);
+let customLogoBytes: Buffer | null = null;
+let customLogoMime = "image/jpeg";
 
 function resolveDataDir(): string {
   const configured = cleanEnv(EnvKeys.DataDir, "");
@@ -88,12 +97,215 @@ let sb: SupabaseClient | null = cfg.supabaseUrl && cfg.supabaseKey ? new Supabas
 const orders = new OrderStore(cfg.dataDir, sb);
 let brand: BrandConfig = { ...DefaultBrand };
 
+const customLogoExts: Array<{ ext: string; mime: string }> = [
+  { ext: "png", mime: "image/png" },
+  { ext: "jpg", mime: "image/jpeg" },
+  { ext: "webp", mime: "image/webp" },
+  { ext: "gif", mime: "image/gif" },
+];
+
+function customLogoPath(ext: string): string {
+  return path.join(cfg.dataDir, `custom-brand-logo.${ext}`);
+}
+
+function loadCustomLogoFromDisk() {
+  for (const item of customLogoExts) {
+    const p = customLogoPath(item.ext);
+    try {
+      if (fs.existsSync(p)) {
+        const buf = fs.readFileSync(p);
+        if (buf.length > 0 && buf.length <= 2 * 1024 * 1024) {
+          customLogoBytes = buf;
+          customLogoMime = item.mime;
+          return;
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }
+  customLogoBytes = null;
+  customLogoMime = "image/jpeg";
+}
+
+function clearCustomLogoFiles() {
+  for (const item of customLogoExts) {
+    const p = customLogoPath(item.ext);
+    try {
+      if (fs.existsSync(p)) fs.unlinkSync(p);
+    } catch {
+      // ignore
+    }
+  }
+  customLogoBytes = null;
+  customLogoMime = "image/jpeg";
+}
+
+loadCustomLogoFromDisk();
+
 const ai = new AIEngine(
   ghl,
   orders,
   () => sb,
   () => ({ ...brand })
 );
+
+const WEBHOOK_SECRET = cleanEnv("WEBHOOK_SECRET", "");
+const opsMonitor = new OpsMonitor(cfg.dataDir);
+
+function registerBackgroundSyncTasks() {
+  opsMonitor.registerTask({
+    id: "ghl_campaigns_sync",
+    name: "GHL Campaigns & Accounts Sync",
+    category: "GHL",
+    description: "Pulls active campaigns, sub-accounts, and ad accounts from GoHighLevel (or local demo store).",
+    scheduleLabel: "Every 5 min",
+    intervalMs: 5 * 60 * 1000,
+    enabled: true,
+    handler: async () => {
+      const start = Date.now();
+      try {
+        const [locs, camps, accts] = await Promise.all([
+          ghl.listLocations(),
+          ghl.listCampaigns(""),
+          ghl.listAdAccounts(""),
+        ]);
+        opsMonitor.recordGhlMetric(Date.now() - start, null);
+        return {
+          status: ghl.connected() ? "SUCCESS" : "WARNING",
+          itemsProcessed: camps.length + accts.length,
+          summary: `${ghl.connected() ? "Live GHL" : "Demo"} sync: ${locs.length} locations, ${camps.length} campaigns, ${accts.length} ad accounts`,
+        };
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        opsMonitor.recordGhlMetric(Date.now() - start, msg);
+        throw err;
+      }
+    },
+  });
+
+  opsMonitor.registerTask({
+    id: "ghl_platform_probes",
+    name: "Multi-Channel Platform Probes",
+    category: "GHL",
+    description: "Verifies API connectivity across Google Ads, Meta (FB/IG), TikTok, and LinkedIn integrations.",
+    scheduleLabel: "Every 10 min",
+    intervalMs: 10 * 60 * 1000,
+    enabled: true,
+    handler: async () => {
+      const start = Date.now();
+      const board = await buildBoard(true);
+      const okCount = board.platforms.filter((p) => p.status === "OPERATIONAL" || (p.probe && p.probe.ok)).length;
+      const failedCount = board.platforms.filter((p) => p.status === "PROBE_FAILED" || p.broken).length;
+      opsMonitor.recordGhlMetric(Date.now() - start, failedCount > 0 ? `${failedCount} platform probe(s) failing` : null);
+      return {
+        status: failedCount > 0 ? "WARNING" : "SUCCESS",
+        itemsProcessed: board.platforms.length,
+        summary: `Probed ${board.platforms.length} channels: ${okCount} healthy, ${failedCount} failing`,
+      };
+    },
+  });
+
+  opsMonitor.registerTask({
+    id: "supabase_orders_sync",
+    name: "Supabase & Orders Store Sync",
+    category: "DATABASE",
+    description: "Checks cloud database health and reconciles persisted order desk records.",
+    scheduleLabel: "Every 5 min",
+    intervalMs: 5 * 60 * 1000,
+    enabled: true,
+    handler: async () => {
+      const totalOrders = orders.list().length;
+      if (!sb || !sb.isConfigured()) {
+        return {
+          status: "WARNING",
+          itemsProcessed: totalOrders,
+          summary: `Local JSON store active (${totalOrders} orders); Supabase key not configured`,
+        };
+      }
+      const healthy = await sb.health();
+      if (!healthy) {
+        throw new Error("Supabase health check returned unreachable");
+      }
+      await orders.syncFromSupabase();
+      const syncedCount = orders.list().length;
+      return {
+        status: "SUCCESS",
+        itemsProcessed: syncedCount,
+        summary: `Supabase healthy — ${syncedCount} order(s) synced`,
+      };
+    },
+  });
+
+  opsMonitor.registerTask({
+    id: "ai_catalog_refresh",
+    name: "AI Model Catalog Refresh",
+    category: "AI",
+    description: "Refreshes cached Puter.js / FreakinAI model registry metadata for the Ad Studio.",
+    scheduleLabel: "Every 30 min",
+    intervalMs: 30 * 60 * 1000,
+    enabled: true,
+    handler: async () => {
+      const models = await ai.fetchPuterModels();
+      return {
+        status: "SUCCESS",
+        itemsProcessed: models.length,
+        summary: `AI catalog verified: ${models.length} models ready (zero-login active)`,
+      };
+    },
+  });
+
+  opsMonitor.registerTask({
+    id: "webhook_queue_audit",
+    name: "Webhook Log & Health Audit",
+    category: "WEBHOOKS",
+    description: "Audits recent inbound webhook delivery statuses, error rate, and signature checks.",
+    scheduleLabel: "Every 15 min",
+    intervalMs: 15 * 60 * 1000,
+    enabled: true,
+    handler: async () => {
+      const ws = opsMonitor.webhookStats();
+      const hasFailures = ws.failed > 0;
+      return {
+        status: hasFailures ? "WARNING" : "SUCCESS",
+        itemsProcessed: ws.total,
+        summary: `${ws.total} logged events (${ws.processed} processed, ${ws.failed} failed, avg ${ws.avgLatencyMs}ms)`,
+      };
+    },
+  });
+}
+
+function processWebhookEvent(source: string, eventType: string, payload: unknown): { ok: boolean; status: "PROCESSED" | "IGNORED" | "FAILED"; summary: string } {
+  const safeSrc = source.toLowerCase();
+  const safeEvt = (eventType || "generic.event").toLowerCase();
+  if (payload && typeof payload === "object" && (payload as { simulateFailure?: boolean }).simulateFailure === true) {
+    return { ok: false, status: "FAILED", summary: `Simulated downstream processing failure for ${safeSrc}:${safeEvt}` };
+  }
+  if (safeSrc === "ghl") {
+    if (safeEvt.includes("opportunity") || safeEvt.includes("lead") || safeEvt.includes("contact")) {
+      return { ok: true, status: "PROCESSED", summary: `Ingested GHL ${safeEvt} event for attribution queue` };
+    }
+    if (safeEvt.includes("campaign")) {
+      void opsMonitor.runTask("ghl_campaigns_sync", "manual");
+      return { ok: true, status: "PROCESSED", summary: `Queued GHL campaign sync from ${safeEvt}` };
+    }
+    return { ok: true, status: "PROCESSED", summary: `Logged GHL webhook event: ${safeEvt}` };
+  }
+  if (safeSrc === "bangla_qr" || safeEvt.includes("payment")) {
+    const trx = payload && typeof payload === "object" ? String((payload as Record<string, unknown>).transactionId ?? "").trim() : "";
+    return {
+      ok: true,
+      status: "PROCESSED",
+      summary: trx ? `Logged payment confirmation webhook (TrxID ${trx.slice(0, 24)})` : `Logged payment webhook (${safeEvt})`,
+    };
+  }
+  if (safeSrc === "meta" || safeSrc === "facebook" || safeSrc === "google" || safeSrc === "tiktok" || safeSrc === "linkedin") {
+    return { ok: true, status: "PROCESSED", summary: `Captured ${safeSrc.toUpperCase()} ad platform callback (${safeEvt})` };
+  }
+  return { ok: true, status: "IGNORED", summary: `Logged unrecognized webhook source "${safeSrc}" (${safeEvt})` };
+}
+
+registerBackgroundSyncTasks();
 
 function upgradeLegacyDefault(b: BrandConfig): BrandConfig {
   if (
@@ -183,19 +395,34 @@ async function buildBoard(liveProbes: boolean): Promise<PlatformBoard> {
 }
 
 const app = express();
-app.use(express.json({ limit: "15mb" }));
+app.use(
+  express.json({
+    limit: "15mb",
+    verify: (req: Request & { rawBody?: string }, _res: Response, buf: Buffer) => {
+      if (req.originalUrl && req.originalUrl.startsWith("/api/webhooks/")) {
+        req.rawBody = buf.toString("utf8");
+      }
+    },
+  })
+);
 
 // CORS
 app.use((req: Request, res: Response, next: NextFunction) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Ops-Token, X-Puter-Token");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Ops-Token, X-Puter-Token, X-Webhook-Signature, X-Hub-Signature-256");
   if (req.method === "OPTIONS") {
     res.status(204).end();
     return;
   }
   next();
 });
+
+function timingSafeEqualToken(provided: string, expected: string): boolean {
+  const a = crypto.createHash("sha256").update(provided, "utf8").digest();
+  const b = crypto.createHash("sha256").update(expected, "utf8").digest();
+  return crypto.timingSafeEqual(a, b);
+}
 
 function opsGuard(req: Request, res: Response, next: NextFunction) {
   if (ghl.cfg.opsToken) {
@@ -204,7 +431,7 @@ function opsGuard(req: Request, res: Response, next: NextFunction) {
       const auth = req.header("Authorization") ?? "";
       tok = auth.startsWith("Bearer ") ? auth.slice(7) : "";
     }
-    if (tok.toLowerCase() !== ghl.cfg.opsToken.toLowerCase()) {
+    if (!tok || !timingSafeEqualToken(tok.toLowerCase(), ghl.cfg.opsToken.toLowerCase())) {
       res.status(401).json({ error: "invalid or missing ops token" });
       return;
     }
@@ -223,6 +450,26 @@ app.get("/", (_req, res) => {
 });
 
 // --- Branding ---
+function buildPortalDnsInstructions(b: BrandConfig) {
+  const portalDomain = sanitizeBrandDomain(b.portalDomain ?? "");
+  const fallbackTarget = sanitizeBrandDomain(b.domain ?? "") || "freakinads.hoooplaaa.space";
+  const expectedCname = sanitizeBrandDomain(b.portalDomainDnsTarget ?? "") || `cname.${fallbackTarget}`;
+  const hash = crypto.createHash("sha256").update(`${b.name}|${portalDomain || fallbackTarget}`).digest("hex").slice(0, 16);
+  const subLabel = portalDomain ? portalDomain.split(".")[0] : "portal";
+  return {
+    portalDomain,
+    portalUrl: portalDomain ? `https://${portalDomain}` : "",
+    status: portalDomain ? (b.portalDomainStatus || "pending_dns") : "unconfigured",
+    checkedAt: b.portalDomainCheckedAt || "",
+    sslEnabled: b.portalSslEnabled !== false,
+    expectedCname,
+    records: [
+      { type: "CNAME", host: subLabel, value: expectedCname, purpose: "Routes custom client portal traffic" },
+      { type: "TXT", host: `_portal-verify.${subLabel}`, value: `fad-verify=${hash}`, purpose: "Domain ownership proof" },
+    ],
+  };
+}
+
 app.get("/api/brand", (_req, res) => {
   res.json(brand);
 });
@@ -230,12 +477,30 @@ app.get("/api/brand", (_req, res) => {
 app.post("/api/brand", (req, res) => {
   const incoming = (req.body ?? {}) as Partial<BrandConfig>;
   const merged: BrandConfig = { ...brand };
-  const keys: Array<keyof BrandConfig> = [
+  const textKeys: Array<keyof BrandConfig> = [
     "name",
     "tagline",
     "owner",
     "logoText",
     "faviconEmoji",
+    "supportEmail",
+    "supportPhone",
+    "resaleNote",
+    "aiProvider",
+    "developerCredit",
+    "portalHeadline",
+  ];
+  for (const k of textKeys) {
+    const val = incoming[k];
+    if (typeof val === "string") {
+      const trimmed = val.trim().slice(0, 200);
+      if (trimmed !== "" || k === "portalHeadline" || k === "logoText") {
+        (merged as unknown as Record<string, string>)[k] = trimmed;
+      }
+    }
+  }
+
+  const colorKeys: Array<keyof BrandConfig> = [
     "primaryColor",
     "accentColor",
     "sidebarBg",
@@ -243,26 +508,191 @@ app.post("/api/brand", (req, res) => {
     "surfaceColor",
     "textColor",
     "mutedColor",
-    "domain",
-    "supportEmail",
-    "supportPhone",
-    "websiteUrl",
-    "resaleNote",
-    "aiProvider",
-    "developerCredit",
   ];
-  for (const k of keys) {
-    const val = incoming[k];
-    if (typeof val === "string" && val !== "") {
-      merged[k] = val;
+  for (const ck of colorKeys) {
+    const val = incoming[ck];
+    if (typeof val === "string" && val.trim() !== "") {
+      (merged as unknown as Record<string, string>)[ck] = sanitizeHex(val.trim(), String(brand[ck] || DefaultBrand[ck]));
     }
   }
+
+  if (typeof incoming.websiteUrl === "string") {
+    const raw = incoming.websiteUrl.trim();
+    if (raw === "") {
+      merged.websiteUrl = "";
+    } else {
+      const safe = sanitizeWebUrl(raw);
+      if (!safe) {
+        res.status(400).json({ error: "Website URL must start with https:// or http://" });
+        return;
+      }
+      merged.websiteUrl = safe;
+    }
+  }
+
+  if (typeof incoming.logoUrl === "string") {
+    const raw = incoming.logoUrl.trim();
+    if (raw === "") {
+      merged.logoUrl = "";
+    } else {
+      const safe = sanitizeLogoUrl(raw);
+      if (!safe) {
+        res.status(400).json({ error: "Logo URL must be a valid https://, http://, or /api/brand-logo path" });
+        return;
+      }
+      merged.logoUrl = safe;
+    }
+  }
+
+  if (typeof incoming.domain === "string") {
+    const raw = incoming.domain.trim();
+    if (raw !== "") {
+      const safe = sanitizeBrandDomain(raw);
+      if (!safe) {
+        res.status(400).json({ error: "Invalid platform domain format (example: ads.youragency.com)" });
+        return;
+      }
+      merged.domain = safe;
+    }
+  }
+
+  if (typeof incoming.portalDomain === "string") {
+    const raw = incoming.portalDomain.trim();
+    const prev = sanitizeBrandDomain(brand.portalDomain ?? "");
+    if (raw === "") {
+      merged.portalDomain = "";
+      merged.portalDomainStatus = "unconfigured";
+      merged.portalDomainCheckedAt = "";
+    } else {
+      const safe = sanitizeBrandDomain(raw);
+      if (!safe) {
+        res.status(400).json({ error: "Invalid client portal domain (example: portal.youragency.com)" });
+        return;
+      }
+      merged.portalDomain = safe;
+      if (safe !== prev) {
+        merged.portalDomainStatus = "pending_dns";
+        merged.portalDomainCheckedAt = "";
+      }
+    }
+  }
+
+  if (typeof incoming.portalDomainDnsTarget === "string") {
+    const raw = incoming.portalDomainDnsTarget.trim();
+    if (raw !== "") {
+      const safe = sanitizeBrandDomain(raw);
+      if (safe) merged.portalDomainDnsTarget = safe;
+    }
+  }
+
+  if (typeof incoming.portalSslEnabled === "boolean") {
+    merged.portalSslEnabled = incoming.portalSslEnabled;
+  }
+
   brand = merged;
   saveBrand(merged);
   res.json(merged);
 });
 
+app.post("/api/brand/logo", (req, res) => {
+  const dataUrl = String((req.body as { dataUrl?: string } | undefined)?.dataUrl ?? "");
+  const validated = validateBrandImageDataUrl(dataUrl);
+  if (!validated) {
+    res.status(400).json({ error: "Invalid logo image. Upload a PNG, JPG, WebP, or GIF file under 2 MB." });
+    return;
+  }
+  try {
+    fs.mkdirSync(cfg.dataDir, { recursive: true });
+    clearCustomLogoFiles();
+    fs.writeFileSync(customLogoPath(validated.ext), validated.buffer);
+    customLogoBytes = validated.buffer;
+    customLogoMime = validated.mime;
+    const logoUrl = `/api/brand-logo?v=${Date.now()}`;
+    brand = { ...brand, logoUrl };
+    saveBrand(brand);
+    res.json({ ok: true, logoUrl, brand });
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : "Failed to persist logo" });
+  }
+});
+
+app.delete("/api/brand/logo", (_req, res) => {
+  clearCustomLogoFiles();
+  brand = { ...brand, logoUrl: "" };
+  saveBrand(brand);
+  res.json({ ok: true, brand });
+});
+
+app.get("/api/brand/domain", (_req, res) => {
+  res.json(buildPortalDnsInstructions(brand));
+});
+
+app.post("/api/brand/domain/verify", async (req, res) => {
+  const rawDom = String((req.body as { portalDomain?: string } | undefined)?.portalDomain ?? brand.portalDomain ?? "").trim();
+  const domain = sanitizeBrandDomain(rawDom);
+  if (!domain) {
+    res.status(400).json({ error: "Enter a valid client portal domain first (example: portal.youragency.com)." });
+    return;
+  }
+
+  const info = buildPortalDnsInstructions({ ...brand, portalDomain: domain });
+  const expected = info.expectedCname.toLowerCase();
+  const baseHost = sanitizeBrandDomain(brand.domain || "") || "";
+  let cnameRecords: string[] = [];
+  let aRecords: string[] = [];
+
+  try {
+    const withTimeout = <T>(p: Promise<T>, ms = 4000): Promise<T> =>
+      Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error("dns_timeout")), ms))]);
+    const [cnameRes, aRes] = await Promise.allSettled([
+      withTimeout(dns.resolveCname(domain)),
+      withTimeout(dns.resolve4(domain)),
+    ]);
+    if (cnameRes.status === "fulfilled") cnameRecords = cnameRes.value.map((r) => r.toLowerCase().replace(/\.+$/, ""));
+    if (aRes.status === "fulfilled") aRecords = aRes.value;
+  } catch {
+    // keep empty arrays
+  }
+
+  const cnameMatched = cnameRecords.some((r) => r === expected || (baseHost && (r === baseHost || r.endsWith(`.${baseHost}`))));
+  const verified = cnameMatched;
+  const status: "verified" | "pending_dns" = verified ? "verified" : "pending_dns";
+  const checkedAt = new Date().toISOString();
+
+  brand = {
+    ...brand,
+    portalDomain: domain,
+    portalDomainStatus: status,
+    portalDomainCheckedAt: checkedAt,
+  };
+  saveBrand(brand);
+
+  const message = verified
+    ? `DNS verified! ${domain} points to ${cnameRecords[0] || expected}.`
+    : cnameRecords.length > 0
+    ? `CNAME currently points to ${cnameRecords[0]}. Update it to ${expected} and re-verify.`
+    : aRecords.length > 0
+    ? `A record found (${aRecords[0]}), waiting for CNAME to ${expected}.`
+    : `No DNS records detected for ${domain} yet. Add the CNAME & TXT records below and verify again after propagation.`;
+
+  res.json({
+    ok: true,
+    domain,
+    portalUrl: `https://${domain}`,
+    status,
+    verified,
+    checkedAt,
+    expectedCname: expected,
+    cnameRecords,
+    aRecords,
+    records: info.records,
+    message,
+    brand,
+  });
+});
+
 app.post("/api/brand/reset", (_req, res) => {
+  clearCustomLogoFiles();
   brand = { ...DefaultBrand };
   saveBrand(brand);
   res.json(brand);
@@ -279,6 +709,7 @@ async function handleStatus(_req: Request, res: Response) {
     tokenSet: ghl.cfg.token !== "",
     brandName: brand.name,
     brandOwner: brand.owner,
+    portalDomain: brand.portalDomain || brand.domain,
     version: brand.version,
     supabaseUrl: sb ? sb.url() : DefaultSupabaseURL,
     supabaseConnected: sbConnected,
@@ -303,6 +734,12 @@ app.get("/api/payment-qr", (_req, res) => {
 });
 
 function serveBrandLogo(_req: Request, res: Response) {
+  if (customLogoBytes && customLogoBytes.length > 0) {
+    res.setHeader("Content-Type", customLogoMime);
+    res.setHeader("Cache-Control", "no-cache, must-revalidate");
+    res.send(customLogoBytes);
+    return;
+  }
   if (brandLogoBytes.length === 0) {
     res.status(404).end();
     return;
@@ -358,6 +795,12 @@ app.post("/api/ai/chat", async (req, res) => {
     case "ad_copy": {
       const pack = await ai.buildAdCopyPack({ ...body, model }, tok);
       res.json({ ok: true, task: "ad_copy", zeroLogin: true, model, pack });
+      return;
+    }
+    case "creative_layout":
+    case "ad_layout": {
+      const creativePack = await ai.buildCreativeLayouts({ ...body, model }, tok);
+      res.json({ ok: true, task: "creative_layout", zeroLogin: true, model, creativePack });
       return;
     }
     case "polish_brief": {
@@ -809,11 +1252,238 @@ async function handlePlatformsCheck(_req: Request, res: Response) {
 app.get("/api/ops/platforms/check", opsGuard, handlePlatformsCheck);
 app.post("/api/ops/platforms/check", opsGuard, handlePlatformsCheck);
 
+// --- Ops Console Monitoring: Sync Tasks, GHL Status & Webhook Logs ---
+const safeSourceRx = /^[a-z0-9_-]{2,40}$/i;
+
+async function buildGhlStatusSnapshot(forceProbe = false) {
+  const start = Date.now();
+  let probeError: string | null = null;
+  if (forceProbe || !cachedBoard) {
+    try {
+      await buildBoard(forceProbe);
+      opsMonitor.recordGhlMetric(Date.now() - start, null);
+    } catch (err) {
+      probeError = err instanceof Error ? err.message : String(err);
+      opsMonitor.recordGhlMetric(Date.now() - start, probeError);
+    }
+  }
+  const rt = opsMonitor.runtimeSnapshot();
+  const platforms = cachedBoard?.platforms ?? [];
+  const operationalCount = platforms.filter((p) => p.status === "OPERATIONAL").length;
+  const degradedCount = platforms.filter((p) => p.status === "DEGRADED").length;
+  const failedCount = platforms.filter((p) => p.status === "PROBE_FAILED" || p.broken).length;
+  return {
+    connected: ghl.connected(),
+    mode: ghl.mode(),
+    baseUrl: ghl.cfg.baseUrl,
+    tokenConfigured: ghl.cfg.token !== "",
+    tokenPreview: maskIfSet(ghl.cfg.token),
+    locationIdConfigured: ghl.cfg.locationId !== "",
+    locationIdPreview: maskIfSet(ghl.cfg.locationId),
+    opsTokenProtected: ghl.cfg.opsToken !== "",
+    webhookSecretConfigured: WEBHOOK_SECRET !== "",
+    checkedAt: cachedBoard?.checkedAt ?? new Date().toISOString(),
+    lastLatencyMs: rt.lastGhlLatencyMs,
+    lastError: probeError ?? rt.lastGhlError,
+    allOperational: cachedBoard?.allOperational ?? false,
+    summary: { total: platforms.length, operational: operationalCount, degraded: degradedCount, failed: failedCount },
+    platforms,
+  };
+}
+
+app.get("/api/ops/overview", opsGuard, async (_req, res) => {
+  const sbConnected = sb ? await sb.health() : false;
+  const ghlStatus = await buildGhlStatusSnapshot(false);
+  const webhookStats = opsMonitor.webhookStats();
+  res.json({
+    serverTime: new Date().toISOString(),
+    runtime: opsMonitor.runtimeSnapshot(),
+    ghl: ghlStatus,
+    supabase: {
+      url: sb ? sb.url() : DefaultSupabaseURL,
+      configured: Boolean(sb && sb.isConfigured()),
+      connected: sbConnected,
+    },
+    puter: {
+      zeroLoginReady: true,
+      sponsoredConfigured: ai.puterToken() !== "",
+      sponsoredPreview: maskIfSet(ai.puterToken()),
+    },
+    orders: orders.stats(),
+    syncTasks: opsMonitor.listTasks(),
+    webhookStats,
+    recentWebhooks: opsMonitor.listWebhooks({ limit: 50 }),
+    webhookEndpointBase: "/api/webhooks",
+  });
+});
+
+app.get("/api/ops/ghl-status", opsGuard, async (req, res) => {
+  const forceProbe = String(req.query.probe ?? "") === "1" || String(req.query.probe ?? "").toLowerCase() === "true";
+  res.json(await buildGhlStatusSnapshot(forceProbe));
+});
+
+app.get("/api/ops/sync", opsGuard, (_req, res) => {
+  res.json({ tasks: opsMonitor.listTasks() });
+});
+
+app.post("/api/ops/sync/run-all", opsGuard, async (_req, res) => {
+  const tasks = await opsMonitor.runAllTasks("manual");
+  res.json({ ok: true, tasks });
+});
+
+app.post("/api/ops/sync/:taskId/run", opsGuard, async (req, res) => {
+  const taskId = String(req.params.taskId);
+  const task = await opsMonitor.runTask(taskId, "manual");
+  if (!task) {
+    res.status(404).json({ error: `sync task "${taskId}" not found` });
+    return;
+  }
+  res.json({ ok: true, task });
+});
+
+app.post("/api/ops/sync/:taskId/toggle", opsGuard, (req, res) => {
+  const taskId = String(req.params.taskId);
+  const enabled = Boolean((req.body as { enabled?: boolean } | undefined)?.enabled);
+  const task = opsMonitor.setTaskEnabled(taskId, enabled);
+  if (!task) {
+    res.status(404).json({ error: `sync task "${taskId}" not found` });
+    return;
+  }
+  res.json({ ok: true, task });
+});
+
+app.get("/api/ops/webhooks", opsGuard, (req, res) => {
+  const logs = opsMonitor.listWebhooks({
+    source: String(req.query.source ?? ""),
+    status: String(req.query.status ?? ""),
+    q: String(req.query.q ?? ""),
+    limit: Number(req.query.limit ?? 100),
+  });
+  res.json({ stats: opsMonitor.webhookStats(), logs });
+});
+
+app.post("/api/ops/webhooks/test", opsGuard, (req, res) => {
+  const start = Date.now();
+  const body = (req.body ?? {}) as { source?: string; eventType?: string; payload?: unknown; simulateFailure?: boolean };
+  const rawSource = String(body.source ?? "ghl").trim().toLowerCase();
+  const source = safeSourceRx.test(rawSource) ? rawSource : "ghl";
+  const eventType = String(body.eventType ?? `${source}.test_event`).trim().slice(0, 96);
+  const payload = body.payload && typeof body.payload === "object"
+    ? { ...(body.payload as Record<string, unknown>), ...(body.simulateFailure ? { simulateFailure: true } : {}) }
+    : {
+        eventId: `evt_${crypto.randomBytes(4).toString("hex")}`,
+        source,
+        eventType,
+        locationId: maskIfSet(ghl.cfg.locationId) || "loc-demo-1",
+        timestamp: new Date().toISOString(),
+        ...(body.simulateFailure ? { simulateFailure: true } : {}),
+      };
+  const outcome = processWebhookEvent(source, eventType, payload);
+  const entry = opsMonitor.recordWebhook({
+    source,
+    eventType,
+    method: "POST",
+    path: `/api/webhooks/${source}`,
+    status: outcome.status,
+    httpCode: outcome.ok ? 200 : 500,
+    durationMs: Date.now() - start,
+    signatureValid: WEBHOOK_SECRET ? true : null,
+    summary: `[Test] ${outcome.summary}`,
+    headers: { "content-type": "application/json", "x-webhook-source": source, "x-ops-test": "true" },
+    payload,
+    clientIp: "internal-ops-console",
+    error: outcome.ok ? undefined : outcome.summary,
+    isTest: true,
+  });
+  res.status(outcome.ok ? 200 : 502).json({ ok: outcome.ok, entry, stats: opsMonitor.webhookStats() });
+});
+
+app.post("/api/ops/webhooks/:id/replay", opsGuard, (req, res) => {
+  const id = String(req.params.id);
+  const existing = opsMonitor.getWebhook(id);
+  if (!existing) {
+    res.status(404).json({ error: "webhook log entry not found" });
+    return;
+  }
+  const outcome = processWebhookEvent(existing.source, existing.eventType, existing.payload);
+  const updated = opsMonitor.markWebhookReplayed(
+    id,
+    outcome.ok,
+    `[Replayed #${(existing.replayCount || 0) + 1}] ${outcome.summary}`,
+    outcome.ok ? undefined : outcome.summary
+  );
+  res.status(outcome.ok ? 200 : 502).json({ ok: outcome.ok, entry: updated, stats: opsMonitor.webhookStats() });
+});
+
+app.delete("/api/ops/webhooks", opsGuard, (_req, res) => {
+  const cleared = opsMonitor.clearWebhooks();
+  res.json({ ok: true, cleared, stats: opsMonitor.webhookStats() });
+});
+
+// Public webhook receiver (optional HMAC verification when WEBHOOK_SECRET is set)
+app.post("/api/webhooks/:source", (req: Request & { rawBody?: string }, res: Response) => {
+  const start = Date.now();
+  const sourceRaw = String(req.params.source ?? "").trim().toLowerCase();
+  if (!safeSourceRx.test(sourceRaw)) {
+    res.status(400).json({ error: "invalid webhook source identifier" });
+    return;
+  }
+  const payload = req.body ?? {};
+  const eventType =
+    (typeof payload === "object" && payload && String((payload as Record<string, unknown>).type ?? (payload as Record<string, unknown>).event ?? "")) ||
+    req.header("X-Event-Type") ||
+    `${sourceRaw}.event`;
+
+  const sigHeader = req.header("X-Webhook-Signature") ?? req.header("X-Hub-Signature-256");
+  const rawBody = req.rawBody ?? JSON.stringify(payload);
+  const sigValid = verifyWebhookSignature(rawBody, sigHeader, WEBHOOK_SECRET);
+  if (WEBHOOK_SECRET && sigValid !== true) {
+    opsMonitor.recordWebhook({
+      source: sourceRaw,
+      eventType: String(eventType),
+      method: req.method,
+      path: req.path,
+      status: "FAILED",
+      httpCode: 401,
+      durationMs: Date.now() - start,
+      signatureValid: false,
+      summary: "Rejected webhook: invalid or missing HMAC signature",
+      headers: req.headers,
+      payload,
+      clientIp: req.ip || req.socket.remoteAddress || "unknown",
+      error: "invalid_signature",
+    });
+    res.status(401).json({ error: "invalid webhook signature" });
+    return;
+  }
+
+  const outcome = processWebhookEvent(sourceRaw, String(eventType), payload);
+  const entry = opsMonitor.recordWebhook({
+    source: sourceRaw,
+    eventType: String(eventType),
+    method: req.method,
+    path: req.path,
+    status: outcome.status,
+    httpCode: outcome.ok ? 202 : 500,
+    durationMs: Date.now() - start,
+    signatureValid: sigValid,
+    summary: outcome.summary,
+    headers: req.headers,
+    payload,
+    clientIp: req.ip || req.socket.remoteAddress || "unknown",
+    error: outcome.ok ? undefined : outcome.summary,
+  });
+
+  res.status(outcome.ok ? 202 : 500).json({ ok: outcome.ok, id: entry.id, status: entry.status });
+});
+
 // --- Startup ---
 async function start() {
   await loadBrand();
   await orders.syncFromSupabase();
   await ai.initLPAndVault();
+  opsMonitor.startScheduler();
+  void opsMonitor.runAllTasks("startup");
 
   const port = Number.parseInt(process.env[EnvKeys.Port] ?? "", 10) || DefaultPort;
   const host = "0.0.0.0";

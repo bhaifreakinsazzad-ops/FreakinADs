@@ -646,6 +646,70 @@ button.btn.ghost:hover {
 .order-spec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px;padding:10px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.06);border-radius:10px}
 .order-spec-item .osl{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);font-weight:700}
 .order-spec-item .osv{font-size:12.5px;font-weight:700;color:var(--text);margin-top:2px}
+/* ---------- Ops Console Monitoring ---------- */
+.badge.SUCCESS,.badge.PROCESSED{background:#22c55e22;color:#4ade80}
+.badge.WARNING,.badge.RECEIVED{background:#f59e0b22;color:#fbbf24}
+.badge.FAILED{background:#ef444422;color:#f87171}
+.badge.RUNNING{background:#38bdf822;color:#7dd3fc}
+.badge.IDLE,.badge.IGNORED{background:#64748b33;color:#cbd5e1}
+.ops-kv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+/* ---------- Zero-Login Creative Layout Studio ---------- */
+.cl-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+@media(max-width:1100px){.cl-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.cl-gallery{grid-template-columns:1fr}}
+.cl-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.11);border-radius:12px;padding:10px;cursor:pointer;transition:all .18s ease;display:flex;flex-direction:column;gap:8px}
+.cl-card:hover{background:rgba(255,255,255,.06);border-color:rgba(56,189,248,.42);transform:translateY(-1px)}
+.cl-card.active{border-color:var(--accent);background:linear-gradient(135deg,rgba(124,58,237,.16),rgba(34,211,238,.12));box-shadow:0 8px 24px rgba(34,211,238,.18)}
+.cl-mini{position:relative;border-radius:9px;padding:11px;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;border:1px solid rgba(255,255,255,.14)}
+.cl-mini-badge{display:inline-block;align-self:flex-start;font-size:8.5px;font-weight:800;letter-spacing:.5px;padding:2px 6px;border-radius:5px;color:#08070c;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-mini-head{font-size:11.5px;font-weight:800;color:#fff;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:5px 0}
+.cl-mini-cta{font-size:9px;font-weight:800;padding:4px 8px;border-radius:6px;color:#fff;align-self:flex-start}
+.cl-mini-split{display:grid;grid-template-columns:1.35fr .65fr;gap:8px;align-items:center}
+.cl-mini-stat{border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);padding:8px 4px;text-align:center;font-weight:900;font-size:11px;color:#fff}
+.cl-tpl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
+@media(max-width:640px){.cl-tpl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cl-tpl-btn{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:9px;padding:7px 9px;color:var(--text);font-size:11.5px;font-weight:700;cursor:pointer;text-align:left;transition:all .16s ease}
+.cl-tpl-btn:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28)}
+.cl-tpl-btn.active{background:linear-gradient(135deg,rgba(168,85,247,.28),rgba(56,189,248,.2));border-color:var(--accent);color:#fff}
+.cl-tpl-btn small{display:block;font-size:9.5px;color:var(--muted);font-weight:600;margin-top:1px}
+.cl-canvas-stage{position:relative;text-align:center;margin:12px 0;background:radial-gradient(circle at 50% 0%,rgba(124,58,237,.16),rgba(0,0,0,.45));padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,.09);display:flex;flex-direction:column;align-items:center;gap:10px}
+.cl-studio-grid{display:grid;grid-template-columns:1.18fr .82fr;gap:18px;align-items:start}
+@media(max-width:980px){.cl-studio-grid{grid-template-columns:1fr}}
+/* ---------- White-Label Brand Studio ---------- */
+.wl-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:16px;align-items:start}
+@media(max-width:1020px){.wl-grid{grid-template-columns:1fr}}
+.wl-logo-drop{border:1.5px dashed rgba(56,189,248,.38);border-radius:12px;padding:14px;background:rgba(0,0,0,.22);display:flex;align-items:center;gap:14px;transition:all .18s ease;cursor:pointer}
+.wl-logo-drop:hover,.wl-logo-drop.drag{border-color:var(--accent);background:rgba(56,189,248,.08)}
+.wl-logo-preview{width:64px;height:64px;border-radius:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#fff;overflow:hidden;border:1px solid rgba(255,255,255,.16);background:linear-gradient(135deg,var(--primary),var(--accent))}
+.wl-logo-preview img{width:100%;height:100%;object-fit:cover;display:block}
+.wl-color-pair{display:flex;align-items:center;gap:6px}
+.wl-color-pair input[type="color"]{width:42px;height:36px;padding:2px;flex-shrink:0;cursor:pointer}
+.wl-color-pair input[type="text"]{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;text-transform:uppercase;min-width:0}
+.wl-preview-shell{border-radius:14px;border:1px solid rgba(255,255,255,.14);overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.wl-browser-bar{background:rgba(0,0,0,.55);padding:9px 12px;display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(255,255,255,.08)}
+.wl-dots{display:flex;gap:5px}
+.wl-dots i{width:9px;height:9px;border-radius:50%;display:block;background:rgba(255,255,255,.2)}
+.wl-url-bar{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:7px;padding:4px 10px;font-size:11.5px;color:#e2e8f0;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl-dns-box{margin-top:10px;padding:12px;border-radius:10px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.09)}
+.wl-dns-row{display:grid;grid-template-columns:62px 1fr 1.6fr auto;gap:8px;align-items:center;font-size:11.5px;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.08)}
+.wl-dns-row:last-child{border-bottom:0;padding-bottom:0}
+@media(max-width:680px){.wl-dns-row{grid-template-columns:56px 1fr auto}.wl-dns-row .wl-dns-val{grid-column:1 / -1}}
+.wl-dns-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#e2e8f0;background:rgba(255,255,255,.05);padding:3px 6px;border-radius:5px;word-break:break-all}
+.wl-status-pill{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:999px;letter-spacing:.4px}
+.wl-status-pill.verified{background:rgba(34,197,94,.16);color:#4ade80;border:1px solid rgba(34,197,94,.35)}
+.wl-status-pill.pending_dns{background:rgba(245,158,11,.16);color:#fbbf24;border:1px solid rgba(245,158,11,.35)}
+.wl-status-pill.unconfigured{background:rgba(148,163,184,.16);color:#cbd5e1;border:1px solid rgba(148,163,184,.28)}
+.ops-kv{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:10px 12px}
+.ops-kv .k{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);font-weight:700}
+.ops-kv .v{font-size:13px;font-weight:700;color:var(--text);margin-top:3px;word-break:break-word}
+.ops-codebox{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;background:rgba(7,10,18,.82);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:12px;color:#e2e8f0;max-height:280px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.ops-task-card{background:var(--surface);border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.ops-task-card.status-FAILED{border-color:rgba(248,113,113,.45)}
+.ops-task-card.status-WARNING{border-color:rgba(251,191,36,.35)}
+.ops-task-card.status-SUCCESS{border-color:rgba(74,222,128,.22)}
+.ops-pulse-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}
+.ops-pulse-dot.on{background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.18);animation:pulse 1.6s infinite}
+.ops-pulse-dot.off{background:#64748b}
 </style>
 </head>
 <body>
@@ -677,7 +741,7 @@ button.btn.ghost:hover {
         <span style="font-size:10px;opacity:.7">▾</span>
       </summary>
       <div style="display:flex;flex-direction:column;gap:4px;margin-top:4px">
-        <button class="navbtn" data-view="ops">🛠 Ops Fulfillment</button>
+        <button class="navbtn" data-view="ops">🛠 Ops Console</button>
         <button class="navbtn" data-view="branding">🎨 White-Label Studio</button>
       </div>
     </details>
@@ -945,6 +1009,17 @@ button.btn.ghost:hover {
   </div>
 </div></div>
 
+<!-- Webhook Log Inspector Modal -->
+<div class="modal-bg" id="webhookDetailModal" onclick="if(event.target===this)closeModal('webhookDetailModal')"><div class="modal" style="width:min(760px,95vw)">
+  <div class="flexrow" style="margin-bottom:12px">
+    <h3 id="wh_title" style="margin:0">Webhook Log Details</h3>
+    <div class="spacer"></div>
+    <button class="btn small" id="wh_replay_btn" type="button">⟳ Replay Event</button>
+    <button class="btn ghost small" type="button" onclick="closeModal('webhookDetailModal')">Close</button>
+  </div>
+  <div id="wh_body"></div>
+</div></div>
+
 <!-- Custom Glassmorphic Confirm / Prompt Dialog Modal -->
 <div class="modal-bg" id="glassDialogModal" onclick="if(event.target===this)resolveGlassDialog(null)">
   <div class="modal" style="width:min(460px,92vw)">
@@ -984,7 +1059,7 @@ button.btn.ghost:hover {
 <script>
 "use strict";
 let BRAND={}, STATUS={}, CAMPS=[], ACCOUNTS=[], LOCS=[], SNAPSHOTS=[], VIEW="dashboard", CUR=null;
-let CATALOG=[], MYORDERS=[], OPSORDERS=[], OPSSTATS=null, OPS_TOKEN=localStorage.getItem("fad_ops_token")||"";
+let CATALOG=[], MYORDERS=[], OPSORDERS=[], OPSSTATS=null, OPS_TOKEN="", OPS_UNLOCKED=false;
 let TRACK_ID=new URLSearchParams(location.search).get("track")||"";
 
 const $=id=>document.getElementById(id);
@@ -1005,7 +1080,12 @@ async function api(path,opts={}){
     throw err;
   }
 }
-async function opsApi(path,opts={}){opts.headers={"Content-Type":"application/json","X-Ops-Token":OPS_TOKEN,...(opts.headers||{})};return api(path,opts);}
+async function opsApi(path,opts={}){
+  const hdrs={"Content-Type":"application/json",...(opts.headers||{})};
+  if(OPS_TOKEN)hdrs["Authorization"]="Bearer "+OPS_TOKEN;
+  opts.headers=hdrs;
+  return api(path,opts);
+}
 function toast(msg){const t=$("toast");if(!t)return;t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600);}
 function openModal(id){const el=$(id);if(el)el.classList.add("open");popModal(id);}function closeModal(id){const el=$(id);if(el)el.classList.remove("open")}
 function roiClass(v){return v>=10?"roi-good":v>=4?"roi-mid":"roi-bad";}
@@ -1017,20 +1097,37 @@ function formatBrandWordmark(name){
   }
   return esc(n);
 }
-function applyBrand(b){if(!b)return;BRAND=b;document.title=b.name+" — "+(b.tagline||"Universal Ads Manager");
+function safeBrandAssetUrl(u){
+  const s=String(u||"").trim();
+  if(!s)return "";
+  if(s.startsWith("/api/brand-logo"))return s;
+  try{const p=new URL(s);if(p.protocol==="https:"||p.protocol==="http:")return p.toString();}catch(_){}
+  return "";
+}
+function applyBrand(b){if(!b)return;BRAND=b;document.title=(b.name||"FreakinADs")+" — "+(b.tagline||"Universal Ads Manager");
   const bn=$("brandName");if(bn)bn.innerHTML=formatBrandWordmark(b.name);
   const bt=$("brandTag");if(bt)bt.textContent=(b.tagline||"UNIVERSAL ADS MANAGER").toUpperCase();
+  const safeLogo=safeBrandAssetUrl(b.logoUrl);
   const lm=$("logoMark");
   if(lm){
-    if(b.name==="FreakinADs"||!b.logoText||b.logoText==="∞↗"||b.logoText==="F!ADs"){
-      lm.innerHTML='<img src="/api/brand-logo" alt="'+esc(b.name)+' Logo" width="41" height="41" fetchpriority="high" style="width:100%;height:100%;object-fit:cover;border-radius:10.5px;display:block">';
+    const pCol=b.primaryColor||"#A855F7";
+    const aCol=b.accentColor||"#38BDF8";
+    lm.style.background="linear-gradient(135deg,"+aCol+","+pCol+")";
+    if(safeLogo){
+      lm.innerHTML='<img src="'+esc(safeLogo)+'" alt="'+esc(b.name||'Agency')+' Logo" width="41" height="41" fetchpriority="high" onerror="this.remove();" style="width:100%;height:100%;object-fit:cover;border-radius:10.5px;display:block">';
+    }else if(b.name==="FreakinADs"||!b.logoText||b.logoText==="∞↗"||b.logoText==="F!ADs"){
+      lm.innerHTML='<img src="/api/brand-logo" alt="'+esc(b.name||'Agency')+' Logo" width="41" height="41" fetchpriority="high" style="width:100%;height:100%;object-fit:cover;border-radius:10.5px;display:block">';
     }else{
       lm.textContent=b.logoText.slice(0,4);
     }
   }
+  const fav=document.querySelector('link[rel="icon"]');
+  if(fav&&safeLogo)fav.setAttribute("href",safeLogo);
+  else if(fav)fav.setAttribute("href","/api/brand-logo");
   const owner=b.owner||"Hoooplaaa Incorporated";
   const note=b.resaleNote||"Digital Sales & Marketing Agency";
-  const web=b.websiteUrl||"https://hoooplaaa.space";
+  const web=safeBrandAssetUrl(b.websiteUrl)||"https://hoooplaaa.space";
+  const portalDom=b.portalDomain||b.domain||"freakinads.hoooplaaa.space";
   const email=b.supportEmail||"hoooplaaaincorporated@gmail.com";
   const phone=b.supportPhone||"+8801778307704";
   const aiProv=b.aiProvider||"Hamoodi SyntheTech Intelligence";
@@ -1038,8 +1135,8 @@ function applyBrand(b){if(!b)return;BRAND=b;document.title=b.name+" — "+(b.tag
   const rf=$("railFoot");
   if(rf)rf.innerHTML=`<div style="border-top:1px solid rgba(255,255,255,.08);padding-top:8px">
     <b style="color:var(--text);font-size:11.5px">${esc(owner)}</b><br>
-    <span style="color:#7DD3FC;font-weight:600">${esc(note)}</span><br>
-    <a href="${esc(web)}" target="_blank" rel="noopener">${esc(web.replace(/^https?:\/\//,''))}</a> · <a href="https://${esc(b.domain||'freakinads.hoooplaaa.space')}" target="_blank" rel="noopener">${esc(b.domain||'freakinads.hoooplaaa.space')}</a><br>
+    <span style="color:var(--accent);font-weight:600">${esc(note)}</span><br>
+    <a href="${esc(web)}" target="_blank" rel="noopener">${esc(web.replace(/^https?:\/\//,''))}</a> · <a href="https://${esc(portalDom)}" target="_blank" rel="noopener">${esc(portalDom)}</a><br>
     <a href="mailto:${esc(email)}" style="color:var(--muted)">${esc(email)}</a><br>
     <a href="tel:${esc(phone)}" style="color:var(--muted)">${esc(phone)}</a>
     <div style="margin-top:6px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.08);font-size:10px">
@@ -1050,19 +1147,23 @@ function applyBrand(b){if(!b)return;BRAND=b;document.title=b.name+" — "+(b.tag
   const mf=$("mainFooter");
   if(mf)mf.innerHTML=`
     <div>
-      <b style="color:var(--text)">${esc(owner)}</b> — <span style="color:#7DD3FC">${esc(note)}</span>
+      <b style="color:var(--text)">${esc(owner)}</b> — <span style="color:var(--accent)">${esc(note)}</span>
       <span style="margin:0 6px;opacity:.4">|</span>
       <a href="${esc(web)}" target="_blank" rel="noopener">${esc(web)}</a> ·
       <a href="mailto:${esc(email)}">${esc(email)}</a> ·
       <a href="tel:${esc(phone)}">${esc(phone)}</a>
     </div>
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span class="tag" style="color:var(--accent);border-color:rgba(56,189,248,.3)">🌐 ${esc(portalDom)}</span>
       <span class="tag" style="color:#c084fc;border-color:rgba(168,85,247,.35);background:rgba(168,85,247,.12)">🧠 AI Technology: ${esc(aiProv)}</span>
       <span style="color:var(--text);font-weight:600">© ${esc(devCred)}</span>
     </div>`;
   const root=document.documentElement.style;
   if(b.primaryColor)root.setProperty("--primary",b.primaryColor);
   if(b.accentColor)root.setProperty("--accent",b.accentColor);
+  if(b.primaryColor&&b.accentColor){
+    root.setProperty("--brand-ads-gradient",`linear-gradient(95deg, ${b.primaryColor} 0%, ${b.accentColor} 100%)`);
+  }
   if(b.sidebarBg)root.setProperty("--sidebar",b.sidebarBg);
   if(b.backgroundColor)root.setProperty("--bg",b.backgroundColor);
   if(b.surfaceColor)root.setProperty("--surface",b.surfaceColor);
@@ -1103,9 +1204,9 @@ function locQ(){const el=$("locSel");const v=el?el.value:"";return v?("?location
 document.querySelectorAll(".navbtn").forEach(b=>b.onclick=()=>{VIEW=b.dataset.view;
   document.querySelectorAll(".navbtn").forEach(x=>x.classList.toggle("active",x===b));render();});
 
-function setViewTitle(){$("viewTitle").textContent={dashboard:"Executive Command Center",aistudio:"AI Ad Studio — Zero-Login Copy, Creative, Media & Funnel Hub",campaigns:"Multi-Channel Campaigns",accounts:"Connected Ad Accounts",snapshots:"Revenue Attribution Snapshots",platforms:"Platform Health — Google · Meta · TikTok · LinkedIn",orders:"Order Desk — Launch & Track Custom Campaigns",wallet:"FreakinWallet — BDT ↔ USD Ad Budget Hub",ops:"Agency Ops — Fulfillment & SLA Queue",branding:"White-Label Brand Studio"}[VIEW];}
+function setViewTitle(){$("viewTitle").textContent={dashboard:"Executive Command Center",aistudio:"AI Ad Studio — Zero-Login Copy, Creative, Media & Funnel Hub",campaigns:"Multi-Channel Campaigns",accounts:"Connected Ad Accounts",snapshots:"Revenue Attribution Snapshots",platforms:"Platform Health — Google · Meta · TikTok · LinkedIn",orders:"Order Desk — Launch & Track Custom Campaigns",wallet:"FreakinWallet — BDT ↔ USD Ad Budget Hub",ops:"Ops Console — Sync Tasks, GHL Status & Webhook Logs",branding:"White-Label Brand Studio"}[VIEW];}
 
-function render(){setViewTitle();const c=$("content");
+function render(){setViewTitle();if(VIEW!=="ops"&&typeof stopOpsPoll==="function")stopOpsPoll();const c=$("content");
   if(VIEW==="dashboard")c.innerHTML=dashHTML();
   else if(VIEW==="aistudio"){aiStudioHTML();return;}
   else if(VIEW==="campaigns")c.innerHTML=campsHTML();
@@ -1589,48 +1690,460 @@ async function runLiveProbes(){
   finally{if(b){b.disabled=false;b.textContent="🛰 Run Live Probes (real GHL API calls)";}}
 }
 
-/* ---------- Branding studio ---------- */
-function brandHTML(){const b=BRAND;
-  const inp=(k,l,t="text")=>`<div class="frow"><label>${l}</label><input data-brand="${k}" type="${t}" value="${esc(b[k]||"")}"></div>`;
-  const col=(k,l)=>`<div class="frow"><label>${l}</label><input data-brand="${k}" type="color" value="${esc(b[k]||"#000000")}" style="height:40px;padding:3px"></div>`;
+/* ---------- White-Label Brand Studio ---------- */
+let BRAND_DNS_INFO = null;
+
+function brandHTML(){
+  const b = BRAND || {};
+  const inp = (k, l, ph = "", extra = "") =>
+    `<div class="frow"><label>${l}</label><input data-brand="${k}" type="text" value="${esc(b[k] || "")}" placeholder="${esc(ph)}" oninput="updateBrandPreview()" ${extra}></div>`;
+  const col = (k, l, defHex) => {
+    const val = b[k] || defHex;
+    return `<div class="frow"><label>${l}</label><div class="wl-color-pair">` +
+      `<input data-brand="${k}" id="bc_pick_${k}" type="color" value="${esc(/^#[0-9a-f]{6}$/i.test(val) ? val : defHex)}" oninput="syncBrandColorInput('${k}','picker')">` +
+      `<input id="bc_hex_${k}" type="text" value="${esc(val)}" maxlength="9" placeholder="${defHex}" oninput="syncBrandColorInput('${k}','hex')">` +
+      `</div></div>`;
+  };
+  const safeLogo = safeBrandAssetUrl(b.logoUrl);
+  const pDom = (b.portalDomain || "").trim();
+  const displayDom = pDom || b.domain || "portal.youragency.com";
+  const dnsStatus = pDom ? (b.portalDomainStatus || "pending_dns") : "unconfigured";
+  const statusLabel = dnsStatus === "verified" ? "VERIFIED" : dnsStatus === "pending_dns" ? "PENDING DNS" : "NOT CONFIGURED";
+  const dnsRecords = (BRAND_DNS_INFO && BRAND_DNS_INFO.records) || [
+    { type: "CNAME", host: pDom ? pDom.split(".")[0] : "portal", value: b.portalDomainDnsTarget || ("cname." + (b.domain || "freakinads.hoooplaaa.space")), purpose: "Routes custom client portal traffic" },
+    { type: "TXT", host: "_portal-verify." + (pDom ? pDom.split(".")[0] : "portal"), value: "fad-verify=save-domain-to-generate", purpose: "Domain ownership proof" }
+  ];
+  setTimeout(() => { if (VIEW === "branding") loadBrandDnsInfo(); }, 40);
+
   return `
-  <div class="hint card">
-    <div class="flexrow">
-      <span>Personalize every pixel of this Ads Manager for your agency — colors, names and footer apply instantly across the whole app and persist server-side, so each client portal you resell looks 100% like <b>${esc(b.owner)}</b>, never HighLevel.</span>
+  <div class="hint card" style="margin-bottom:14px">
+    <div class="flexrow" style="gap:10px">
+      <span>Customize your agency&apos;s <b>custom logo</b>, <b>primary &amp; accent colors</b>, and <b>client portal domain</b>. Changes preview live and persist server-side across your entire workspace.</span>
       <div class="spacer"></div>
-      <button class="btn small" onclick="generateAIBrandIdeas()">✨ AI Generate Agency Identities</button>
+      <button class="btn small ghost" onclick="generateAIBrandIdeas()">✨ AI Generate Agency Identities</button>
+      <button class="btn small" id="wl_save_top" onclick="saveBrand()">💾 Save All Settings</button>
     </div>
-    <div id="brand_ai_box"></div>
+    <div id="brand_ai_box" style="margin-top:8px"></div>
   </div>
-  <div class="grid" style="grid-template-columns:1fr 1fr">
-    <div class="card"><h2 class="sec" style="margin-bottom:12px">Identity &amp; Ownership</h2>
-      ${inp("name","App Name")}${inp("tagline","Tagline")}${inp("owner","Agency Owner")}${inp("resaleNote","Agency Descriptor / Subtitle")}
-      ${inp("websiteUrl","Agency Website URL")}${inp("domain","Platform Domain")}${inp("supportEmail","Support Email")}${inp("supportPhone","Support Phone / WhatsApp")}
-      ${inp("aiProvider","AI Technology Provider")}${inp("developerCredit","Footer Developer & Copyright Credit")}
-      ${inp("logoText","Logo Mark")}${inp("faviconEmoji","Favicon Emoji")}
-    </div>
-    <div class="card"><h2 class="sec" style="margin-bottom:12px">Theme Colors</h2>
-      <div class="colorrow">${col("primaryColor","Primary")}${col("accentColor","Accent")}
-      ${col("sidebarBg","Sidebar")}${col("backgroundColor","Background")}
-      ${col("surfaceColor","Cards/Surface")}${col("textColor","Text")}${col("mutedColor","Muted Text")}</div>
-      <div class="flexrow" style="margin-top:16px">
-        <button class="btn" onclick="saveBrand()">💾 Save Branding</button>
-        <button class="btn ghost" onclick="resetBrand()">↺ Reset Default</button>
+
+  <div class="wl-grid">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <!-- 1. Custom Brand Logo -->
+      <div class="card">
+        <div class="flexrow" style="margin-bottom:10px">
+          <h2 class="sec" style="margin:0">🖼 Custom Brand Logo</h2>
+          <div class="spacer"></div>
+          <span class="tag">PNG · JPG · WebP · GIF (Max 2 MB)</span>
+        </div>
+        <div class="wl-logo-drop" id="wlLogoDrop"
+          onclick="const f=document.getElementById('wlLogoFile');if(f)f.click();"
+          ondragover="event.preventDefault();this.classList.add('drag')"
+          ondragleave="this.classList.remove('drag')"
+          ondrop="handleLogoDrop(event)">
+          <div class="wl-logo-preview" id="wlLogoPreview">
+            ${safeLogo
+              ? `<img src="${esc(safeLogo)}" alt="Brand Logo">`
+              : b.name === "FreakinADs" || !b.logoText || b.logoText === "∞↗"
+              ? `<img src="/api/brand-logo" alt="Default Logo">`
+              : esc((b.logoText || "AD").slice(0, 4))}
+          </div>
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:800;font-size:13.5px;color:var(--text)">Upload Custom Agency Logo</div>
+            <div class="hint" style="margin-top:2px">Click or drag &amp; drop a square logo image. Updates the sidebar mark, browser favicon, and client portal preview immediately.</div>
+            <div id="wlLogoStatus" class="hint" style="margin-top:4px;color:var(--accent)">${safeLogo ? "Custom logo active" : "Using default agency mark"}</div>
+          </div>
+          <input type="file" id="wlLogoFile" accept="image/png,image/jpeg,image/webp,image/gif" style="display:none" onchange="uploadBrandLogo(this.files&&this.files[0])">
+        </div>
+        <div class="f2" style="margin-top:12px">
+          ${inp("logoUrl", "Or External Logo URL (https://)", "https://cdn.youragency.com/logo.png")}
+          ${inp("logoText", "Fallback Monogram (if no logo)", "AX")}
+        </div>
+        <div class="flexrow" style="margin-top:4px;gap:8px">
+          <div style="flex:1;max-width:180px">${inp("faviconEmoji", "Tab Emoji Badge", "🚀")}</div>
+          <div class="spacer"></div>
+          <button type="button" class="btn ghost small" onclick="removeBrandLogo()">🗑 Remove Custom Logo</button>
+        </div>
       </div>
-      <h2 class="sec" style="margin:16px 0 8px">Presets</h2>
-      <div class="flexrow">
-        <button class="btn small" onclick="preset('#7C3AED','#22D3EE')">Electric</button>
-        <button class="btn small" onclick="preset('#059669','#34D399')">Emerald</button>
-        <button class="btn small" onclick="preset('#DC2626','#F97316')">Blaze</button>
-        <button class="btn small" onclick="preset('#2563EB','#A855F7')">Ocean</button>
-        <button class="btn small" onclick="preset('#D4AF37','#111827')">Luxury Gold</button>
+
+      <!-- 2. Custom Primary & Accent Colors -->
+      <div class="card">
+        <div class="flexrow" style="margin-bottom:10px">
+          <h2 class="sec" style="margin:0">🎨 Custom Primary &amp; Accent Colors</h2>
+          <div class="spacer"></div>
+          <span class="tag">Live Theme Sync</span>
+        </div>
+        <div class="f2">
+          ${col("primaryColor", "Primary Brand Color", "#A855F7")}
+          ${col("accentColor", "Accent Highlight Color", "#38BDF8")}
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:4px">
+          ${col("sidebarBg", "Sidebar Background", "#101522")}
+          ${col("backgroundColor", "App Background", "#151B28")}
+          ${col("surfaceColor", "Cards / Surface", "#1D2536")}
+          ${col("textColor", "Primary Text", "#F8FAFC")}
+          ${col("mutedColor", "Muted Text", "#94A3B8")}
+        </div>
+        <h3 style="font-size:11.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin:14px 0 8px">1-Click Agency Palettes</h3>
+        <div class="fchip-row">
+          <button type="button" class="btn small" style="background:linear-gradient(135deg,#7C3AED,#22D3EE)" onclick="preset('#7C3AED','#22D3EE')">Electric</button>
+          <button type="button" class="btn small" style="background:linear-gradient(135deg,#059669,#34D399)" onclick="preset('#059669','#34D399')">Emerald</button>
+          <button type="button" class="btn small" style="background:linear-gradient(135deg,#DC2626,#F97316)" onclick="preset('#DC2626','#F97316')">Blaze</button>
+          <button type="button" class="btn small" style="background:linear-gradient(135deg,#2563EB,#38BDF8)" onclick="preset('#2563EB','#38BDF8')">Ocean</button>
+          <button type="button" class="btn small" style="background:linear-gradient(135deg,#B45309,#FDE047);color:#0b0914" onclick="preset('#B45309','#FDE047')">Luxury Gold</button>
+          <button type="button" class="btn small" style="background:linear-gradient(135deg,#334155,#E2E8F0);color:#0f172a" onclick="preset('#334155','#E2E8F0')">Slate Mono</button>
+        </div>
+      </div>
+
+      <!-- 3. Custom Client Portal Domain -->
+      <div class="card">
+        <div class="flexrow" style="margin-bottom:10px;gap:8px">
+          <h2 class="sec" style="margin:0">🌐 Custom Client Portal Domain</h2>
+          <div class="spacer"></div>
+          <span class="wl-status-pill ${esc(dnsStatus)}" id="wlDomainStatusBadge">${dnsStatus === "verified" ? "● " : dnsStatus === "pending_dns" ? "◐ " : "○ "}${statusLabel}</span>
+        </div>
+        <div class="f2">
+          ${inp("portalDomain", "Client Portal Domain", "portal.youragency.com")}
+          ${inp("portalHeadline", "Client Portal Welcome Title", "Client Campaign & Growth Portal")}
+        </div>
+        <div class="flexrow" style="gap:8px;margin-top:4px;margin-bottom:8px">
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text);cursor:pointer;margin:0;text-transform:none;letter-spacing:0">
+            <input type="checkbox" id="wlSslToggle" ${b.portalSslEnabled !== false ? "checked" : ""} onchange="updateBrandPreview()" style="width:auto">
+            Enforce HTTPS / Auto-SSL on custom domain
+          </label>
+          <div class="spacer"></div>
+          <button type="button" class="btn ghost small" onclick="copyPortalUrl()">📋 Copy Portal URL</button>
+          <button type="button" class="btn small" id="wlVerifyDnsBtn" onclick="verifyPortalDomain()">🛰 Verify DNS</button>
+        </div>
+        <div id="wlDnsMsg" class="hint" style="margin-bottom:6px">${b.portalDomainCheckedAt ? "Last DNS check: " + esc(new Date(b.portalDomainCheckedAt).toLocaleString()) : "Add these DNS records at your registrar (Cloudflare, Namecheap, GoDaddy) then click Verify DNS."}</div>
+        <div class="wl-dns-box" id="wlDnsRecordsBox">
+          <div style="font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:4px">Required DNS Records</div>
+          ${dnsRecords.map(r => `<div class="wl-dns-row"><span class="badge IDLE">${esc(r.type)}</span><span class="wl-dns-code">${esc(r.host)}</span><span class="wl-dns-code wl-dns-val">${esc(r.value)}</span><button type="button" class="btn ghost small" style="padding:3px 7px;font-size:10.5px" onclick="copyDnsValue('${esc(r.value)}')">Copy</button></div>`).join("")}
+        </div>
+      </div>
+
+      <!-- 4. Agency Identity & Contact -->
+      <div class="card">
+        <h2 class="sec" style="margin-bottom:12px">🏢 Agency Identity &amp; Footer</h2>
+        <div class="f2">
+          ${inp("name", "Brand / App Name", "ApexScale Ads")}
+          ${inp("tagline", "Brand Tagline", "Performance Ads Portal")}
+        </div>
+        <div class="f2">
+          ${inp("owner", "Agency Owner / Company", "ApexScale Media LLC")}
+          ${inp("resaleNote", "Descriptor / Subtitle", "Digital Growth Agency")}
+        </div>
+        <div class="f2">
+          ${inp("domain", "Primary Platform Domain", "ads.youragency.com")}
+          ${inp("websiteUrl", "Agency Website URL", "https://youragency.com")}
+        </div>
+        <div class="f2">
+          ${inp("supportEmail", "Support Email", "support@youragency.com")}
+          ${inp("supportPhone", "Support Phone / WhatsApp", "+1 555 019 2831")}
+        </div>
+        <div class="f2">
+          ${inp("aiProvider", "AI Engine Label", "Apex Intelligence")}
+          ${inp("developerCredit", "Footer Copyright Credit", "Powered by Your Agency")}
+        </div>
+        <div class="flexrow" style="margin-top:14px;gap:8px">
+          <button type="button" class="btn" onclick="saveBrand()">💾 Save All White-Label Settings</button>
+          <button type="button" class="btn ghost" onclick="resetBrand()">↺ Reset to Factory Default</button>
+        </div>
       </div>
     </div>
-  </div>`;}
-function preset(p,a){document.querySelector('[data-brand=primaryColor]').value=p;document.querySelector('[data-brand=accentColor]').value=a;saveBrand();}
-async function saveBrand(){const body={};document.querySelectorAll("[data-brand]").forEach(el=>body[el.dataset.brand]=el.value);
-  try{const b=await api("/api/brand",{method:"POST",body:JSON.stringify(body)});applyBrand(b);toast("Branding saved & applied ✔");}catch(e){toast(e.message);}}
-async function resetBrand(){const b=await api("/api/brand/reset",{method:"POST"});applyBrand(b);render();toast("Reset to factory brand ✔");}
+
+    <!-- Live Client Portal Preview -->
+    <div style="position:sticky;top:16px;display:flex;flex-direction:column;gap:14px">
+      <div class="card">
+        <div class="flexrow" style="margin-bottom:10px">
+          <h2 class="sec" style="margin:0">👁 Live Client Portal Preview</h2>
+          <div class="spacer"></div>
+          <span class="tag">Real-Time</span>
+        </div>
+        <div class="wl-preview-shell" id="wlPreviewShell" style="background:${esc(b.backgroundColor || "#151B28")}">
+          <div class="wl-browser-bar">
+            <div class="wl-dots"><i></i><i></i><i></i></div>
+            <div class="wl-url-bar">
+              <span style="color:#4ade80" id="wlPrevLock">🔒</span>
+              <span id="wlPrevUrl">https://${esc(displayDom)}</span>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:138px 1fr;min-height:290px">
+            <div id="wlPrevSidebar" style="background:${esc(b.sidebarBg || "#101522")};padding:12px 10px;border-right:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+                <div id="wlPrevLogo" style="width:28px;height:28px;border-radius:8px;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#fff;background:linear-gradient(135deg,${esc(b.accentColor || "#38BDF8")},${esc(b.primaryColor || "#A855F7")})">
+                  ${safeLogo ? `<img src="${esc(safeLogo)}" alt="Logo" style="width:100%;height:100%;object-fit:cover">` : `<img src="/api/brand-logo" alt="Logo" style="width:100%;height:100%;object-fit:cover">`}
+                </div>
+                <div style="min-width:0">
+                  <div id="wlPrevName" style="font-size:12px;font-weight:800;color:${esc(b.textColor || "#F8FAFC")};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(b.name || "FreakinADs")}</div>
+                  <div id="wlPrevTag" style="font-size:7.5px;letter-spacing:.6px;text-transform:uppercase;color:${esc(b.accentColor || "#38BDF8")};font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(b.tagline || "Ads Manager")}</div>
+                </div>
+              </div>
+              <div id="wlPrevNavActive" style="padding:6px 8px;border-radius:7px;font-size:10px;font-weight:700;color:#fff;background:linear-gradient(90deg,${esc(b.primaryColor || "#A855F7")}55,${esc(b.accentColor || "#38BDF8")}22);border-left:2px solid ${esc(b.accentColor || "#38BDF8")}">Dashboard</div>
+              <div style="padding:5px 8px;font-size:10px;color:${esc(b.mutedColor || "#94A3B8")}">AI Ad Studio</div>
+              <div style="padding:5px 8px;font-size:10px;color:${esc(b.mutedColor || "#94A3B8")}">Campaigns</div>
+              <div style="padding:5px 8px;font-size:10px;color:${esc(b.mutedColor || "#94A3B8")}">Order Desk</div>
+              <div style="margin-top:auto;font-size:8.5px;color:${esc(b.mutedColor || "#94A3B8")};border-top:1px solid rgba(255,255,255,.07);padding-top:6px" id="wlPrevOwner">${esc(b.owner || "Your Agency")}</div>
+            </div>
+            <div style="padding:14px;display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                <div>
+                  <div id="wlPrevHeadline" style="font-size:13px;font-weight:800;color:${esc(b.textColor || "#F8FAFC")}">${esc(b.portalHeadline || "Client Campaign & Growth Portal")}</div>
+                  <div style="font-size:9.5px;color:${esc(b.mutedColor || "#94A3B8")}">White-labeled experience for your clients</div>
+                </div>
+                <span id="wlPrevBtn" style="padding:5px 10px;border-radius:7px;font-size:9.5px;font-weight:800;color:#fff;background:linear-gradient(135deg,${esc(b.primaryColor || "#A855F7")},${esc(b.accentColor || "#38BDF8")});white-space:nowrap">+ New Ad</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <div class="wl-prev-card" style="background:${esc(b.surfaceColor || "#1D2536")};border:1px solid rgba(255,255,255,.08);border-radius:9px;padding:10px">
+                  <div style="font-size:8.5px;color:${esc(b.mutedColor || "#94A3B8")};text-transform:uppercase;letter-spacing:.6px">Pipeline ROAS</div>
+                  <div id="wlPrevAccentStat" style="font-size:18px;font-weight:900;color:${esc(b.accentColor || "#38BDF8")};margin-top:2px">8.4×</div>
+                </div>
+                <div class="wl-prev-card" style="background:${esc(b.surfaceColor || "#1D2536")};border:1px solid rgba(255,255,255,.08);border-radius:9px;padding:10px">
+                  <div style="font-size:8.5px;color:${esc(b.mutedColor || "#94A3B8")};text-transform:uppercase;letter-spacing:.6px">Active Leads</div>
+                  <div id="wlPrevPrimaryStat" style="font-size:18px;font-weight:900;color:${esc(b.primaryColor || "#A855F7")};margin-top:2px">142</div>
+                </div>
+              </div>
+              <div class="wl-prev-card" style="background:${esc(b.surfaceColor || "#1D2536")};border:1px solid rgba(255,255,255,.08);border-radius:9px;padding:10px;font-size:10px;color:${esc(b.textColor || "#F8FAFC")}">
+                <div style="font-weight:700;margin-bottom:4px">Shareable Client Link</div>
+                <div id="wlPrevShare" style="font-family:ui-monospace,monospace;font-size:9.5px;color:${esc(b.accentColor || "#38BDF8")};word-break:break-all">https://${esc(displayDom)}/?track=ORD-1042</div>
+              </div>
+              <div style="margin-top:auto;font-size:8.5px;color:${esc(b.mutedColor || "#94A3B8")};display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,.06);padding-top:6px">
+                <span id="wlPrevSupport">${esc(b.supportEmail || "support@agency.com")}</span>
+                <span id="wlPrevDomainTag">${esc(displayDom)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="order-spec-grid" style="margin-top:12px">
+          <div class="order-spec-item"><div class="osl">Logo Source</div><div class="osv">${safeLogo ? "Custom Logo" : "Default Mark"}</div></div>
+          <div class="order-spec-item"><div class="osl">Primary / Accent</div><div class="osv" id="wlPrevHexPair">${esc((b.primaryColor || "#A855F7").toUpperCase())} / ${esc((b.accentColor || "#38BDF8").toUpperCase())}</div></div>
+          <div class="order-spec-item"><div class="osl">Portal Domain</div><div class="osv" id="wlPrevDomainStatus">${esc(statusLabel)}</div></div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function collectBrandFormValues(){
+  const body = {};
+  document.querySelectorAll("[data-brand]").forEach(el => {
+    body[el.dataset.brand] = el.value;
+  });
+  const ssl = $("wlSslToggle");
+  if (ssl) body.portalSslEnabled = Boolean(ssl.checked);
+  return body;
+}
+
+function syncBrandColorInput(key, source){
+  const pick = $("bc_pick_" + key);
+  const hex = $("bc_hex_" + key);
+  if (!pick || !hex) return;
+  if (source === "picker") {
+    hex.value = pick.value.toUpperCase();
+  } else {
+    const clean = hex.value.trim();
+    if (/^#[0-9a-f]{6}$/i.test(clean)) pick.value = clean;
+  }
+  updateBrandPreview();
+}
+
+function updateBrandPreview(){
+  const vals = collectBrandFormValues();
+  const pCol = /^#[0-9a-f]{3,8}$/i.test(vals.primaryColor || "") ? vals.primaryColor : (BRAND.primaryColor || "#A855F7");
+  const aCol = /^#[0-9a-f]{3,8}$/i.test(vals.accentColor || "") ? vals.accentColor : (BRAND.accentColor || "#38BDF8");
+  const sbCol = /^#[0-9a-f]{3,8}$/i.test(vals.sidebarBg || "") ? vals.sidebarBg : (BRAND.sidebarBg || "#101522");
+  const bgCol = /^#[0-9a-f]{3,8}$/i.test(vals.backgroundColor || "") ? vals.backgroundColor : (BRAND.backgroundColor || "#151B28");
+  const sfCol = /^#[0-9a-f]{3,8}$/i.test(vals.surfaceColor || "") ? vals.surfaceColor : (BRAND.surfaceColor || "#1D2536");
+  const txCol = /^#[0-9a-f]{3,8}$/i.test(vals.textColor || "") ? vals.textColor : (BRAND.textColor || "#F8FAFC");
+  const muCol = /^#[0-9a-f]{3,8}$/i.test(vals.mutedColor || "") ? vals.mutedColor : (BRAND.mutedColor || "#94A3B8");
+  const dom = (vals.portalDomain || "").trim().replace(/^https?:\/\//i, "").split(/[/?#]/)[0] || vals.domain || BRAND.domain || "portal.youragency.com";
+  const proto = vals.portalSslEnabled === false ? "http://" : "https://";
+  const logoUrl = safeBrandAssetUrl(vals.logoUrl || BRAND.logoUrl);
+
+  const shell = $("wlPreviewShell"); if (shell) shell.style.background = bgCol;
+  const side = $("wlPrevSidebar"); if (side) side.style.background = sbCol;
+  const prevUrl = $("wlPrevUrl"); if (prevUrl) prevUrl.textContent = proto + dom;
+  const prevLock = $("wlPrevLock"); if (prevLock) prevLock.textContent = vals.portalSslEnabled === false ? "⚠" : "🔒";
+  const prevName = $("wlPrevName"); if (prevName) { prevName.textContent = vals.name || "Agency Portal"; prevName.style.color = txCol; }
+  const prevTag = $("wlPrevTag"); if (prevTag) { prevTag.textContent = vals.tagline || "Ads Manager"; prevTag.style.color = aCol; }
+  const prevOwner = $("wlPrevOwner"); if (prevOwner) prevOwner.textContent = vals.owner || "Your Agency";
+  const prevHead = $("wlPrevHeadline"); if (prevHead) { prevHead.textContent = vals.portalHeadline || "Client Campaign & Growth Portal"; prevHead.style.color = txCol; }
+  const prevBtn = $("wlPrevBtn"); if (prevBtn) prevBtn.style.background = "linear-gradient(135deg," + pCol + "," + aCol + ")";
+  const navAct = $("wlPrevNavActive"); if (navAct) { navAct.style.borderLeftColor = aCol; navAct.style.background = "linear-gradient(90deg," + pCol + "55," + aCol + "22)"; }
+  const aStat = $("wlPrevAccentStat"); if (aStat) aStat.style.color = aCol;
+  const pStat = $("wlPrevPrimaryStat"); if (pStat) pStat.style.color = pCol;
+  const share = $("wlPrevShare"); if (share) { share.textContent = proto + dom + "/?track=ORD-1042"; share.style.color = aCol; }
+  const sup = $("wlPrevSupport"); if (sup) sup.textContent = vals.supportEmail || "support@agency.com";
+  const dTag = $("wlPrevDomainTag"); if (dTag) dTag.textContent = dom;
+  const hp = $("wlPrevHexPair"); if (hp) hp.textContent = pCol.toUpperCase() + " / " + aCol.toUpperCase();
+  document.querySelectorAll(".wl-prev-card").forEach(c => { c.style.background = sfCol; });
+
+  const renderLogoInto = (el) => {
+    if (!el) return;
+    if (logoUrl) {
+      el.innerHTML = '<img src="' + esc(logoUrl) + '" alt="Brand Logo" style="width:100%;height:100%;object-fit:cover">';
+    } else if (vals.name === "FreakinADs" || !vals.logoText || vals.logoText === "∞↗") {
+      el.innerHTML = '<img src="/api/brand-logo" alt="Default Logo" style="width:100%;height:100%;object-fit:cover">';
+    } else {
+      el.textContent = String(vals.logoText || "AD").slice(0, 4);
+    }
+    el.style.background = "linear-gradient(135deg," + aCol + "," + pCol + ")";
+  };
+  renderLogoInto($("wlLogoPreview"));
+  renderLogoInto($("wlPrevLogo"));
+}
+
+async function uploadBrandLogo(file){
+  if (!file) return;
+  const allowed = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+  if (!allowed.includes(file.type)) {
+    return toast("Please upload a PNG, JPG, WebP, or GIF image (SVG is blocked for security).");
+  }
+  if (file.size > 2 * 1024 * 1024) {
+    return toast("Logo file must be under 2 MB.");
+  }
+  const st = $("wlLogoStatus");
+  if (st) st.textContent = "Uploading custom logo…";
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try {
+      const res = await api("/api/brand/logo", { method: "POST", body: JSON.stringify({ dataUrl: String(reader.result || "") }) });
+      if (res && res.brand) {
+        applyBrand(res.brand);
+        const lu = document.querySelector('[data-brand="logoUrl"]');
+        if (lu) lu.value = res.logoUrl || "";
+        updateBrandPreview();
+        if (st) st.textContent = "✔ Custom logo uploaded & active";
+        toast("Custom brand logo uploaded ✔");
+      }
+    } catch (e) {
+      if (st) st.textContent = "Upload failed: " + e.message;
+      toast("Logo upload failed: " + e.message);
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleLogoDrop(ev){
+  ev.preventDefault();
+  const dz = $("wlLogoDrop");
+  if (dz) dz.classList.remove("drag");
+  const file = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+  if (file) uploadBrandLogo(file);
+}
+
+async function removeBrandLogo(){
+  try {
+    const res = await api("/api/brand/logo", { method: "DELETE" });
+    if (res && res.brand) {
+      applyBrand(res.brand);
+      const lu = document.querySelector('[data-brand="logoUrl"]');
+      if (lu) lu.value = "";
+      updateBrandPreview();
+      const st = $("wlLogoStatus");
+      if (st) st.textContent = "Reverted to default agency logo";
+      toast("Custom logo removed");
+    }
+  } catch (e) {
+    toast("Error: " + e.message);
+  }
+}
+
+async function loadBrandDnsInfo(){
+  try {
+    const info = await api("/api/brand/domain");
+    BRAND_DNS_INFO = info;
+    const box = $("wlDnsRecordsBox");
+    if (box && info && Array.isArray(info.records)) {
+      box.innerHTML = `<div style="font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:4px">Required DNS Records</div>` +
+        info.records.map(r => `<div class="wl-dns-row"><span class="badge IDLE">${esc(r.type)}</span><span class="wl-dns-code">${esc(r.host)}</span><span class="wl-dns-code wl-dns-val">${esc(r.value)}</span><button type="button" class="btn ghost small" style="padding:3px 7px;font-size:10.5px" onclick="copyDnsValue('${esc(r.value)}')">Copy</button></div>`).join("");
+    }
+  } catch (_) {}
+}
+
+async function verifyPortalDomain(){
+  const btn = $("wlVerifyDnsBtn");
+  const domInp = document.querySelector('[data-brand="portalDomain"]');
+  const portalDomain = (domInp && domInp.value.trim()) || BRAND.portalDomain || "";
+  if (!portalDomain) return toast("Enter a custom client portal domain first (e.g. portal.youragency.com)");
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ Checking DNS…"; }
+  try {
+    const res = await api("/api/brand/domain/verify", { method: "POST", body: JSON.stringify({ portalDomain }) });
+    if (res && res.brand) applyBrand(res.brand);
+    BRAND_DNS_INFO = res;
+    const msg = $("wlDnsMsg");
+    if (msg) msg.textContent = res.message || "DNS check complete.";
+    const pill = $("wlDomainStatusBadge");
+    if (pill) {
+      pill.className = "wl-status-pill " + (res.status || "pending_dns");
+      pill.textContent = res.verified ? "● VERIFIED" : "◐ PENDING DNS";
+    }
+    const ds = $("wlPrevDomainStatus");
+    if (ds) ds.textContent = res.verified ? "VERIFIED" : "PENDING DNS";
+    await loadBrandDnsInfo();
+    toast(res.verified ? "Custom portal domain verified ✔" : "DNS check complete — pending propagation");
+  } catch (e) {
+    toast("DNS verify failed: " + e.message);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "🛰 Verify DNS"; }
+  }
+}
+
+function copyPortalUrl(){
+  const domInp = document.querySelector('[data-brand="portalDomain"]');
+  const dom = (domInp && domInp.value.trim()) || BRAND.portalDomain || BRAND.domain || "freakinads.hoooplaaa.space";
+  const ssl = $("wlSslToggle");
+  const url = (ssl && !ssl.checked ? "http://" : "https://") + dom.replace(/^https?:\/\//i, "");
+  navigator.clipboard.writeText(url).then(() => toast("Copied portal URL: " + url)).catch(() => toast(url));
+}
+
+function copyDnsValue(val){
+  navigator.clipboard.writeText(String(val || "")).then(() => toast("Copied DNS value 📋")).catch(() => toast("Ready to copy"));
+}
+
+function preset(p, a){
+  const pPick = $("bc_pick_primaryColor") || document.querySelector('[data-brand="primaryColor"]');
+  const pHex = $("bc_hex_primaryColor");
+  const aPick = $("bc_pick_accentColor") || document.querySelector('[data-brand="accentColor"]');
+  const aHex = $("bc_hex_accentColor");
+  if (pPick) pPick.value = p;
+  if (pHex) pHex.value = p.toUpperCase();
+  if (aPick) aPick.value = a;
+  if (aHex) aHex.value = a.toUpperCase();
+  updateBrandPreview();
+  saveBrand();
+}
+
+async function saveBrand(){
+  const body = collectBrandFormValues();
+  try {
+    const b = await api("/api/brand", { method: "POST", body: JSON.stringify(body) });
+    applyBrand(b);
+    await loadBrandDnsInfo();
+    const pill = $("wlDomainStatusBadge");
+    if (pill) {
+      const st = b.portalDomain ? (b.portalDomainStatus || "pending_dns") : "unconfigured";
+      pill.className = "wl-status-pill " + st;
+      pill.textContent = st === "verified" ? "● VERIFIED" : st === "pending_dns" ? "◐ PENDING DNS" : "○ NOT CONFIGURED";
+    }
+    const ds = $("wlPrevDomainStatus");
+    if (ds) ds.textContent = b.portalDomain ? (b.portalDomainStatus === "verified" ? "VERIFIED" : "PENDING DNS") : "NOT CONFIGURED";
+    toast("White-label branding saved & applied ✔");
+  } catch (e) {
+    toast("Save failed: " + e.message);
+  }
+}
+
+async function resetBrand(){
+  try {
+    const b = await api("/api/brand/reset", { method: "POST" });
+    BRAND_DNS_INFO = null;
+    applyBrand(b);
+    render();
+    toast("Reset to factory brand ✔");
+  } catch (e) {
+    toast("Reset failed: " + e.message);
+  }
+}
 
 /* ---------- Puter.js layer state (Zero-Login Visitor Mode by default) ---------- */
 const HAS_PUTER=()=>typeof window.puter!=="undefined";
@@ -1963,48 +2476,437 @@ async function confirmDelivery(id){
   try{await api("/api/orders/"+id+"/confirm",{method:"POST",body:JSON.stringify({rating,feedback:""})});toast("Confirmed — thanks! ⭐");celebrate();await loadOrders();$("content").innerHTML=ordersInner();}catch(e){toast(e.message);}
 }
 
-/* ---------- Ops Console (agency-only manual fulfillment) ---------- */
-async function loadOps(){
-  OPS_TOKEN=localStorage.getItem("fad_ops_token")||"";
-  try{[OPSORDERS,OPSSTATS]=await Promise.all([opsApi("/api/ops/orders"),opsApi("/api/ops/stats")]);}
-  catch(e){OPSORDERS=null;OPSERROR=e.message;}
-}
+/* ---------- Ops Console (Sync Tasks, GHL Status, Webhook Logs & Fulfillment) ---------- */
+let OPS_TAB="sync";
+let OPS_OVERVIEW=null;
+let OPS_WEBHOOKS=[];
+let OPS_WH_SOURCE="ALL";
+let OPS_WH_STATUS="ALL";
+let OPS_WH_SEARCH="";
+let OPS_AUTO_POLL=true;
+let OPS_POLL_TIMER=null;
+let OPS_BUSY_ACTION=false;
 let OPSERROR="";
+let OPS_STATUS_FILTER="ALL";
+
+function stopOpsPoll(){
+  if(OPS_POLL_TIMER){clearInterval(OPS_POLL_TIMER);OPS_POLL_TIMER=null;}
+}
+function ensureOpsPoll(){
+  stopOpsPoll();
+  if(VIEW!=="ops"||!OPS_UNLOCKED||!OPS_AUTO_POLL)return;
+  OPS_POLL_TIMER=setInterval(async()=>{
+    if(VIEW!=="ops"||!OPS_UNLOCKED||!OPS_AUTO_POLL){stopOpsPoll();return;}
+    if(document.hidden||OPS_BUSY_ACTION)return;
+    const ae=document.activeElement;
+    if(ae&&(ae.id==="ops_wh_search"||ae.id==="ops_sb_key"||ae.id==="ops_puter_tok"))return;
+    await loadOps();
+    if(VIEW==="ops"&&$("content")){$("content").innerHTML=opsInner();}
+  },15000);
+}
+function toggleOpsAutoPoll(){
+  OPS_AUTO_POLL=!OPS_AUTO_POLL;
+  ensureOpsPoll();
+  if(VIEW==="ops"&&$("content"))$("content").innerHTML=opsInner();
+  toast(OPS_AUTO_POLL?"Live 15s polling enabled":"Live polling paused");
+}
+function setOpsTab(tab){
+  OPS_TAB=tab;
+  if(VIEW==="ops"&&$("content"))$("content").innerHTML=opsInner();
+}
+function fmtUptime(sec){
+  const s=Math.max(0,Number(sec||0));
+  const d=Math.floor(s/86400);
+  const h=Math.floor((s%86400)/3600);
+  const m=Math.floor((s%3600)/60);
+  const r=s%60;
+  if(d>0)return d+"d "+h+"h "+m+"m";
+  if(h>0)return h+"h "+m+"m "+r+"s";
+  if(m>0)return m+"m "+r+"s";
+  return r+"s";
+}
+function fmtRelTime(iso){
+  if(!iso)return "Never";
+  const diff=Math.round((Date.now()-new Date(iso).getTime())/1000);
+  if(diff<0){
+    const ahead=Math.abs(diff);
+    return ahead>=60?"in "+Math.round(ahead/60)+"m":"in "+ahead+"s";
+  }
+  if(diff<10)return "just now";
+  if(diff<60)return diff+"s ago";
+  if(diff<3600)return Math.round(diff/60)+"m ago";
+  if(diff<86400)return Math.round(diff/3600)+"h ago";
+  return new Date(iso).toLocaleString();
+}
+async function loadOps(){
+  try{
+    const [ov,ord,st,wh]=await Promise.all([
+      opsApi("/api/ops/overview"),
+      opsApi("/api/ops/orders"),
+      opsApi("/api/ops/stats"),
+      opsApi("/api/ops/webhooks?limit=150"),
+    ]);
+    OPS_OVERVIEW=ov;
+    OPSORDERS=ord;
+    OPSSTATS=st;
+    OPS_WEBHOOKS=(wh&&wh.logs)||[];
+    if(OPS_OVERVIEW&&wh&&wh.stats)OPS_OVERVIEW.webhookStats=wh.stats;
+    OPSERROR="";
+  }catch(e){
+    OPSORDERS=null;
+    OPS_OVERVIEW=null;
+    OPSERROR=e.message;
+  }
+}
 function opsHTML(){
   const c=$("content");
-  if(!OPS_TOKEN){
-    c.innerHTML=`<div class="card" style="max-width:520px;margin:40px auto">
-      <h2 class="sec" style="margin-bottom:12px">🔐 Agency Ops Login</h2>
-      <div class="hint" style="margin-bottom:12px">This console shows internal checklists and lets you move client orders through the pipeline. Enter the OPS_TOKEN you set in the server environment (or leave blank in local dev).</div>
-      <div class="frow"><label>Ops token</label><input id="opsTok" type="password" placeholder="your secret ops token"></div>
-      <button class="btn" onclick="opsLogin()">Unlock Console</button></div>`;
+  if(!OPS_UNLOCKED){
+    stopOpsPoll();
+    c.innerHTML=`<div class="card" style="max-width:540px;margin:40px auto">
+      <h2 class="sec" style="margin-bottom:10px">🔐 Ops Console Access</h2>
+      <div class="hint" style="margin-bottom:14px">Monitor background server sync tasks, live GoHighLevel integration health, inbound webhook logs, and client order fulfillment. Enter <code>OPS_TOKEN</code> if configured on the server (or leave blank in local dev).</div>
+      <div class="frow"><label>Ops token</label><input id="opsTok" type="password" placeholder="Enter OPS_TOKEN (blank if unset in dev)" onkeydown="if(event.key==='Enter')opsLogin()"></div>
+      <div class="flexrow" style="margin-top:8px">
+        <button class="btn" onclick="opsLogin()">Unlock Ops Console</button>
+        <span class="hint" style="font-size:11px">Held in memory for this session only</span>
+      </div>
+    </div>`;
     return;
   }
-  c.innerHTML='<div class="empty">Loading ops data…</div>';
-  loadOps().then(()=>{if(VIEW==="ops")c.innerHTML=opsInner();});
+  c.innerHTML='<div class="empty">Loading Ops Console telemetry…</div>';
+  loadOps().then(()=>{
+    if(VIEW==="ops"){c.innerHTML=opsInner();ensureOpsPoll();}
+  });
 }
-function opsLogin(){OPS_TOKEN=$("opsTok").value.trim()||"dev";localStorage.setItem("fad_ops_token",OPS_TOKEN);render();}
-function opsLogout(){localStorage.removeItem("fad_ops_token");OPS_TOKEN="";render();}
-let OPS_STATUS_FILTER="ALL";
-function opsInner(){
-  if(OPSORDERS===null)return '<div class="card empty">⛔ Ops auth failed: '+esc(OPSERROR||"unauthorized")+' — <a href="#" onclick="opsLogout();return false">re-enter token</a></div>';
-  const st=OPSSTATS||{byStatus:{}};
+function opsLogin(){
+  const inp=$("opsTok");
+  OPS_TOKEN=inp?inp.value.trim():"";
+  OPS_UNLOCKED=true;
+  OPSERROR="";
+  render();
+}
+function opsLogout(){
+  stopOpsPoll();
+  OPS_TOKEN="";
+  OPS_UNLOCKED=false;
+  OPS_OVERVIEW=null;
+  OPSORDERS=[];
+  OPS_WEBHOOKS=[];
+  render();
+}
+async function opsManualRefresh(){
+  OPS_BUSY_ACTION=true;
+  try{
+    await loadOps();
+    if(VIEW==="ops"&&$("content"))$("content").innerHTML=opsInner();
+    toast("Ops Console refreshed ✔");
+  }finally{OPS_BUSY_ACTION=false;}
+}
+async function runOpsSyncTask(taskId){
+  OPS_BUSY_ACTION=true;
+  try{
+    const url=taskId==="ALL"?"/api/ops/sync/run-all":"/api/ops/sync/"+encodeURIComponent(taskId)+"/run";
+    await opsApi(url,{method:"POST"});
+    await loadOps();
+    if(VIEW==="ops"&&$("content"))$("content").innerHTML=opsInner();
+    toast(taskId==="ALL"?"All background sync tasks executed ✔":"Sync task completed ✔");
+  }catch(e){toast("Sync error: "+e.message);}
+  finally{OPS_BUSY_ACTION=false;}
+}
+async function toggleOpsSyncTask(taskId,enabled){
+  try{
+    await opsApi("/api/ops/sync/"+encodeURIComponent(taskId)+"/toggle",{method:"POST",body:JSON.stringify({enabled})});
+    await loadOps();
+    if(VIEW==="ops"&&$("content"))$("content").innerHTML=opsInner();
+    toast(enabled?"Auto-schedule enabled ✔":"Auto-schedule paused");
+  }catch(e){toast("Error: "+e.message);}
+}
+async function runOpsGhlProbe(){
+  OPS_BUSY_ACTION=true;
+  const btn=$("opsGhlProbeBtn");
+  if(btn){btn.disabled=true;btn.textContent="⏳ Probing GHL…";}
+  try{
+    const ghlData=await opsApi("/api/ops/ghl-status?probe=1");
+    if(OPS_OVERVIEW)OPS_OVERVIEW.ghl=ghlData;
+    await loadOps();
+    if(VIEW==="ops"&&$("content"))$("content").innerHTML=opsInner();
+    toast("Live GHL status probes completed ("+ghlData.lastLatencyMs+"ms) ✔");
+  }catch(e){toast("Probe error: "+e.message);}
+  finally{OPS_BUSY_ACTION=false;}
+}
+async function sendOpsTestWebhook(source,eventType,simulateFailure){
+  OPS_BUSY_ACTION=true;
+  try{
+    const res=await opsApi("/api/ops/webhooks/test",{method:"POST",body:JSON.stringify({source,eventType,simulateFailure:Boolean(simulateFailure)})});
+    await loadOps();
+    if(VIEW==="ops"&&$("content"))$("content").innerHTML=opsInner();
+    toast(res.ok?"Test webhook logged ("+source+") ✔":"Simulated failure webhook logged");
+  }catch(e){
+    await loadOps();
+    if(VIEW==="ops"&&$("content"))$("content").innerHTML=opsInner();
+    toast(simulateFailure?"Simulated failure webhook logged":"Webhook test error: "+e.message);
+  }finally{OPS_BUSY_ACTION=false;}
+}
+async function replayOpsWebhook(id){
+  OPS_BUSY_ACTION=true;
+  try{
+    await opsApi("/api/ops/webhooks/"+encodeURIComponent(id)+"/replay",{method:"POST"});
+    await loadOps();
+    if(VIEW==="ops"&&$("content"))$("content").innerHTML=opsInner();
+    const w=OPS_WEBHOOKS.find(x=>x.id===id);
+    if(w&&$("webhookDetailModal")&&$("webhookDetailModal").classList.contains("open"))openWebhookDetail(id);
+    toast("Webhook replayed ✔");
+  }catch(e){
+    await loadOps();
+    if(VIEW==="ops"&&$("content"))$("content").innerHTML=opsInner();
+    toast("Replay error: "+e.message);
+  }finally{OPS_BUSY_ACTION=false;}
+}
+async function clearOpsWebhooks(){
+  const ok=await askGlassConfirm("Clear Webhook Logs?","This permanently removes all captured webhook entries from the Ops Console log buffer.","Clear Logs",true);
+  if(!ok)return;
+  try{
+    const res=await opsApi("/api/ops/webhooks",{method:"DELETE"});
+    await loadOps();
+    if(VIEW==="ops"&&$("content"))$("content").innerHTML=opsInner();
+    toast("Cleared "+(res.cleared||0)+" webhook log(s) ✔");
+  }catch(e){toast("Error: "+e.message);}
+}
+function copyOpsWebhookUrl(src){
+  const u=location.origin+"/api/webhooks/"+encodeURIComponent(src||"ghl");
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).catch(()=>{});}
+  toast("Copied endpoint: "+u);
+}
+function filteredOpsWebhooks(){
+  const q=(OPS_WH_SEARCH||"").trim().toLowerCase();
+  return (OPS_WEBHOOKS||[]).filter(w=>{
+    if(OPS_WH_SOURCE!=="ALL"&&(w.source||"").toLowerCase()!==OPS_WH_SOURCE.toLowerCase())return false;
+    if(OPS_WH_STATUS!=="ALL"&&(w.status||"").toUpperCase()!==OPS_WH_STATUS)return false;
+    if(q){
+      const hay=[w.id,w.source,w.eventType,w.summary,w.error||"",JSON.stringify(w.payload||{})].join(" ").toLowerCase();
+      if(!hay.includes(q))return false;
+    }
+    return true;
+  });
+}
+function opsWebhookRowsHTML(list){
+  return list.map(w=>{
+    const sigHtml=w.signatureValid===true?'<span class="pill live" style="font-size:10px">✔ HMAC</span>':(w.signatureValid===false?'<span class="badge FAILED">✖ INVALID</span>':'<span class="tag">Unsigned</span>');
+    return `<tr>
+      <td style="white-space:nowrap"><div style="font-size:12px;font-weight:700">${esc(new Date(w.receivedAt).toLocaleTimeString())}</div><div style="font-size:10.5px;color:var(--muted)">${esc(fmtRelTime(w.receivedAt))}</div></td>
+      <td><span class="plat ${esc(w.source==='meta'?'facebook':w.source)}">${esc((w.source||"").toUpperCase())}</span>${w.isTest?' <span class="tag">TEST</span>':''}</td>
+      <td><code style="font-size:11.5px;color:#7dd3fc">${esc(w.eventType)}</code></td>
+      <td><span class="badge ${esc(w.status)}">${esc(w.status)}</span> <span style="font-size:11px;color:var(--muted)">${esc(w.httpCode)}</span></td>
+      <td>${sigHtml}</td>
+      <td class="mono-num">${esc(w.durationMs)}ms</td>
+      <td style="max-width:260px;font-size:12px;color:#cbd5e1">${esc(w.summary)}${w.replayCount?' <span class="tag">replayed ×'+w.replayCount+'</span>':''}</td>
+      <td style="white-space:nowrap">
+        <button class="btn ghost small" onclick="openWebhookDetail('${esc(w.id)}')">Inspect</button>
+        <button class="btn small" onclick="replayOpsWebhook('${esc(w.id)}')">Replay</button>
+      </td>
+    </tr>`;
+  }).join("");
+}
+function updateOpsWebhookTableOnly(){
+  const list=filteredOpsWebhooks();
+  const tb=$("opsWhTbody");
+  if(tb)tb.innerHTML=opsWebhookRowsHTML(list)||'<tr><td colspan=8 class="empty">No webhook events match your current filter.</td></tr>';
+  const mc=$("opsWhCount");
+  if(mc)mc.textContent=list.length+" of "+(OPS_WEBHOOKS||[]).length+" events";
+}
+function openWebhookDetail(id){
+  const w=(OPS_WEBHOOKS||[]).find(x=>x.id===id);
+  if(!w)return;
+  $("wh_title").textContent="Webhook "+w.source.toUpperCase()+" · "+w.eventType;
+  const rBtn=$("wh_replay_btn");
+  if(rBtn)rBtn.onclick=()=>replayOpsWebhook(w.id);
+  $("wh_body").innerHTML=`
+    <div class="ops-kv-grid" style="margin-bottom:12px">
+      <div class="ops-kv"><div class="k">Event ID</div><div class="v"><code>${esc(w.id)}</code></div></div>
+      <div class="ops-kv"><div class="k">Status / HTTP</div><div class="v"><span class="badge ${esc(w.status)}">${esc(w.status)}</span> · HTTP ${esc(w.httpCode)}</div></div>
+      <div class="ops-kv"><div class="k">Received At</div><div class="v">${esc(new Date(w.receivedAt).toLocaleString())}</div></div>
+      <div class="ops-kv"><div class="k">Latency / Replays</div><div class="v">${esc(w.durationMs)}ms · ${esc(w.replayCount||0)} replay(s)</div></div>
+      <div class="ops-kv"><div class="k">Method / Path</div><div class="v"><code>${esc(w.method)} ${esc(w.path)}</code></div></div>
+      <div class="ops-kv"><div class="k">Source IP</div><div class="v">${esc(w.clientIp||"unknown")}</div></div>
+    </div>
+    <div class="hint" style="margin-bottom:10px;color:var(--text)"><b>Summary:</b> ${esc(w.summary)}${w.error?'<div style="color:#f87171;margin-top:4px"><b>Error:</b> '+esc(w.error)+'</div>':''}</div>
+    <h2 class="sec" style="margin:10px 0 6px">Sanitized Headers</h2>
+    <pre class="ops-codebox">${esc(JSON.stringify(w.headers||{},null,2))}</pre>
+    <h2 class="sec" style="margin:12px 0 6px">JSON Payload</h2>
+    <pre class="ops-codebox">${esc(JSON.stringify(w.payload??{},null,2))}</pre>`;
+  openModal("webhookDetailModal");
+}
+function renderOpsSyncTab(ov){
+  const tasks=(ov&&ov.syncTasks)||[];
+  const rt=(ov&&ov.runtime)||{};
+  return `
+  <div class="card">
+    <div class="flexrow" style="margin-bottom:10px">
+      <div>
+        <h3 style="font-size:15px;margin:0">⚡ Background Server Sync Tasks</h3>
+        <div class="hint" style="margin-top:2px">Scheduler ticks every 30s inside the server process. Trigger manual syncs or toggle automatic schedules below.</div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn small" onclick="runOpsSyncTask('ALL')">⟳ Run All Syncs Now</button>
+    </div>
+    <div class="ops-kv-grid">
+      <div class="ops-kv"><div class="k">Server Uptime</div><div class="v mono-num">${esc(fmtUptime(rt.uptimeSec||0))}</div></div>
+      <div class="ops-kv"><div class="k">Memory (Heap / RSS)</div><div class="v mono-num">${esc(rt.memoryHeapUsedMb||0)} / ${esc(rt.memoryRssMb||0)} MB</div></div>
+      <div class="ops-kv"><div class="k">Runtime</div><div class="v mono-num">${esc(rt.nodeVersion||"node")} · ${esc(rt.platform||"linux")}/${esc(rt.arch||"x64")}</div></div>
+      <div class="ops-kv"><div class="k">Load Avg (1m)</div><div class="v mono-num">${esc(rt.loadAvg1m??0)}</div></div>
+      <div class="ops-kv"><div class="k">Last Sync Check</div><div class="v">${esc(ov&&ov.serverTime?new Date(ov.serverTime).toLocaleTimeString():"—")}</div></div>
+    </div>
+  </div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px">
+    ${tasks.map(t=>{
+      const runs=(t.recentRuns||[]).slice(0,5);
+      return `<div class="ops-task-card status-${esc(t.status)}">
+        <div class="flexrow" style="align-items:flex-start">
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:800;font-size:14px">${esc(t.name)}</div>
+            <div class="hint" style="font-size:11.5px;margin-top:2px">${esc(t.description)}</div>
+          </div>
+          <span class="badge ${esc(t.status)}">${esc(t.status)}</span>
+        </div>
+        <div class="ops-kv-grid" style="grid-template-columns:repeat(3,1fr);gap:8px">
+          <div class="ops-kv"><div class="k">Last Run</div><div class="v" style="font-size:11.5px">${esc(fmtRelTime(t.lastRunAt))}</div></div>
+          <div class="ops-kv"><div class="k">Next Run</div><div class="v" style="font-size:11.5px">${esc(t.enabled?fmtRelTime(t.nextRunAt):"Paused")}</div></div>
+          <div class="ops-kv"><div class="k">Latency</div><div class="v mono-num" style="font-size:11.5px">${esc(t.lastDurationMs||0)}ms</div></div>
+        </div>
+        <div class="hint" style="color:${t.lastError?'#f87171':'#cbd5e1'};font-size:12px"><b>Result:</b> ${esc(t.lastSummary||"—")}</div>
+        <div class="flexrow" style="gap:8px">
+          <span class="tag">${esc(t.category)}</span>
+          <span class="tag">${esc(t.scheduleLabel)}</span>
+          <span class="tag">✓ ${t.successCount} · ✕ ${t.failureCount}</span>
+          <div class="spacer"></div>
+          <button class="btn ghost small" onclick="toggleOpsSyncTask('${esc(t.id)}',${t.enabled?'false':'true'})">${t.enabled?'⏸ Pause Auto':'▶ Resume Auto'}</button>
+          <button class="btn small" onclick="runOpsSyncTask('${esc(t.id)}')">Run Now</button>
+        </div>
+        ${runs.length?`<details style="margin-top:4px"><summary class="hint" style="cursor:pointer;font-size:11.5px">Recent run history (${runs.length})</summary>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
+            ${runs.map(r=>`<div style="font-size:11.5px;padding:7px 9px;border-radius:8px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.06)">
+              <div class="flexrow" style="gap:6px"><span class="badge ${esc(r.status)}">${esc(r.status)}</span><span class="tag">${esc(r.trigger)}</span><span class="mono-num">${esc(r.durationMs)}ms</span><div class="spacer"></div><span class="hint">${esc(new Date(r.finishedAt).toLocaleTimeString())}</span></div>
+              <div class="hint" style="margin-top:3px;color:var(--text)">${esc(r.summary)}</div>
+            </div>`).join("")}
+          </div>
+        </details>`:''}
+      </div>`;
+    }).join("")||'<div class="card empty">No background sync tasks registered.</div>'}
+  </div>`;
+}
+function renderOpsGhlTab(ov){
+  const g=(ov&&ov.ghl)||{summary:{},platforms:[]};
+  const plats=g.platforms||[];
+  const sbInfo=(ov&&ov.supabase)||{};
+  const pInfo=(ov&&ov.puter)||{};
+  return `
+  <div class="card">
+    <div class="flexrow" style="margin-bottom:12px">
+      <div>
+        <h3 style="font-size:15px;margin:0">🛰 GoHighLevel &amp; Integration Status</h3>
+        <div class="hint" style="margin-top:2px">Live connectivity diagnostics, masked credential checks, and per-channel ad API probes.</div>
+      </div>
+      <div class="spacer"></div>
+      <span class="pill ${g.connected?'live':'demo'}">${g.connected?'● LIVE API CONNECTED':'● DEMO MODE ACTIVE'}</span>
+      <button class="btn small" id="opsGhlProbeBtn" onclick="runOpsGhlProbe()">⟳ Run Live GHL Probes</button>
+    </div>
+    ${g.lastError?`<div class="card" style="background:rgba(239,68,68,.1);border-color:rgba(248,113,113,.4);padding:10px 12px;margin-bottom:12px;color:#fca5a5;font-size:12.5px"><b>Last GHL Diagnostic Warning:</b> ${esc(g.lastError)}</div>`:''}
+    <div class="ops-kv-grid">
+      <div class="ops-kv"><div class="k">Integration Mode</div><div class="v">${esc(g.connected?"LIVE (Private Integration)":"DEMO Fallback")}</div></div>
+      <div class="ops-kv"><div class="k">API Base URL</div><div class="v" style="font-size:11.5px"><code>${esc(g.baseUrl||"—")}</code></div></div>
+      <div class="ops-kv"><div class="k">GHL Token</div><div class="v">${g.tokenConfigured?'<span style="color:#4ade80">✔ Configured</span> ('+esc(g.tokenPreview)+')':'<span style="color:#fbbf24">Not set (GHL_TOKEN)</span>'}</div></div>
+      <div class="ops-kv"><div class="k">Location ID</div><div class="v">${g.locationIdConfigured?'<span style="color:#4ade80">✔ Configured</span> ('+esc(g.locationIdPreview)+')':'<span style="color:#fbbf24">Not set (GHL_LOCATION_ID)</span>'}</div></div>
+      <div class="ops-kv"><div class="k">Last Probe Latency</div><div class="v mono-num">${esc(g.lastLatencyMs||0)}ms · ${esc(fmtRelTime(g.checkedAt))}</div></div>
+      <div class="ops-kv"><div class="k">Ops Auth Guard</div><div class="v">${g.opsTokenProtected?'<span style="color:#4ade80">✔ OPS_TOKEN Active</span>':'<span style="color:#fbbf24">Open Dev Mode</span>'}</div></div>
+      <div class="ops-kv"><div class="k">Webhook Signing</div><div class="v">${g.webhookSecretConfigured?'<span style="color:#4ade80">✔ HMAC-SHA256 Active</span>':'<span style="color:#cbd5e1">Optional (WEBHOOK_SECRET)</span>'}</div></div>
+      <div class="ops-kv"><div class="k">Supabase / Puter</div><div class="v">${sbInfo.connected?'<span style="color:#4ade80">DB Connected</span>':'<span style="color:#fbbf24">Local JSON</span>'} · ${pInfo.sponsoredConfigured?'Puter Sponsored':'Zero-Login AI'}</div></div>
+    </div>
+  </div>
+  <div class="card" style="overflow:auto">
+    <h2 class="sec" style="margin-bottom:10px">Channel Connectivity Probes (${plats.length})</h2>
+    <table>
+      <thead><tr><th>Channel</th><th>Status</th><th>Connected</th><th>Re-Auth</th><th>Probe HTTP</th><th>Latency</th><th>Detail</th></tr></thead>
+      <tbody>
+        ${plats.map(p=>{
+          const pr=p.probe||{};
+          const badgeCls=p.status==="OPERATIONAL"?"SUCCESS":(p.status==="DEGRADED"?"WARNING":(p.status==="PROBE_FAILED"?"FAILED":"IDLE"));
+          return `<tr>
+            <td><span class="plat ${esc(p.key)}">${esc(p.key.toUpperCase())}</span><div style="font-size:11px;color:var(--muted);margin-top:3px">${esc(p.label)}</div></td>
+            <td><span class="badge ${badgeCls}">${esc(p.status)}</span></td>
+            <td class="mono-num">${esc(p.connected||0)}</td>
+            <td class="mono-num">${esc(p.needsReauth||0)}</td>
+            <td class="mono-num">${pr.code?esc(pr.code):"—"}</td>
+            <td class="mono-num">${pr.ms!==undefined?esc(pr.ms)+"ms":"—"}</td>
+            <td style="font-size:11.5px;color:var(--muted);max-width:300px">${esc(pr.detail||p.blurb||"—")}</td>
+          </tr>`;
+        }).join("")||'<tr><td colspan=7 class="empty">No platform probe results yet. Click "Run Live GHL Probes" above.</td></tr>'}
+      </tbody>
+    </table>
+  </div>`;
+}
+function renderOpsWebhooksTab(ov){
+  const ws=(ov&&ov.webhookStats)||{total:0,processed:0,failed:0,ignored:0,avgLatencyMs:0,bySource:{}};
+  const list=filteredOpsWebhooks();
+  const sources=["ALL","ghl","meta","google","tiktok","bangla_qr"];
+  const statuses=["ALL","PROCESSED","FAILED","IGNORED"];
+  const base=(ov&&ov.webhookEndpointBase)||"/api/webhooks";
+  const kpi=(l,v,s)=>`<div class="card kpi"><div class="lbl">${l}</div><div class="val">${v}</div><div class="sub">${s||""}</div></div>`;
+  return `
+  <div class="grid kpis">
+    ${kpi("Total Webhooks",ws.total||0,"ring buffer (max 200)")}
+    ${kpi("Processed",ws.processed||0,"accepted & handled")}
+    ${kpi("Failed",ws.failed||0,ws.failed?"review & replay":"0 errors")}
+    ${kpi("Ignored",ws.ignored||0,"unrecognized sources")}
+    ${kpi("Avg Latency",(ws.avgLatencyMs||0)+"ms","inbound handler time")}
+  </div>
+  <div class="card">
+    <div class="flexrow" style="margin-bottom:10px">
+      <div>
+        <h3 style="font-size:14.5px;margin:0">🔔 Inbound Webhook Endpoints &amp; Live Testing</h3>
+        <div class="hint" style="margin-top:2px">Point GoHighLevel, Meta Lead Ads, or payment callbacks to <code>${esc(location.origin+base)}/{source}</code>. Sensitive headers are automatically redacted before logging.</div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn ghost small" onclick="copyOpsWebhookUrl('ghl')">📋 Copy GHL URL</button>
+      <button class="btn ghost small" onclick="copyOpsWebhookUrl('bangla_qr')">📋 Copy Payment URL</button>
+    </div>
+    <div class="flexrow" style="gap:6px">
+      <span class="hint" style="font-weight:700">Send Test Event:</span>
+      <button class="btn small" onclick="sendOpsTestWebhook('ghl','opportunity.status_changed',false)">Test GHL Opportunity</button>
+      <button class="btn ghost small" onclick="sendOpsTestWebhook('ghl','campaign.updated',false)">Test GHL Campaign Sync</button>
+      <button class="btn ghost small" onclick="sendOpsTestWebhook('meta','leadgen.created',false)">Test Meta Lead</button>
+      <button class="btn ghost small" onclick="sendOpsTestWebhook('bangla_qr','payment.confirmed',false)">Test Bangla QR</button>
+      <button class="btn danger small" onclick="sendOpsTestWebhook('ghl','opportunity.webhook_error',true)">Simulate Failure</button>
+    </div>
+  </div>
+  <div class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+    <div class="fchip-row">
+      <span class="hint" style="font-weight:700;margin-right:4px">Source:</span>
+      ${sources.map(src=>{const cnt=src==='ALL'?(OPS_WEBHOOKS||[]).length:((ws.bySource&&ws.bySource[src])||0);return `<button type="button" class="fchip ${OPS_WH_SOURCE===src?'active':''}" onclick="OPS_WH_SOURCE='${src}';$('content').innerHTML=opsInner()">${src==='ALL'?'All Sources':esc(src.toUpperCase())} <span class="cnt">${cnt}</span></button>`;}).join("")}
+    </div>
+    <div class="flexrow" style="gap:8px">
+      <div class="fchip-row">
+        <span class="hint" style="font-weight:700;margin-right:4px">Status:</span>
+        ${statuses.map(st=>`<button type="button" class="fchip ${OPS_WH_STATUS===st?'active':''}" onclick="OPS_WH_STATUS='${st}';$('content').innerHTML=opsInner()">${st==='ALL'?'All':st}</button>`).join("")}
+      </div>
+      <input id="ops_wh_search" placeholder="🔎 Search event type, summary, payload…" value="${esc(OPS_WH_SEARCH)}" oninput="OPS_WH_SEARCH=this.value;updateOpsWebhookTableOnly()" style="flex:1;min-width:200px">
+      <span class="pill live" id="opsWhCount" style="font-size:10.5px">${list.length} of ${(OPS_WEBHOOKS||[]).length} events</span>
+      <button class="btn ghost small" onclick="clearOpsWebhooks()">🗑 Clear</button>
+    </div>
+  </div>
+  <div class="card" style="overflow:auto">
+    <table>
+      <thead><tr><th>Time</th><th>Source</th><th>Event Type</th><th>Status</th><th>Signature</th><th>Latency</th><th>Summary</th><th>Actions</th></tr></thead>
+      <tbody id="opsWhTbody">${opsWebhookRowsHTML(list)||'<tr><td colspan=8 class="empty">No webhooks recorded yet. Point an external webhook to <code>/api/webhooks/ghl</code> or click a <b>Test</b> button above.</td></tr>'}</tbody>
+    </table>
+  </div>`;
+}
+function renderOpsOrdersTab(){
   const allOps=OPSORDERS||[];
   const opsStatuses=["ALL",...STAGE_ORDER,"CANCELLED"];
   const visibleOps=OPS_STATUS_FILTER==="ALL"?allOps:allOps.filter(o=>o.status===OPS_STATUS_FILTER);
   const queue=visibleOps.filter(o=>o.status!=="DELIVERED"&&o.status!=="COMPLETED"&&o.status!=="CANCELLED");
   const done=visibleOps.filter(o=>o.status==="DELIVERED"||o.status==="COMPLETED");
-  const kpi=(l,v,s)=>`<div class="card kpi"><div class="lbl">${l}</div><div class="val">${v}</div><div class="sub">${s||""}</div></div>`;
   return `
-  <div class="grid kpis">
-    ${kpi("Open Orders",st.open||0,(st.overdue||0)+" overdue 🔴")}
-    ${kpi("Delivered",st.delivered||0,"lifetime")}
-    ${kpi("Pipeline Revenue",fmt$(st.revenue||0),"service fees")}
-    ${kpi("Avg Rating",(st.avgRating?st.avgRating.toFixed(1):"—")+" ⭐","client satisfaction")}
-  </div>
-  <div class="flexrow"><span class="hint">⚙️ Manual work happens here — clients only ever see the polished tracker. Tip: use the <b>🤖 AI Co-Pilot</b> inside any ticket to auto-build the GHL campaign and write the delivery note!</span>
-   <div class="spacer"></div><button class="btn ghost small" onclick="render()">⟳ Refresh</button>
-   <button class="btn ghost small" onclick="opsLogout()">🚪 Lock</button></div>
   <div class="card" style="padding:10px 14px">
     <div class="fchip-row">
       <span class="hint" style="font-weight:700;margin-right:4px">Filter Status:</span>
@@ -2036,7 +2938,7 @@ function opsInner(){
         <div class="spacer"></div>
         <span class="badge ${STATUS&&STATUS.supabaseConnected?'ACTIVE':'PAUSED'}">${STATUS&&STATUS.supabaseConnected?'CONNECTED':'READY TO LINK'}</span>
       </div>
-      <div class="hint" style="margin-bottom:8px">Project: <code>${esc((STATUS&&STATUS.supabaseUrl)||'https://zggbcdhpfyrsuiqmfhzh.supabase.co')}</code> · Syncs <code>brand</code>, <code>orders</code>, <code>landing_pages</code> &amp; <code>vault</code> across Vercel serverless instances.</div>
+      <div class="hint" style="margin-bottom:8px">Project: <code>${esc((STATUS&&STATUS.supabaseUrl)||'https://zggbcdhpfyrsuiqmfhzh.supabase.co')}</code> · Syncs <code>brand</code>, <code>orders</code>, <code>landing_pages</code> &amp; <code>vault</code> across instances.</div>
       <div class="flexrow" style="margin-bottom:8px">
         <input id="ops_sb_url" placeholder="https://zggbcdhpfyrsuiqmfhzh.supabase.co" value="${esc((STATUS&&STATUS.supabaseUrl)||'https://zggbcdhpfyrsuiqmfhzh.supabase.co')}" style="flex:1">
         <input id="ops_sb_key" type="password" placeholder="Paste SUPABASE_KEY (anon or service_role)…" style="flex:1">
@@ -2049,13 +2951,51 @@ function opsInner(){
     </div>
     <div class="card">
       <h3 style="font-size:14px;margin-bottom:6px">⚡ Agency-Sponsored Puter.js Cloud Token (Optional)</h3>
-      <div class="hint" style="margin-bottom:8px">By default, visitors enjoy 100% of AI features with zero login via Puter's zero-auth APIs + our built-in FreakinAI Engine. Optionally paste your agency <code>PUTER_AUTH_TOKEN</code> below if you want visitor requests to also route through your live Puter cloud drivers.</div>
+      <div class="hint" style="margin-bottom:8px">By default, visitors enjoy 100% of AI features with zero login. Optionally paste your agency <code>PUTER_AUTH_TOKEN</code> below if you want visitor requests to route through your live Puter cloud drivers.</div>
       <div class="flexrow">
-        <input id="ops_puter_tok" type="password" placeholder="Optional: paste Puter auth token from puter.com/dashboard…" style="flex:1">
+        <input id="ops_puter_tok" type="password" placeholder="Optional: paste Puter auth token…" style="flex:1">
         <button class="btn small" onclick="saveOpsPuterToken()">Save Sponsored Token</button>
       </div>
     </div>
   </div>`;
+}
+function opsInner(){
+  if(OPSORDERS===null)return '<div class="card empty">⛔ Ops auth failed: '+esc(OPSERROR||"unauthorized")+' — <a href="#" onclick="opsLogout();return false">re-enter token</a></div>';
+  const ov=OPS_OVERVIEW||{syncTasks:[],ghl:{summary:{},platforms:[]},webhookStats:{total:0,failed:0},runtime:{}};
+  const st=OPSSTATS||{byStatus:{}};
+  const tasks=ov.syncTasks||[];
+  const failingTasks=tasks.filter(t=>t.status==="FAILED").length;
+  const healthyTasks=tasks.filter(t=>t.status==="SUCCESS"||t.status==="WARNING").length;
+  const g=ov.ghl||{summary:{}};
+  const ws=ov.webhookStats||{total:0,failed:0};
+  const rt=ov.runtime||{};
+  const kpi=(l,v,s)=>`<div class="card kpi"><div class="lbl">${l}</div><div class="val">${v}</div><div class="sub">${s||""}</div></div>`;
+  let body="";
+  if(OPS_TAB==="sync")body=renderOpsSyncTab(ov);
+  else if(OPS_TAB==="ghl")body=renderOpsGhlTab(ov);
+  else if(OPS_TAB==="webhooks")body=renderOpsWebhooksTab(ov);
+  else body=renderOpsOrdersTab();
+  return `
+  <div class="grid kpis">
+    ${kpi("Sync Tasks",healthyTasks+"/"+tasks.length,failingTasks?failingTasks+" failing 🔴":"scheduler running")}
+    ${kpi("GHL Status",g.connected?"LIVE":"DEMO",(g.lastLatencyMs||0)+"ms · "+((g.summary&&g.summary.total)||4)+" channels")}
+    ${kpi("Webhook Logs",ws.total||0,(ws.failed||0)+" failed · "+(ws.avgLatencyMs||0)+"ms avg")}
+    ${kpi("Server Uptime",fmtUptime(rt.uptimeSec||0),(rt.memoryHeapUsedMb||0)+" MB heap")}
+    ${kpi("Open Orders",st.open||0,(st.overdue||0)+" overdue · "+fmt$(st.revenue||0))}
+  </div>
+  <div class="flexrow">
+    <div class="fchip-row">
+      <button type="button" class="fchip ${OPS_TAB==='sync'?'active':''}" onclick="setOpsTab('sync')">⚡ Sync Tasks <span class="cnt">${tasks.length}</span></button>
+      <button type="button" class="fchip ${OPS_TAB==='ghl'?'active':''}" onclick="setOpsTab('ghl')">🛰 GHL Status <span class="cnt">${g.connected?'LIVE':'DEMO'}</span></button>
+      <button type="button" class="fchip ${OPS_TAB==='webhooks'?'active':''}" onclick="setOpsTab('webhooks')">🔔 Webhook Logs <span class="cnt">${ws.total||0}</span></button>
+      <button type="button" class="fchip ${OPS_TAB==='orders'?'active':''}" onclick="setOpsTab('orders')">📦 Orders Queue <span class="cnt">${(OPSORDERS||[]).length}</span></button>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn ghost small" onclick="toggleOpsAutoPoll()"><span class="ops-pulse-dot ${OPS_AUTO_POLL?'on':'off'}"></span>Live Poll: ${OPS_AUTO_POLL?'15s':'OFF'}</button>
+    <button class="btn ghost small" onclick="opsManualRefresh()">⟳ Refresh</button>
+    <button class="btn ghost small" onclick="opsLogout()">🚪 Lock</button>
+  </div>
+  ${body}`;
 }
 async function saveOpsSupabase(){
   const url=($("ops_sb_url")&&$("ops_sb_url").value)||"https://zggbcdhpfyrsuiqmfhzh.supabase.co";
@@ -2287,9 +3227,10 @@ function walletHTML(){
 }
 
 /* ---------- global window exports ---------- */
-window.closeModal=closeModal;window.refreshAll=refreshAll;window.submitCampaign=submitCampaign;window.openDetail=openDetail;window.openNewCamp=openNewCamp;window.filterCamps=filterCamps;window.selectCampPlatform=selectCampPlatform;window.aiGenerateCampaignCopy=aiGenerateCampaignCopy;window.pickAiHeadline=pickAiHeadline;window.renderCampAdPreview=renderCampAdPreview;window.updateCampsTableOnly=updateCampsTableOnly;window.saveBrand=saveBrand;window.resetBrand=resetBrand;window.preset=preset;
+window.closeModal=closeModal;window.refreshAll=refreshAll;window.submitCampaign=submitCampaign;window.openDetail=openDetail;window.openNewCamp=openNewCamp;window.filterCamps=filterCamps;window.selectCampPlatform=selectCampPlatform;window.aiGenerateCampaignCopy=aiGenerateCampaignCopy;window.pickAiHeadline=pickAiHeadline;window.renderCampAdPreview=renderCampAdPreview;window.updateCampsTableOnly=updateCampsTableOnly;window.saveBrand=saveBrand;window.resetBrand=resetBrand;window.preset=preset;window.uploadBrandLogo=uploadBrandLogo;window.handleLogoDrop=handleLogoDrop;window.removeBrandLogo=removeBrandLogo;window.syncBrandColorInput=syncBrandColorInput;window.updateBrandPreview=updateBrandPreview;window.verifyPortalDomain=verifyPortalDomain;window.copyPortalUrl=copyPortalUrl;window.copyDnsValue=copyDnsValue;window.brandHTML=brandHTML;
 window.openOrderModal=openOrderModal;window.submitOrder=submitOrder;window.commentOrder=commentOrder;window.askTweak=askTweak;window.confirmDelivery=confirmDelivery;window.refreshOrdersNow=refreshOrdersNow;window.openOrderDetailModal=openOrderDetailModal;window.updateOrdersListOnly=updateOrdersListOnly;
 window.opsLogin=opsLogin;window.opsLogout=opsLogout;window.openOps=openOps;window.opsAdvance=opsAdvance;window.render=render;
+window.setOpsTab=setOpsTab;window.toggleOpsAutoPoll=toggleOpsAutoPoll;window.opsManualRefresh=opsManualRefresh;window.runOpsSyncTask=runOpsSyncTask;window.toggleOpsSyncTask=toggleOpsSyncTask;window.runOpsGhlProbe=runOpsGhlProbe;window.sendOpsTestWebhook=sendOpsTestWebhook;window.replayOpsWebhook=replayOpsWebhook;window.clearOpsWebhooks=clearOpsWebhooks;window.copyOpsWebhookUrl=copyOpsWebhookUrl;window.updateOpsWebhookTableOnly=updateOpsWebhookTableOnly;window.openWebhookDetail=openWebhookDetail;
 window.platformsHTML=platformsHTML;window.platformsInner=platformsInner;window.runLiveProbes=runLiveProbes;window.loadPlatforms=loadPlatforms;
 window.togglePayMethod=togglePayMethod;window.openPayModal=openPayModal;window.submitPayModal=submitPayModal;window.opsVerifyPayment=opsVerifyPayment;window.joinWalletWaitlist=joinWalletWaitlist;
 
@@ -2301,8 +3242,18 @@ let AI_MODELS = [];
 let AI_PROVIDERS = [];
 let AI_TOTAL_MODELS = 1020;
 let AI_SELECTED_MODEL = localStorage.getItem("fad_ai_model") || "gpt-5.6-luna";
-let AI_STUDIO_TAB = "copy"; // copy | creative | planner | landing | models | vault
+let AI_STUDIO_TAB = "creative"; // creative | copy | planner | landing | models | vault
 let LAST_AD_PACK = null;
+let LAST_CREATIVE_PACK = null;
+let LAST_CREATIVE_LAYOUTS = [];
+let ACTIVE_LAYOUT_ID = "";
+let ACTIVE_CANVAS_FORMAT = "1:1";
+let ACTIVE_LAYOUT_TEMPLATE = "split_hero";
+let ACTIVE_PROOF_LINE = "★★★★★ 4.9/5 · 240+ Verified Clients";
+let ACTIVE_STAT_CALLOUT = "20% OFF";
+let ACTIVE_CREATIVE_SEED = 0;
+let ACTIVE_BG_OVERLAY = null;
+let SHOW_SAFE_ZONE = true;
 let LAST_MEDIA_PLAN = null;
 let LAST_LANDING_PAGE = null;
 let AI_STATUS = { zeroLoginReady: true, sponsoredTokenConfigured: false };
@@ -2638,15 +3589,34 @@ async function runReceiptOCR(payload, targetMode) {
 
 async function aiStudioHTML() {
   const c = $("content");
-  c.innerHTML = '<div class="empty">Initializing Puter.js v2 Zero-Login AI Studio…</div>';
+  c.innerHTML = '<div class="empty">Launching Zero-Login AI Ad Studio…</div>';
   try {
     const [st] = await Promise.allSettled([api("/api/ai/status"), loadAIModels()]);
     if (st.status === "fulfilled" && st.value) AI_STATUS = st.value;
   } catch (_) {}
+  if (!LAST_CREATIVE_LAYOUTS.length) {
+    const seedPack = buildLocalCreativeLayouts({
+      offer: (LAST_AD_PACK && LAST_AD_PACK.offerSummary) || "Free Strategy Audit + 20% Off First Campaign",
+      niche: (LAST_AD_PACK && LAST_AD_PACK.niche) || "Digital Marketing & Growth",
+      location: (LAST_AD_PACK && LAST_AD_PACK.targetGeo) || "Dhaka & Metro Area",
+      tone: "Direct Response",
+      platform: "facebook",
+      format: ""
+    });
+    LAST_CREATIVE_PACK = seedPack;
+    LAST_CREATIVE_LAYOUTS = seedPack.layouts;
+    if (LAST_CREATIVE_LAYOUTS[0]) {
+      ACTIVE_LAYOUT_ID = LAST_CREATIVE_LAYOUTS[0].id;
+      ACTIVE_CANVAS_FORMAT = LAST_CREATIVE_LAYOUTS[0].format;
+      ACTIVE_LAYOUT_TEMPLATE = LAST_CREATIVE_LAYOUTS[0].style;
+      ACTIVE_PROOF_LINE = LAST_CREATIVE_LAYOUTS[0].proofLine;
+      ACTIVE_STAT_CALLOUT = LAST_CREATIVE_LAYOUTS[0].statCallout;
+    }
+  }
   if (VIEW === "aistudio") {
     c.innerHTML = aiStudioInner();
     animateIn(c);
-    if (AI_STUDIO_TAB === "creative") setTimeout(() => renderAdCanvas(), 60);
+    if (AI_STUDIO_TAB === "creative") setTimeout(() => renderAdCanvas(), 40);
     if (AI_STUDIO_TAB === "planner" && !LAST_MEDIA_PLAN) setTimeout(() => runMediaPlanner(), 60);
   }
 }
@@ -2657,7 +3627,7 @@ function setStudioTab(tab) {
   if (c && VIEW === "aistudio") {
     c.innerHTML = aiStudioInner();
     animateIn(c);
-    if (tab === "creative") setTimeout(() => renderAdCanvas(), 60);
+    if (tab === "creative") setTimeout(() => renderAdCanvas(), 40);
     if (tab === "planner" && !LAST_MEDIA_PLAN) setTimeout(() => runMediaPlanner(), 60);
   }
 }
@@ -2686,11 +3656,11 @@ function aiStudioInner() {
       <div>
         <div class="flexrow" style="gap:8px;margin-bottom:6px">
           <span class="pill live" style="font-size:10.5px">🧠 AI BY ${esc((BRAND.aiProvider || "Hamoodi SyntheTech Intelligence").toUpperCase())}</span>
-          <span class="pill" style="font-size:10.5px;color:#22d3ee;border-color:#22d3ee44;background:#22d3ee14">🔓 ZERO VISITOR LOGIN REQUIRED</span>
+          <span class="pill" style="font-size:10.5px;color:#22d3ee;border-color:#22d3ee44;background:#22d3ee14">🔓 ZERO-LOGIN INSTANT MODE</span>
           <span class="pill" style="font-size:10.5px;color:#facc15;border-color:#facc1544;background:#facc1514">⚡ ${fmtN(AI_TOTAL_MODELS)}+ AI MODELS</span>
         </div>
-        <h2 style="font-size:21px;font-weight:800">${esc(BRAND.name || "FreakinADs")} AI Ad Studio &amp; Creative Lab</h2>
-        <div class="hint" style="margin-top:3px">Powered by <b>${esc(BRAND.aiProvider || "Hamoodi SyntheTech Intelligence")}</b> for <b>${esc(BRAND.owner || "Hoooplaaa Incorporated")}</b> — generate multi-platform ad copy, 1080p visual banners, TikTok voiceovers, BDT/USD ROAS media plans, and live GHL landing pages with zero sign-in popups.</div>
+        <h2 style="font-size:21px;font-weight:800">${esc(BRAND.name || "FreakinADs")} Zero-Login AI Ad Studio</h2>
+        <div class="hint" style="margin-top:3px">Instant multi-format ad creative layouts, full-resolution PNG exports, ad copy packs, voiceovers, media plans, and live landing pages — <b>no account, login, or API key required</b>.</div>
       </div>
       <div class="spacer"></div>
       <div style="display:flex;flex-direction:column;gap:6px;min-width:250px">
@@ -2699,8 +3669,8 @@ function aiStudioInner() {
       </div>
     </div>
     <div class="flexrow" style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);gap:8px">
+      ${tabBtn("creative", "🎨", "Instant Creative Layouts & Voice", "Zero-Login")}
       ${tabBtn("copy", "✍️", "Ad Copy & Hook Architect", "RSA · Meta · TikTok")}
-      ${tabBtn("creative", "🎨", "Visual Banner & Voice Studio", "txt2img · TTS")}
       ${tabBtn("planner", "📊", "ROAS & BDT Media Planner", "Interactive")}
       ${tabBtn("landing", "🚀", "1-Click Landing Page Builder", "Live URL")}
       ${tabBtn("models", "🧠", "Model Explorer", AI_TOTAL_MODELS + "+")}
@@ -2902,169 +3872,793 @@ function sendAdPackToOrderDesk() {
   }, 80);
 }
 
-/* ---------- Sub-Tab 2: Visual Ad Mockup (txt2img + Live Canvas) & Voiceover (txt2speech) ---------- */
+/* ---------- Sub-Tab 2: Zero-Login Instant Ad Creative Layout Studio & Voiceover ---------- */
+const CREATIVE_FORMATS = {
+  "1:1":  { label: "1:1 Feed Square", w: 1080, h: 1080, pw: 540, ph: 540, placements: "Meta Feed · LinkedIn · Carousel" },
+  "4:5":  { label: "4:5 Portrait Feed", w: 1080, h: 1350, pw: 460, ph: 575, placements: "Instagram & Facebook Mobile Feed" },
+  "9:16": { label: "9:16 Story / Reels", w: 1080, h: 1920, pw: 340, ph: 604, placements: "TikTok · IG Reels · YT Shorts" },
+  "16:9": { label: "16:9 Landscape", w: 1200, h: 628, pw: 560, ph: 293, placements: "Google Display · LinkedIn · YouTube" }
+};
+
+const CREATIVE_TEMPLATES = [
+  { id: "split_hero", name: "Split Hero", sub: "Copy + Stat Panel" },
+  { id: "bold_offer_card", name: "Bold Offer Card", sub: "Centered Impact" },
+  { id: "social_proof_stack", name: "Social Proof", sub: "Quote + 4.9★ Strip" },
+  { id: "urgency_spotlight", name: "Urgency Ribbon", sub: "Scarcity + Meter" },
+  { id: "minimal_editorial", name: "Minimal Editorial", sub: "Clean Luxury Rule" },
+  { id: "reel_vertical_hook", name: "Vertical Hook", sub: "Safe-Zone Frame" }
+];
+
+function creativePalette(theme) {
+  const palettes = {
+    cyber:      { bgStart: "#120D24", bgMid: "#1b1436", bgEnd: BRAND.primaryColor || "#7C3AED", accent: BRAND.accentColor || "#22D3EE", text: "#FFFFFF", mutedText: "#CBD5E1", cardBg: "rgba(15, 11, 30, 0.76)" },
+    emerald:    { bgStart: "#041611", bgMid: "#0a2a20", bgEnd: "#059669", accent: "#34D399", text: "#FFFFFF", mutedText: "#D1FAE5", cardBg: "rgba(5, 28, 22, 0.80)" },
+    blaze:      { bgStart: "#1A0808", bgMid: "#361010", bgEnd: "#DC2626", accent: "#FACC15", text: "#FFFFFF", mutedText: "#FEE2E2", cardBg: "rgba(28, 10, 10, 0.80)" },
+    luxury:     { bgStart: "#0B0B10", bgMid: "#1e1a12", bgEnd: "#78350F", accent: "#FDE047", text: "#FFFFFF", mutedText: "#FEF3C7", cardBg: "rgba(18, 16, 22, 0.85)" },
+    ocean:      { bgStart: "#071426", bgMid: "#0c2544", bgEnd: "#0284C7", accent: "#38BDF8", text: "#FFFFFF", mutedText: "#E0F2FE", cardBg: "rgba(9, 24, 46, 0.80)" },
+    monochrome: { bgStart: "#09090B", bgMid: "#18181B", bgEnd: "#3F3F46", accent: "#F4F4F5", text: "#FFFFFF", mutedText: "#A1A1AA", cardBg: "rgba(18, 18, 22, 0.88)" }
+  };
+  return palettes[theme] || palettes.cyber;
+}
+
+function buildLocalCreativeLayouts(opts) {
+  const offer = String(opts.offer || "Free Consultation + 20% Off First Campaign").trim();
+  const niche = String(opts.niche || "High-Growth Business").trim();
+  const geo = String(opts.location || "Dhaka & Local Metro").trim();
+  const tone = String(opts.tone || "Direct Response").trim();
+  const platform = String(opts.platform || "facebook").toLowerCase();
+  const reqFmt = CREATIVE_FORMATS[opts.format] ? opts.format : null;
+  const shortOffer = offer.length > 34 ? offer.slice(0, 31) + "..." : offer;
+  const heroHead = offer.length <= 54 ? offer : offer.slice(0, 51) + "...";
+  const pctMatch = offer.match(/\b(\d{1,2}%\s*OFF|\$\d[\d,]*\s*OFF|BOGO|2-FOR-1)/i) || offer.match(/\b(FREE\s+[A-Z]{3,})/i);
+  const statCallout = pctMatch ? pctMatch[0].toUpperCase().slice(0, 14) : "4.9★ RATED";
+  const fmtFor = (fb) => reqFmt || fb;
+  const make = (id, name, style, fbFmt, headline, subheadline, badge, cta, proofLine, stat, themeKey, ctr, bestFor, plat, hint) => {
+    const format = fmtFor(fbFmt);
+    const dim = CREATIVE_FORMATS[format];
+    return {
+      id, name, style, format, width: dim.w, height: dim.h,
+      headline, subheadline, badge, cta, proofLine, statCallout: stat,
+      themeKey, palette: creativePalette(themeKey),
+      estimatedCtr: ctr, bestFor, platform: plat, safeZoneHint: hint
+    };
+  };
+  return {
+    offerSummary: offer, niche, targetGeo: geo, tone, platform,
+    recommendedFormat: reqFmt || (platform === "tiktok" ? "9:16" : platform === "google" ? "16:9" : "1:1"),
+    zeroLogin: true, generatedAt: new Date().toISOString(),
+    layouts: [
+      make("layout_split_hero", "Split Hero Spotlight", "split_hero", "1:1", heroHead, `Tailored ${niche} growth offer in ${geo} with verified onboarding.`, `${geo.toUpperCase()} · ${niche.toUpperCase()}`.slice(0, 32), "Claim Offer Now →", "★★★★★ 4.9/5 · Verified Results", statCallout, "cyber", "5.2% – 6.8%", "Meta Feed & Carousel", platform === "all" ? "facebook" : platform, "Focal value badge anchored cleanly on right column."),
+      make("layout_bold_offer", "Bold Offer Card", "bold_offer_card", "4:5", shortOffer, `Exclusive ${tone.toLowerCase()} promo for ${geo}. Book in 60 seconds.`, "LIMITED BATCH OFFER", "Unlock My Spot →", "✔ Zero Hidden Fees · Priority Setup", statCallout, "emerald", "5.8% – 7.4%", "IG 4:5 Portrait Feed", "facebook", "Centered display framing stays clear of feed captions."),
+      make("layout_social_proof", "Social Proof Stack", "social_proof_stack", "1:1", `Why ${geo} Chooses Our ${niche}`, `"Booked out in 10 days — ${shortOffer} beat every agency we tried."`, "VERIFIED 4.9★ REVIEWS", "See Available Slots →", "240+ Happy Clients · Avg 8.4× ROAS", "4.9★", "ocean", "4.7% – 6.1%", "Retargeting & Trust", "linkedin", "Quote card & rating strip build instant credibility."),
+      make("layout_urgency", "Urgency Spotlight", "urgency_spotlight", "4:5", `Last Call: ${shortOffer}`, `Only a few priority ${niche.toLowerCase()} slots left in ${geo} this week.`, "ENDS IN 48 HOURS", "Reserve Before Gone →", "⚡ < 15 Min Confirmation Response", "48 HRS", "blaze", "6.1% – 8.2%", "Flash Promos & Lead Ads", "facebook", "Top urgency ribbon + capacity bar drive fast clicks."),
+      make("layout_minimal_editorial", "Minimal Editorial", "minimal_editorial", "16:9", heroHead, `${niche} · ${geo} — Built for measurable ROI & effortless conversion.`, `${(BRAND.name || "FREAKINADS").toUpperCase()} EDITION`.slice(0, 28), "Book Briefing →", "Enterprise Ready · Verified Attribution", "ROI+", "luxury", "3.9% – 5.3%", "Google Display & LinkedIn", "google", "Horizontal grid tuned for 1200×628 banners."),
+      make("layout_vertical_hook", "Vertical Hook Frame", "reel_vertical_hook", "9:16", `Stop Scrolling, ${geo}!`, `${offer} — Tap below to lock in your priority ${niche.toLowerCase()} voucher.`, "REELS & TIKTOK EXCLUSIVE", "Tap To Claim Voucher ↑", "🔥 9:16 Safe-Zone Tuned Layout", statCallout, "monochrome", "5.9% – 7.9%", "TikTok, Reels & Shorts", "tiktok", "Top 12% & bottom 18% kept clear for app UI.")
+    ]
+  };
+}
+
+function renderCreativeLayoutMiniCard(l) {
+  const pal = l.palette || creativePalette(l.themeKey || "cyber");
+  const isAct = l.id === ACTIVE_LAYOUT_ID;
+  const bg = `linear-gradient(135deg, ${esc(pal.bgStart)}, ${esc(pal.bgEnd)})`;
+  let body = "";
+  if (l.style === "split_hero") {
+    body = `<div class="cl-mini-split"><div><div class="cl-mini-head">${esc(l.headline)}</div><span class="cl-mini-cta" style="background:${esc(pal.accent)};color:#08070c">${esc(l.cta)}</span></div><div class="cl-mini-stat" style="border-color:${esc(pal.accent)}66">${esc(l.statCallout || "TOP")}<div style="font-size:8px;font-weight:600;color:${esc(pal.mutedText)};margin-top:2px">OFFER</div></div></div>`;
+  } else if (l.style === "bold_offer_card") {
+    body = `<div style="text-align:center;margin:4px 0"><div style="font-size:15px;font-weight:900;color:${esc(pal.accent)}">${esc(l.statCallout || "SAVE")}</div><div class="cl-mini-head" style="text-align:center">${esc(l.headline)}</div><span class="cl-mini-cta" style="background:${esc(pal.accent)};color:#08070c;align-self:center;display:inline-block">${esc(l.cta)}</span></div>`;
+  } else if (l.style === "social_proof_stack") {
+    body = `<div style="font-size:10px;color:#facc15;letter-spacing:1px">★★★★★ 4.9</div><div style="background:rgba(0,0,0,.3);border-left:2px solid ${esc(pal.accent)};padding:5px 7px;border-radius:4px;font-size:9.5px;color:#e2e8f0;margin:4px 0;line-height:1.25">${esc((l.subheadline || "").slice(0, 62))}</div><span class="cl-mini-cta" style="background:${esc(pal.accent)};color:#08070c">${esc(l.cta)}</span>`;
+  } else if (l.style === "urgency_spotlight") {
+    body = `<div style="background:${esc(pal.accent)};color:#08070c;font-size:8px;font-weight:900;padding:2px 6px;border-radius:3px;text-align:center;margin:-4px -4px 4px">⚡ ${esc(l.badge)}</div><div class="cl-mini-head">${esc(l.headline)}</div><div style="height:4px;border-radius:4px;background:rgba(255,255,255,.16);overflow:hidden;margin-bottom:6px"><div style="width:78%;height:100%;background:${esc(pal.accent)}"></div></div><span class="cl-mini-cta" style="background:${esc(pal.accent)};color:#08070c">${esc(l.cta)}</span>`;
+  } else if (l.style === "minimal_editorial") {
+    body = `<div style="border-left:3px solid ${esc(pal.accent)};padding-left:8px;margin:6px 0"><div class="cl-mini-head">${esc(l.headline)}</div><div style="font-size:8.5px;color:${esc(pal.mutedText)}">${esc((l.proofLine || "").slice(0, 36))}</div></div><span class="cl-mini-cta" style="background:transparent;border:1px solid ${esc(pal.accent)};color:${esc(pal.accent)}">${esc(l.cta)}</span>`;
+  } else {
+    body = `<div style="text-align:center;border:1px dashed rgba(255,255,255,.24);border-radius:6px;padding:6px;margin:2px 0"><div class="cl-mini-head" style="text-align:center">${esc(l.headline)}</div><div style="font-size:8.5px;color:${esc(pal.accent)};font-weight:800;margin-top:2px">9:16 SAFE-ZONE READY</div></div><div style="text-align:center"><span class="cl-mini-cta" style="display:inline-block;background:${esc(pal.accent)};color:#08070c">${esc(l.cta)}</span></div>`;
+  }
+  return `
+  <div class="cl-card ${isAct ? "active" : ""}" data-layout-id="${esc(l.id)}" onclick="applyCreativeLayout('${esc(l.id)}')">
+    <div class="cl-mini" style="background:${bg}">
+      ${l.style === "urgency_spotlight" ? "" : `<span class="cl-mini-badge" style="background:${esc(pal.accent)}">${esc((l.badge || "").slice(0, 24))}</span>`}
+      ${body}
+    </div>
+    <div class="flexrow" style="gap:6px">
+      <b style="font-size:12px">${esc(l.name)}</b>
+      <div class="spacer"></div>
+      <span class="tag" style="font-size:9.5px">${esc(l.format)} · ${esc(String(l.width || 1080))}×${esc(String(l.height || 1080))}</span>
+    </div>
+    <div class="flexrow" style="font-size:10.5px;color:var(--muted);gap:6px">
+      <span>${esc(l.bestFor || "Paid Social")}</span>
+      <div class="spacer"></div>
+      <span style="color:#4ade80;font-weight:700">CTR ${esc(l.estimatedCtr || "5.4%")}</span>
+    </div>
+  </div>`;
+}
+
 function studioCreativeTabHTML() {
+  const pack = LAST_CREATIVE_PACK || {};
+  const layouts = LAST_CREATIVE_LAYOUTS || [];
+  const active = layouts.find(l => l.id === ACTIVE_LAYOUT_ID) || layouts[0] || {};
   const p = LAST_AD_PACK || {};
-  const defHeadline = (p.metaAd && p.metaAd.headline) || "⚡ Claim 20% Off + Free Consultation Today";
-  const defSub = p.offerSummary || "Verified 4.9★ Agency Partner · Limited Monthly Spots";
+  const defOffer = pack.offerSummary || p.offerSummary || "Free Strategy Audit + 20% Off First Campaign";
+  const defNiche = pack.niche || p.niche || "Dental & Medical Clinic";
+  const defGeo = pack.targetGeo || p.targetGeo || "Dhaka & Local Metro";
+  const defHeadline = active.headline || (p.metaAd && p.metaAd.headline) || "⚡ Claim 20% Off + Free Consultation Today";
+  const defSub = active.subheadline || p.offerSummary || "Verified 4.9★ Agency Partner · Limited Monthly Spots";
+  const defBadge = active.badge || (defGeo || "LIMITED OFFER").toUpperCase();
+  const defCta = active.cta || "Claim Offer Now →";
+  const defProof = active.proofLine || ACTIVE_PROOF_LINE || "★★★★★ 4.9/5 · Verified Results";
+  const defStat = active.statCallout || ACTIVE_STAT_CALLOUT || "20% OFF";
+  const defTheme = active.themeKey || "cyber";
   const defVoice = (p.tiktokUgc && p.tiktokUgc.voiceoverTxt) || "Stop scrolling! Right now you can claim our exclusive introductory offer with priority onboarding and zero hidden fees. Tap below to book your spot in 30 seconds!";
+  const fmtInfo = CREATIVE_FORMATS[ACTIVE_CANVAS_FORMAT] || CREATIVE_FORMATS["1:1"];
 
   return `
-  <div class="grid" style="grid-template-columns:1.1fr .9fr;gap:18px;align-items:start">
+  <div class="card" style="margin-bottom:16px;border-color:rgba(34,211,238,.28);background:linear-gradient(135deg,rgba(124,58,237,.1),rgba(34,211,238,.06))">
+    <div class="flexrow" style="margin-bottom:10px;gap:8px">
+      <div>
+        <h3 style="font-size:16px">⚡ Instant Zero-Login Ad Creative Layout Generator</h3>
+        <div class="hint" style="margin-top:2px">Generate 6 ready-to-export multi-format ad layouts instantly — <b>no sign-in, no account, no API key required</b>. Click any layout card to customize on the live canvas.</div>
+      </div>
+      <div class="spacer"></div>
+      <span class="badge ACTIVE">🔓 ZERO-LOGIN READY</span>
+      <button class="btn ghost small" onclick="downloadCreativePackJSON()">📦 Export Pack Specs (JSON)</button>
+    </div>
+    <div class="grid" style="grid-template-columns:1.5fr 1fr 1fr .8fr .8fr;gap:10px;align-items:end">
+      <div class="frow" style="margin:0"><label>Offer / Campaign Hook *</label><input id="cl_offer" value="${esc(defOffer)}" placeholder="e.g. Free 3D Dental Scan + 20% Off"></div>
+      <div class="frow" style="margin:0"><label>Industry / Niche</label><input id="cl_niche" value="${esc(defNiche)}" placeholder="e.g. Dental, Roofing, SaaS"></div>
+      <div class="frow" style="margin:0"><label>Target City / Geo</label><input id="cl_geo" value="${esc(defGeo)}" placeholder="e.g. Dhaka, Austin TX"></div>
+      <div class="frow" style="margin:0"><label>Primary Channel</label>
+        <select id="cl_plat">
+          <option value="facebook" ${pack.platform === "facebook" ? "selected" : ""}>Meta FB/IG</option>
+          <option value="google" ${pack.platform === "google" ? "selected" : ""}>Google Ads</option>
+          <option value="tiktok" ${pack.platform === "tiktok" ? "selected" : ""}>TikTok Reels</option>
+          <option value="linkedin" ${pack.platform === "linkedin" ? "selected" : ""}>LinkedIn B2B</option>
+        </select>
+      </div>
+      <div class="frow" style="margin:0"><label>Creative Tone</label>
+        <select id="cl_tone">
+          <option value="Direct Response">Direct Response</option>
+          <option value="Urgent Promo">Urgent / Scarcity</option>
+          <option value="Luxury Authority">Luxury / Clean</option>
+          <option value="Friendly UGC">Creator UGC</option>
+        </select>
+      </div>
+    </div>
+    <div class="flexrow" style="margin-top:10px;gap:6px">
+      <button class="btn" id="cl_gen_btn" onclick="generateCreativeLayouts()">⚡ Generate 6 Instant Ad Layouts</button>
+      <button class="btn ghost small" onclick="shuffleCreativeVariation()">🎲 Shuffle Variation</button>
+      <span class="hint" style="margin-left:6px">Presets:</span>
+      <button class="btn ghost small" onclick="fillCreativePreset('dental')">🦷 Dental</button>
+      <button class="btn ghost small" onclick="fillCreativePreset('roofing')">🏠 Roofing</button>
+      <button class="btn ghost small" onclick="fillCreativePreset('ecom')">🛍 E-Com</button>
+      <button class="btn ghost small" onclick="fillCreativePreset('saas')">💼 B2B SaaS</button>
+    </div>
+    <div id="cl_gallery_box" class="cl-gallery">
+      ${layouts.map(renderCreativeLayoutMiniCard).join("")}
+    </div>
+  </div>
+
+  <div class="cl-studio-grid">
     <div class="card">
-      <div class="flexrow" style="margin-bottom:10px">
-        <h3 style="font-size:15px">🖼 1080p Ad Creative Banner Studio (Canvas + Puter <code>txt2img</code>)</h3>
+      <div class="flexrow" style="margin-bottom:10px;gap:8px">
+        <h3 style="font-size:15px">🖼 Live Multi-Format Canvas Editor</h3>
         <div class="spacer"></div>
-        <span class="tag">Zero-Login Instant Render</span>
+        <span class="tag" id="cl_dim_badge">${esc(ACTIVE_CANVAS_FORMAT)} · ${fmtInfo.w}×${fmtInfo.h} px</span>
       </div>
-      <div class="f2">
-        <div class="frow"><label>Banner Headline</label><input id="cv_head" value="${esc(defHeadline)}" oninput="renderAdCanvas()"></div>
-        <div class="frow"><label>Badge / Geo Tag</label><input id="cv_badge" value="${esc((p.targetGeo || "LIMITED OFFER").toUpperCase())}" oninput="renderAdCanvas()"></div>
+
+      <div class="frow" style="margin-bottom:8px">
+        <label>Output Format &amp; Resolution</label>
+        <div class="fchip-row" id="cl_format_bar">
+          ${Object.entries(CREATIVE_FORMATS).map(([k, f]) => `<button type="button" class="fchip ${ACTIVE_CANVAS_FORMAT === k ? "active" : ""}" data-fmt="${esc(k)}" onclick="setCanvasFormat('${esc(k)}')">${esc(f.label)} <span class="cnt">${f.w}×${f.h}</span></button>`).join("")}
+        </div>
       </div>
-      <div class="frow"><label>Offer Subtitle</label><input id="cv_sub" value="${esc(defSub)}" oninput="renderAdCanvas()"></div>
+
+      <div class="frow" style="margin-bottom:8px">
+        <label>Layout Composition Template</label>
+        <div class="cl-tpl-grid" id="cl_tpl_bar">
+          ${CREATIVE_TEMPLATES.map(t => `<button type="button" class="cl-tpl-btn ${ACTIVE_LAYOUT_TEMPLATE === t.id ? "active" : ""}" data-tpl="${esc(t.id)}" onclick="setLayoutTemplate('${esc(t.id)}')">${esc(t.name)}<small>${esc(t.sub)}</small></button>`).join("")}
+        </div>
+      </div>
+
       <div class="f2">
-        <div class="frow"><label>CTA Button Text</label><input id="cv_cta" value="Claim Offer Now →" oninput="renderAdCanvas()"></div>
-        <div class="frow"><label>Visual Theme</label>
+        <div class="frow"><label>Headline</label><input id="cv_head" value="${esc(defHeadline)}" oninput="renderAdCanvas()"></div>
+        <div class="frow"><label>Badge / Geo Tag</label><input id="cv_badge" value="${esc(defBadge)}" oninput="renderAdCanvas()"></div>
+      </div>
+      <div class="frow"><label>Offer Subtitle / Proof Quote</label><input id="cv_sub" value="${esc(defSub)}" oninput="renderAdCanvas()"></div>
+      <div class="f2">
+        <div class="frow"><label>CTA Button Text</label><input id="cv_cta" value="${esc(defCta)}" oninput="renderAdCanvas()"></div>
+        <div class="frow"><label>Color Theme</label>
           <select id="cv_theme" onchange="renderAdCanvas()">
-            <option value="cyber">⚡ Cyber Violet &amp; Cyan (${esc(BRAND.name || "Agency")})</option>
-            <option value="emerald">💚 Emerald Growth &amp; Gold</option>
-            <option value="blaze">🔥 High-Urgency Sunset Blaze</option>
-            <option value="luxury">👑 Midnight Luxury Gold</option>
+            <option value="cyber" ${defTheme === "cyber" ? "selected" : ""}>⚡ Cyber Violet &amp; Cyan (${esc(BRAND.name || "Agency")})</option>
+            <option value="emerald" ${defTheme === "emerald" ? "selected" : ""}>💚 Emerald Growth &amp; Mint</option>
+            <option value="blaze" ${defTheme === "blaze" ? "selected" : ""}>🔥 High-Urgency Sunset Blaze</option>
+            <option value="luxury" ${defTheme === "luxury" ? "selected" : ""}>👑 Midnight Luxury Gold</option>
+            <option value="ocean" ${defTheme === "ocean" ? "selected" : ""}>🌊 Executive Ocean Blue</option>
+            <option value="monochrome" ${defTheme === "monochrome" ? "selected" : ""}>🖤 Editorial Monochrome</option>
           </select>
         </div>
       </div>
-      <div style="text-align:center;margin:12px 0;background:rgba(0,0,0,.35);padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,.08)">
-        <canvas id="adBannerCanvas" width="600" height="600" style="max-width:100%;height:auto;border-radius:10px;box-shadow:0 12px 35px rgba(0,0,0,.6)"></canvas>
-        <div id="puterImgBox" style="margin-top:10px"></div>
+      <div class="f2">
+        <div class="frow"><label>Social Proof / Trust Line</label><input id="cv_proof" value="${esc(defProof)}" oninput="ACTIVE_PROOF_LINE=this.value;renderAdCanvas()"></div>
+        <div class="frow"><label>Focal Stat / Discount Callout</label><input id="cv_stat" value="${esc(defStat)}" oninput="ACTIVE_STAT_CALLOUT=this.value;renderAdCanvas()"></div>
       </div>
-      <div class="flexrow">
-        <button class="btn small" onclick="downloadAdCanvas()">⬇ Download 1080p PNG</button>
-        <button class="btn ghost small" onclick="generatePuterTxt2Img()">🪄 Generate AI Background (<code>puter.ai.txt2img</code>)</button>
-        <button class="btn ghost small" onclick="attachBannerToOrder()">🛒 Attach to Order Desk →</button>
+
+      <div class="cl-canvas-stage">
+        <div class="flexrow" style="width:100%;font-size:11px;color:var(--muted)">
+          <span id="cl_active_meta">Template: <b>${esc((CREATIVE_TEMPLATES.find(t => t.id === ACTIVE_LAYOUT_TEMPLATE) || CREATIVE_TEMPLATES[0]).name)}</b> · ${esc(fmtInfo.placements)}</span>
+          <div class="spacer"></div>
+          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;text-transform:none;letter-spacing:0;margin:0;font-weight:600">
+            <input type="checkbox" id="cv_safezone" ${SHOW_SAFE_ZONE ? "checked" : ""} onchange="SHOW_SAFE_ZONE=this.checked;renderAdCanvas()" style="width:auto">
+            Safe-zone guide
+          </label>
+        </div>
+        <canvas id="adBannerCanvas" width="${fmtInfo.pw}" height="${fmtInfo.ph}" style="max-width:100%;height:auto;border-radius:10px;box-shadow:0 14px 38px rgba(0,0,0,.62)"></canvas>
+        <div id="puterImgBox" style="width:100%"></div>
+      </div>
+
+      <div class="flexrow" style="gap:7px">
+        <button class="btn small" onclick="downloadAdCanvas()">⬇ Download ${fmtInfo.w}×${fmtInfo.h} PNG</button>
+        <button class="btn ghost small" onclick="generatePuterTxt2Img()">🪄 AI Bg / Shuffle</button>
+        <button class="btn ghost small" onclick="saveCreativeLayoutToVault()">💾 Save to Vault</button>
+        <button class="btn ghost small" onclick="sendCreativeToCampaign()">🚀 Send to Campaign</button>
+        <button class="btn ghost small" onclick="attachBannerToOrder()">🛒 Attach to Order Desk</button>
       </div>
     </div>
 
-    <div class="card">
-      <div class="flexrow" style="margin-bottom:10px">
-        <h3 style="font-size:15px">🎙 AI Voiceover &amp; Audio Hook Studio (<code>puter.ai.txt2speech</code>)</h3>
-        <div class="spacer"></div>
-        <span class="tag">Neural TTS + Web Speech</span>
-      </div>
-      <div class="hint" style="margin-bottom:10px">Audition how your TikTok, IG Reel, or YouTube Shorts hook sounds out loud before filming or ordering a creative pack.</div>
-      <div class="frow">
-        <label>Voiceover Script (15s – 30s)</label>
-        <textarea id="tts_text" rows="5">${esc(defVoice)}</textarea>
-      </div>
-      <div class="f2">
-        <div class="frow"><label>Pacing / Speed</label>
-          <select id="tts_rate">
-            <option value="1.05" selected>⚡ 1.05× (High-Energy TikTok Hook)</option>
-            <option value="1.0">🎯 1.0× (Natural Studio Read)</option>
-            <option value="1.15">🔥 1.15× (Fast Direct-Response)</option>
-            <option value="0.92">💎 0.92× (Calm Executive Authority)</option>
-          </select>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card">
+        <h3 style="font-size:14.5px;margin-bottom:8px">📐 Creative Spec &amp; Placement Fit</h3>
+        <div class="order-spec-grid" style="margin-top:0">
+          <div class="order-spec-item"><div class="osl">Export Size</div><div class="osv" id="cl_spec_size">${fmtInfo.w} × ${fmtInfo.h} px</div></div>
+          <div class="order-spec-item"><div class="osl">Aspect Ratio</div><div class="osv" id="cl_spec_ratio">${esc(ACTIVE_CANVAS_FORMAT)}</div></div>
+          <div class="order-spec-item"><div class="osl">Layout Style</div><div class="osv" id="cl_spec_style">${esc(ACTIVE_LAYOUT_TEMPLATE.replace(/_/g, " "))}</div></div>
+          <div class="order-spec-item"><div class="osl">Auth Mode</div><div class="osv" style="color:#4ade80">Zero-Login</div></div>
         </div>
-        <div class="frow"><label>Voice Pitch</label>
-          <select id="tts_pitch">
-            <option value="1.0" selected>Natural Balanced</option>
-            <option value="1.08">Bright &amp; Energetic</option>
-            <option value="0.9">Deep Broadcast</option>
-          </select>
+        <div class="hint" id="cl_spec_hint" style="margin-top:10px">💡 ${esc(active.safeZoneHint || "Safe-zone guide shows where platform icons and captions overlap; exported PNGs always stay clean.")}</div>
+      </div>
+
+      <div class="card">
+        <div class="flexrow" style="margin-bottom:10px">
+          <h3 style="font-size:15px">🎙 AI Voiceover &amp; Audio Hook Studio</h3>
+          <div class="spacer"></div>
+          <span class="tag">Zero-Login TTS</span>
         </div>
-      </div>
-      <div id="tts_wave" style="height:46px;background:rgba(0,0,0,.3);border-radius:10px;border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;gap:4px;margin:10px 0;padding:0 16px">
-        <span class="hint" id="tts_status">🔈 Ready to synthesize voiceover (Zero-Login)</span>
-      </div>
-      <div class="flexrow">
-        <button class="btn" onclick="speakAdText()">▶ Play Voiceover</button>
-        <button class="btn ghost small" onclick="stopAdSpeech()">⏹ Stop</button>
+        <div class="hint" style="margin-bottom:10px">Audition your TikTok, IG Reel, or YouTube Shorts hook out loud before launching your creative pack.</div>
+        <div class="frow">
+          <label>Voiceover Script (15s – 30s)</label>
+          <textarea id="tts_text" rows="5">${esc(defVoice)}</textarea>
+        </div>
+        <div class="f2">
+          <div class="frow"><label>Pacing / Speed</label>
+            <select id="tts_rate">
+              <option value="1.05" selected>⚡ 1.05× (High-Energy TikTok Hook)</option>
+              <option value="1.0">🎯 1.0× (Natural Studio Read)</option>
+              <option value="1.15">🔥 1.15× (Fast Direct-Response)</option>
+              <option value="0.92">💎 0.92× (Calm Executive Authority)</option>
+            </select>
+          </div>
+          <div class="frow"><label>Voice Pitch</label>
+            <select id="tts_pitch">
+              <option value="1.0" selected>Natural Balanced</option>
+              <option value="1.08">Bright &amp; Energetic</option>
+              <option value="0.9">Deep Broadcast</option>
+            </select>
+          </div>
+        </div>
+        <div id="tts_wave" style="height:46px;background:rgba(0,0,0,.3);border-radius:10px;border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;gap:4px;margin:10px 0;padding:0 16px">
+          <span class="hint" id="tts_status">🔈 Ready to synthesize voiceover (Zero-Login)</span>
+        </div>
+        <div class="flexrow">
+          <button class="btn" onclick="speakAdText()">▶ Play Voiceover</button>
+          <button class="btn ghost small" onclick="stopAdSpeech()">⏹ Stop</button>
+        </div>
       </div>
     </div>
   </div>`;
+}
+
+function fillCreativePreset(type) {
+  const presets = {
+    dental:  { offer: "$99 Dental Implant Exam + Free 3D CT Scan", niche: "Dental & Implant Clinic", geo: "Dhaka Gulshan", plat: "facebook" },
+    roofing: { offer: "Free Drone Roof Inspection + $1,000 Off", niche: "Home Services & Roofing", geo: "Dallas-Fort Worth", plat: "google" },
+    ecom:    { offer: "BOGO Vitamin C Serum + Free Express Delivery", niche: "E-Commerce Skincare", geo: "Nationwide BD", plat: "tiktok" },
+    saas:    { offer: "Free 14-Day ROI Audit + Custom GHL Snapshot", niche: "B2B SaaS & Agency", geo: "Global Remote", plat: "linkedin" }
+  };
+  const pr = presets[type] || presets.dental;
+  if ($("cl_offer")) $("cl_offer").value = pr.offer;
+  if ($("cl_niche")) $("cl_niche").value = pr.niche;
+  if ($("cl_geo")) $("cl_geo").value = pr.geo;
+  if ($("cl_plat")) $("cl_plat").value = pr.plat;
+  generateCreativeLayouts();
+}
+
+async function generateCreativeLayouts() {
+  const btn = $("cl_gen_btn");
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ Generating Layouts…"; }
+  const offer = ($("cl_offer") && $("cl_offer").value.trim()) || "Free Strategy Audit + 20% Off First Campaign";
+  const niche = ($("cl_niche") && $("cl_niche").value.trim()) || "Digital Marketing";
+  const geo = ($("cl_geo") && $("cl_geo").value.trim()) || "Local Metro";
+  const platform = ($("cl_plat") && $("cl_plat").value) || "facebook";
+  const tone = ($("cl_tone") && $("cl_tone").value) || "Direct Response";
+
+  let pack = null;
+  try {
+    const res = await callZeroLoginAI({
+      task: "creative_layout",
+      offer, niche, location: geo, platform, tone,
+      brandName: BRAND.name || "FreakinADs",
+      model: AI_SELECTED_MODEL
+    });
+    if (res && res.creativePack && Array.isArray(res.creativePack.layouts) && res.creativePack.layouts.length) {
+      pack = res.creativePack;
+    }
+  } catch (_) {}
+
+  if (!pack) {
+    pack = buildLocalCreativeLayouts({ offer, niche, location: geo, platform, tone });
+  }
+  LAST_CREATIVE_PACK = pack;
+  LAST_CREATIVE_LAYOUTS = pack.layouts;
+  ACTIVE_BG_OVERLAY = null;
+  if (LAST_CREATIVE_LAYOUTS[0]) {
+    applyCreativeLayout(LAST_CREATIVE_LAYOUTS[0].id, true);
+  }
+  const gal = $("cl_gallery_box");
+  if (gal) {
+    gal.innerHTML = LAST_CREATIVE_LAYOUTS.map(renderCreativeLayoutMiniCard).join("");
+    animateIn(gal);
+  }
+  toast("Generated " + LAST_CREATIVE_LAYOUTS.length + " instant ad creative layouts (Zero-Login) ✨");
+  if (btn) { btn.disabled = false; btn.textContent = "⚡ Generate 6 Instant Ad Layouts"; }
+}
+
+function applyCreativeLayout(layoutId, silent) {
+  const l = (LAST_CREATIVE_LAYOUTS || []).find(x => x.id === layoutId);
+  if (!l) return;
+  ACTIVE_LAYOUT_ID = l.id;
+  ACTIVE_CANVAS_FORMAT = CREATIVE_FORMATS[l.format] ? l.format : "1:1";
+  ACTIVE_LAYOUT_TEMPLATE = l.style || "split_hero";
+  ACTIVE_PROOF_LINE = l.proofLine || ACTIVE_PROOF_LINE;
+  ACTIVE_STAT_CALLOUT = l.statCallout || ACTIVE_STAT_CALLOUT;
+
+  if ($("cv_head")) $("cv_head").value = l.headline || "";
+  if ($("cv_badge")) $("cv_badge").value = l.badge || "";
+  if ($("cv_sub")) $("cv_sub").value = l.subheadline || "";
+  if ($("cv_cta")) $("cv_cta").value = l.cta || "Claim Offer Now →";
+  if ($("cv_theme")) $("cv_theme").value = l.themeKey || "cyber";
+  if ($("cv_proof")) $("cv_proof").value = ACTIVE_PROOF_LINE;
+  if ($("cv_stat")) $("cv_stat").value = ACTIVE_STAT_CALLOUT;
+  if ($("cl_spec_hint")) $("cl_spec_hint").textContent = "💡 " + (l.safeZoneHint || "Safe-zone guide is preview-only; exported PNG stays clean.");
+
+  document.querySelectorAll("#cl_gallery_box .cl-card").forEach(el => {
+    el.classList.toggle("active", el.getAttribute("data-layout-id") === layoutId);
+  });
+  syncCreativeControlsUI();
+  renderAdCanvas();
+  if (!silent) toast("Applied layout: " + l.name + " (" + ACTIVE_CANVAS_FORMAT + ")");
+}
+
+function setCanvasFormat(fmt) {
+  if (!CREATIVE_FORMATS[fmt]) return;
+  ACTIVE_CANVAS_FORMAT = fmt;
+  syncCreativeControlsUI();
+  renderAdCanvas();
+}
+
+function setLayoutTemplate(tpl) {
+  ACTIVE_LAYOUT_TEMPLATE = tpl;
+  syncCreativeControlsUI();
+  renderAdCanvas();
+}
+
+function syncCreativeControlsUI() {
+  const f = CREATIVE_FORMATS[ACTIVE_CANVAS_FORMAT] || CREATIVE_FORMATS["1:1"];
+  const tplObj = CREATIVE_TEMPLATES.find(t => t.id === ACTIVE_LAYOUT_TEMPLATE) || CREATIVE_TEMPLATES[0];
+  const cv = $("adBannerCanvas");
+  if (cv && (cv.width !== f.pw || cv.height !== f.ph)) {
+    cv.width = f.pw;
+    cv.height = f.ph;
+  }
+  document.querySelectorAll("#cl_format_bar .fchip").forEach(b => b.classList.toggle("active", b.getAttribute("data-fmt") === ACTIVE_CANVAS_FORMAT));
+  document.querySelectorAll("#cl_tpl_bar .cl-tpl-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-tpl") === ACTIVE_LAYOUT_TEMPLATE));
+  if ($("cl_dim_badge")) $("cl_dim_badge").textContent = ACTIVE_CANVAS_FORMAT + " · " + f.w + "×" + f.h + " px";
+  if ($("cl_spec_size")) $("cl_spec_size").textContent = f.w + " × " + f.h + " px";
+  if ($("cl_spec_ratio")) $("cl_spec_ratio").textContent = ACTIVE_CANVAS_FORMAT;
+  if ($("cl_spec_style")) $("cl_spec_style").textContent = tplObj.name;
+  if ($("cl_active_meta")) $("cl_active_meta").innerHTML = "Template: <b>" + esc(tplObj.name) + "</b> · " + esc(f.placements);
+  const dlBtn = document.querySelector('button[onclick="downloadAdCanvas()"]');
+  if (dlBtn) dlBtn.textContent = "⬇ Download " + f.w + "×" + f.h + " PNG";
+}
+
+function shuffleCreativeVariation() {
+  const themes = ["cyber", "emerald", "blaze", "luxury", "ocean", "monochrome"];
+  const curTheme = ($("cv_theme") && $("cv_theme").value) || "cyber";
+  const nextTheme = themes[(themes.indexOf(curTheme) + 1) % themes.length];
+  const tplIds = CREATIVE_TEMPLATES.map(t => t.id);
+  const nextTpl = tplIds[(tplIds.indexOf(ACTIVE_LAYOUT_TEMPLATE) + 1) % tplIds.length];
+  ACTIVE_CREATIVE_SEED = (ACTIVE_CREATIVE_SEED + 1) % 100;
+  ACTIVE_LAYOUT_TEMPLATE = nextTpl;
+  if ($("cv_theme")) $("cv_theme").value = nextTheme;
+  syncCreativeControlsUI();
+  renderAdCanvas();
+  toast("Shuffled variation: " + nextTpl.replace(/_/g, " ") + " · " + nextTheme + " ✨");
+}
+
+function readCanvasState() {
+  return {
+    theme: ($("cv_theme") && $("cv_theme").value) || "cyber",
+    head: ($("cv_head") && $("cv_head").value) || "⚡ Claim Your Exclusive Offer Today",
+    sub: ($("cv_sub") && $("cv_sub").value) || "Verified 4.9★ Rated · Priority Booking",
+    badge: ($("cv_badge") && $("cv_badge").value) || "LIMITED TIME OFFER",
+    cta: ($("cv_cta") && $("cv_cta").value) || "Claim Offer Now →",
+    proof: ($("cv_proof") && $("cv_proof").value) || ACTIVE_PROOF_LINE || "★★★★★ 4.9/5 · Verified Results",
+    stat: ($("cv_stat") && $("cv_stat").value) || ACTIVE_STAT_CALLOUT || "20% OFF",
+    template: ACTIVE_LAYOUT_TEMPLATE || "split_hero",
+    format: ACTIVE_CANVAS_FORMAT || "1:1",
+    seed: ACTIVE_CREATIVE_SEED || 0
+  };
+}
+
+function drawLayoutToContext(ctx, W, H, st, showGuides) {
+  const pal = creativePalette(st.theme);
+  const sc = Math.min(W, H) / 540;
+  const pad = Math.round(32 * sc);
+
+  // Gradient background
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, pal.bgStart);
+  grad.addColorStop(0.55, pal.bgMid);
+  grad.addColorStop(1, pal.bgEnd);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Optional Puter txt2img background overlay
+  if (ACTIVE_BG_OVERLAY) {
+    try {
+      ctx.save();
+      ctx.globalAlpha = 0.28;
+      ctx.drawImage(ACTIVE_BG_OVERLAY, 0, 0, W, H);
+      ctx.restore();
+    } catch (_) {}
+  }
+
+  // Ambient glowing orbs shifted by seed
+  const shift = ((st.seed % 5) - 2) * 0.04;
+  ctx.save();
+  ctx.globalAlpha = 0.22;
+  ctx.fillStyle = pal.accent;
+  ctx.beginPath(); ctx.arc(W * (0.84 + shift), H * 0.18, 125 * sc, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = pal.bgEnd;
+  ctx.beginPath(); ctx.arc(W * (0.14 - shift), H * 0.84, 150 * sc, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // Subtle architectural grid
+  ctx.save();
+  ctx.strokeStyle = "rgba(255,255,255,0.045)";
+  ctx.lineWidth = Math.max(1, sc);
+  const step = Math.max(24, Math.round(38 * sc));
+  for (let x = 0; x < W; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  ctx.restore();
+
+  const brandStr = (BRAND.faviconEmoji || "⚡") + " " + (BRAND.name || "FreakinADs");
+  const isWide = W / H > 1.35;
+  const isTall = H / W > 1.4;
+
+  // Frame card
+  const fx = pad, fy = pad, fw = W - pad * 2, fh = H - pad * 2;
+  ctx.fillStyle = pal.cardBg;
+  ctx.strokeStyle = "rgba(255,255,255,0.16)";
+  ctx.lineWidth = Math.max(1.5, 1.8 * sc);
+  roundRectCanvas(ctx, fx, fy, fw, fh, Math.round(22 * sc), true, true);
+
+  const ix = fx + Math.round(28 * sc);
+  const iy = fy + Math.round(28 * sc);
+  const iw = fw - Math.round(56 * sc);
+
+  const drawBadge = (x, y, text, centered) => {
+    const label = String(text || "OFFER").slice(0, 32);
+    ctx.font = `800 ${Math.round(11 * sc)}px Inter, Segoe UI, sans-serif`;
+    const bw = Math.min(iw, Math.max(90 * sc, label.length * 7.2 * sc + 24 * sc));
+    const bh = Math.round(26 * sc);
+    const bx = centered ? x - bw / 2 : x;
+    ctx.fillStyle = pal.accent;
+    roundRectCanvas(ctx, bx, y, bw, bh, bh / 2, true, false);
+    ctx.fillStyle = "#08070c";
+    ctx.textAlign = "center";
+    ctx.fillText(label, bx + bw / 2, y + Math.round(17 * sc));
+    ctx.textAlign = "left";
+    return bh;
+  };
+
+  const drawCTA = (x, y, w, h, label, outlineOnly) => {
+    if (outlineOnly) {
+      ctx.fillStyle = "rgba(0,0,0,0.22)";
+      ctx.strokeStyle = pal.accent;
+      ctx.lineWidth = Math.max(2, 2.2 * sc);
+      roundRectCanvas(ctx, x, y, w, h, Math.round(12 * sc), true, true);
+      ctx.fillStyle = pal.accent;
+    } else {
+      const btnGrad = ctx.createLinearGradient(x, y, x + w, y + h);
+      btnGrad.addColorStop(0, pal.bgEnd);
+      btnGrad.addColorStop(1, pal.accent);
+      ctx.fillStyle = btnGrad;
+      roundRectCanvas(ctx, x, y, w, h, Math.round(12 * sc), true, false);
+      ctx.fillStyle = "#0b0914";
+      if (st.theme === "cyber" || st.theme === "ocean" || st.theme === "emerald") ctx.fillStyle = "#061018";
+    }
+    ctx.font = `800 ${Math.round(16 * sc)}px Inter, Segoe UI, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.fillText(String(label || "Learn More →").slice(0, 28), x + w / 2, y + h / 2 + Math.round(6 * sc));
+    ctx.textAlign = "left";
+  };
+
+  ctx.textAlign = "left";
+  const ctaH = Math.round(50 * sc);
+  const ctaY = fy + fh - Math.round(28 * sc) - ctaH;
+
+  if (st.template === "bold_offer_card") {
+    // Centered Display Offer Composition
+    ctx.fillStyle = pal.mutedText;
+    ctx.font = `700 ${Math.round(14 * sc)}px Inter, Segoe UI, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.fillText(brandStr, W / 2, iy + Math.round(16 * sc));
+    drawBadge(W / 2, iy + Math.round(32 * sc), st.badge, true);
+
+    const ringR = Math.round((isWide ? 42 : isTall ? 66 : 56) * sc);
+    const ringY = iy + Math.round((isWide ? 102 : isTall ? 156 : 128) * sc);
+    ctx.fillStyle = "rgba(0,0,0,0.34)";
+    ctx.strokeStyle = pal.accent;
+    ctx.lineWidth = Math.round(3.5 * sc);
+    ctx.beginPath(); ctx.arc(W / 2, ringY, ringR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = pal.accent;
+    ctx.font = `900 ${Math.round((isWide ? 19 : 22) * sc)}px Inter, Segoe UI, sans-serif`;
+    ctx.fillText(String(st.stat || "20% OFF").slice(0, 11), W / 2, ringY + Math.round(7 * sc));
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `800 ${Math.round((isWide ? 24 : 30) * sc)}px Inter, Segoe UI, sans-serif`;
+    const hy = wrapCanvasTextCentered(ctx, st.head, W / 2, ringY + ringR + Math.round(36 * sc), iw * 0.92, Math.round(36 * sc), 3);
+    ctx.fillStyle = pal.mutedText;
+    ctx.font = `600 ${Math.round(15 * sc)}px Inter, Segoe UI, sans-serif`;
+    wrapCanvasTextCentered(ctx, st.sub, W / 2, hy + Math.round(6 * sc), iw * 0.88, Math.round(22 * sc), 3);
+
+    ctx.fillStyle = "#facc15";
+    ctx.font = `700 ${Math.round(13 * sc)}px Inter, Segoe UI, sans-serif`;
+    ctx.fillText(st.proof.slice(0, 44), W / 2, ctaY - Math.round(16 * sc));
+    ctx.textAlign = "left";
+    drawCTA(ix + iw * 0.08, ctaY, iw * 0.84, ctaH, st.cta, false);
+
+  } else if (st.template === "social_proof_stack") {
+    // Testimonial + Star Rating Stack
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `800 ${Math.round(15 * sc)}px Inter, Segoe UI, sans-serif`;
+    ctx.fillText(brandStr, ix, iy + Math.round(16 * sc));
+    drawBadge(ix, iy + Math.round(32 * sc), st.badge, false);
+
+    ctx.fillStyle = "#facc15";
+    ctx.font = `800 ${Math.round(20 * sc)}px Inter, Segoe UI, sans-serif`;
+    ctx.fillText("★ ★ ★ ★ ★  " + String(st.stat || "4.9★"), ix, iy + Math.round(88 * sc));
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `800 ${Math.round((isWide ? 23 : 27) * sc)}px Inter, Segoe UI, sans-serif`;
+    const nextY = wrapCanvasText(ctx, st.head, ix, iy + Math.round(122 * sc), iw, Math.round(33 * sc), 2);
+
+    const qY = nextY + Math.round(12 * sc);
+    const qH = Math.max(Math.round(78 * sc), ctaY - qY - Math.round(42 * sc));
+    ctx.fillStyle = "rgba(0,0,0,0.34)";
+    ctx.strokeStyle = pal.accent;
+    ctx.lineWidth = Math.round(2 * sc);
+    roundRectCanvas(ctx, ix, qY, iw, Math.min(qH, Math.round(165 * sc)), Math.round(14 * sc), true, true);
+    ctx.fillStyle = pal.accent;
+    ctx.fillRect(ix, qY + Math.round(12 * sc), Math.round(5 * sc), Math.min(qH, Math.round(165 * sc)) - Math.round(24 * sc));
+    ctx.fillStyle = "#f1f5f9";
+    ctx.font = `600 ${Math.round(16 * sc)}px Inter, Segoe UI, sans-serif`;
+    wrapCanvasText(ctx, st.sub, ix + Math.round(20 * sc), qY + Math.round(34 * sc), iw - Math.round(36 * sc), Math.round(24 * sc), 4);
+
+    ctx.fillStyle = pal.mutedText;
+    ctx.font = `700 ${Math.round(13 * sc)}px Inter, Segoe UI, sans-serif`;
+    ctx.fillText(st.proof.slice(0, 48), ix, ctaY - Math.round(14 * sc));
+    drawCTA(ix, ctaY, iw, ctaH, st.cta, false);
+
+  } else if (st.template === "urgency_spotlight") {
+    // High-Urgency Top Ribbon + Capacity Bar
+    const ribH = Math.round(38 * sc);
+    ctx.save();
+    roundRectCanvas(ctx, fx, fy, fw, fh, Math.round(22 * sc), false, false);
+    ctx.clip();
+    ctx.fillStyle = pal.accent;
+    ctx.fillRect(fx, fy, fw, ribH);
+    ctx.fillStyle = "#08070c";
+    ctx.font = `900 ${Math.round(13 * sc)}px Inter, Segoe UI, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.fillText("⚡ " + String(st.badge || "LIMITED TIME OFFER").toUpperCase() + " · " + String(st.stat || "48 HRS"), W / 2, fy + Math.round(24 * sc));
+    ctx.restore();
+    ctx.textAlign = "left";
+
+    ctx.fillStyle = pal.mutedText;
+    ctx.font = `700 ${Math.round(14 * sc)}px Inter, Segoe UI, sans-serif`;
+    ctx.fillText(brandStr, ix, iy + ribH + Math.round(8 * sc));
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `900 ${Math.round((isWide ? 27 : 33) * sc)}px Inter, Segoe UI, sans-serif`;
+    const ny = wrapCanvasText(ctx, st.head, ix, iy + ribH + Math.round(48 * sc), iw, Math.round(40 * sc), 3);
+
+    ctx.fillStyle = pal.mutedText;
+    ctx.font = `600 ${Math.round(16 * sc)}px Inter, Segoe UI, sans-serif`;
+    wrapCanvasText(ctx, st.sub, ix, ny + Math.round(10 * sc), iw, Math.round(24 * sc), 3);
+
+    // Capacity urgency bar
+    const barY = ctaY - Math.round(48 * sc);
+    ctx.fillStyle = pal.accent;
+    ctx.font = `800 ${Math.round(12 * sc)}px Inter, Segoe UI, sans-serif`;
+    ctx.fillText("MONTHLY CAPACITY: 82% CLAIMED", ix, barY - Math.round(8 * sc));
+    ctx.fillStyle = "rgba(255,255,255,0.14)";
+    roundRectCanvas(ctx, ix, barY, iw, Math.round(12 * sc), Math.round(6 * sc), true, false);
+    ctx.fillStyle = pal.accent;
+    roundRectCanvas(ctx, ix, barY, iw * 0.82, Math.round(12 * sc), Math.round(6 * sc), true, false);
+
+    ctx.fillStyle = "#fde68a";
+    ctx.font = `600 ${Math.round(12.5 * sc)}px Inter, Segoe UI, sans-serif`;
+    ctx.fillText(st.proof.slice(0, 46), ix, ctaY - Math.round(12 * sc));
+    drawCTA(ix, ctaY, iw, ctaH, st.cta, false);
+
+  } else if (st.template === "minimal_editorial") {
+    // Editorial Luxury Rule + Outlined CTA
+    ctx.fillStyle = pal.mutedText;
+    ctx.font = `700 ${Math.round(12 * sc)}px Inter, Segoe UI, sans-serif`;
+    ctx.fillText(brandStr.toUpperCase(), ix, iy + Math.round(14 * sc));
+    ctx.fillStyle = pal.accent;
+    ctx.fillRect(ix, iy + Math.round(26 * sc), Math.round(64 * sc), Math.round(3 * sc));
+
+    const ruleY = iy + Math.round((isWide ? 56 : 74) * sc);
+    const ruleH = Math.min(Math.round(210 * sc), ctaY - ruleY - Math.round(46 * sc));
+    ctx.fillStyle = pal.accent;
+    ctx.fillRect(ix, ruleY, Math.round(4 * sc), Math.max(Math.round(80 * sc), ruleH));
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `800 ${Math.round((isWide ? 26 : 31) * sc)}px Inter, Segoe UI, sans-serif`;
+    const ny = wrapCanvasText(ctx, st.head, ix + Math.round(20 * sc), ruleY + Math.round(28 * sc), iw - Math.round(28 * sc), Math.round(38 * sc), 3);
+
+    ctx.fillStyle = pal.mutedText;
+    ctx.font = `500 ${Math.round(16 * sc)}px Inter, Segoe UI, sans-serif`;
+    wrapCanvasText(ctx, st.sub, ix + Math.round(20 * sc), ny + Math.round(12 * sc), iw - Math.round(28 * sc), Math.round(24 * sc), 3);
+
+    ctx.fillStyle = pal.accent;
+    ctx.font = `700 ${Math.round(12.5 * sc)}px Inter, Segoe UI, sans-serif`;
+    ctx.fillText(st.proof.slice(0, 48), ix, ctaY - Math.round(16 * sc));
+    drawCTA(ix, ctaY, isWide ? iw * 0.56 : iw * 0.8, ctaH, st.cta, true);
+
+  } else if (st.template === "reel_vertical_hook") {
+    // 9:16 Safe-Zone Hook Frame
+    const topSafe = isTall ? Math.round(H * 0.12) : iy + Math.round(8 * sc);
+    const botSafe = isTall ? Math.round(H * 0.18) : Math.round(28 * sc);
+    const rCtaY = Math.min(ctaY, H - botSafe - ctaH);
+
+    ctx.textAlign = "center";
+    drawBadge(W / 2, topSafe, st.badge, true);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `900 ${Math.round((isWide ? 26 : 34) * sc)}px Inter, Segoe UI, sans-serif`;
+    const ny = wrapCanvasTextCentered(ctx, st.head, W / 2, topSafe + Math.round(76 * sc), iw * 0.94, Math.round(42 * sc), 3);
+
+    const pillW = Math.round(Math.min(iw * 0.72, 220 * sc));
+    const pillY = ny + Math.round(14 * sc);
+    ctx.fillStyle = "rgba(255,255,255,0.08)";
+    ctx.strokeStyle = pal.accent;
+    ctx.lineWidth = Math.round(2 * sc);
+    roundRectCanvas(ctx, W / 2 - pillW / 2, pillY, pillW, Math.round(52 * sc), Math.round(14 * sc), true, true);
+    ctx.fillStyle = pal.accent;
+    ctx.font = `900 ${Math.round(24 * sc)}px Inter, Segoe UI, sans-serif`;
+    ctx.fillText(String(st.stat || "20% OFF").slice(0, 12), W / 2, pillY + Math.round(35 * sc));
+
+    ctx.fillStyle = pal.mutedText;
+    ctx.font = `600 ${Math.round(16 * sc)}px Inter, Segoe UI, sans-serif`;
+    wrapCanvasTextCentered(ctx, st.sub, W / 2, pillY + Math.round(88 * sc), iw * 0.9, Math.round(24 * sc), 3);
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = `700 ${Math.round(13 * sc)}px Inter, Segoe UI, sans-serif`;
+    ctx.fillText(st.proof.slice(0, 42), W / 2, rCtaY - Math.round(14 * sc));
+    ctx.textAlign = "left";
+    drawCTA(ix + iw * 0.06, rCtaY, iw * 0.88, ctaH, st.cta, false);
+
+  } else {
+    // Default: Split Hero Spotlight (left copy + right focal offer panel)
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `800 ${Math.round(16 * sc)}px Inter, Segoe UI, sans-serif`;
+    ctx.fillText(brandStr, ix, iy + Math.round(16 * sc));
+    drawBadge(ix, iy + Math.round(34 * sc), st.badge, false);
+
+    const hasSidePanel = !isTall;
+    const copyW = hasSidePanel ? iw * 0.61 : iw;
+    const panelX = ix + iw * 0.66;
+    const panelW = iw * 0.34;
+    const contentY = iy + Math.round(92 * sc);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `800 ${Math.round((isWide ? 24 : 29) * sc)}px Inter, Segoe UI, sans-serif`;
+    const ny = wrapCanvasText(ctx, st.head, ix, contentY, copyW, Math.round(36 * sc), 3);
+
+    ctx.fillStyle = pal.mutedText;
+    ctx.font = `600 ${Math.round(15 * sc)}px Inter, Segoe UI, sans-serif`;
+    wrapCanvasText(ctx, st.sub, ix, ny + Math.round(10 * sc), copyW, Math.round(23 * sc), 3);
+
+    if (hasSidePanel) {
+      const phPanel = Math.min(Math.round(188 * sc), ctaY - contentY + Math.round(10 * sc));
+      ctx.fillStyle = "rgba(0,0,0,0.36)";
+      ctx.strokeStyle = pal.accent;
+      ctx.lineWidth = Math.round(2.2 * sc);
+      roundRectCanvas(ctx, panelX, contentY - Math.round(22 * sc), panelW, Math.max(Math.round(96 * sc), phPanel), Math.round(16 * sc), true, true);
+      ctx.textAlign = "center";
+      ctx.fillStyle = pal.accent;
+      ctx.font = `900 ${Math.round((isWide ? 21 : 25) * sc)}px Inter, Segoe UI, sans-serif`;
+      const midPanelY = contentY - Math.round(22 * sc) + Math.max(Math.round(96 * sc), phPanel) / 2;
+      ctx.fillText(String(st.stat || "20% OFF").slice(0, 10), panelX + panelW / 2, midPanelY - Math.round(2 * sc));
+      ctx.fillStyle = pal.mutedText;
+      ctx.font = `700 ${Math.round(10.5 * sc)}px Inter, Segoe UI, sans-serif`;
+      ctx.fillText("VERIFIED OFFER", panelX + panelW / 2, midPanelY + Math.round(20 * sc));
+      ctx.textAlign = "left";
+    } else {
+      ctx.fillStyle = pal.accent;
+      ctx.font = `900 ${Math.round(26 * sc)}px Inter, Segoe UI, sans-serif`;
+      ctx.fillText(String(st.stat || "20% OFF"), ix, ctaY - Math.round(48 * sc));
+    }
+
+    ctx.fillStyle = "#facc15";
+    ctx.font = `700 ${Math.round(12.5 * sc)}px Inter, Segoe UI, sans-serif`;
+    ctx.fillText(st.proof.slice(0, 48), ix, ctaY - Math.round(14 * sc));
+    drawCTA(ix, ctaY, iw, ctaH, st.cta, false);
+  }
+
+  // Preview-only Safe-Zone Guide Overlay
+  if (showGuides) {
+    ctx.save();
+    ctx.setLineDash([6 * sc, 5 * sc]);
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+    ctx.lineWidth = Math.max(1, 1.2 * sc);
+    if (isTall) {
+      ctx.strokeRect(W * 0.06, H * 0.12, W * 0.88, H * 0.70);
+      ctx.fillStyle = "rgba(56, 189, 248, 0.75)";
+      ctx.font = `700 ${Math.round(10 * sc)}px Inter, sans-serif`;
+      ctx.fillText("9:16 REELS / TIKTOK SAFE ZONE", W * 0.08, H * 0.11);
+    } else {
+      ctx.strokeRect(fx + 10 * sc, fy + 10 * sc, fw - 20 * sc, fh - 20 * sc);
+    }
+    ctx.restore();
+  }
+}
+
+function wrapCanvasTextCentered(ctx, text, cx, y, maxWidth, lineHeight, maxLines) {
+  const words = String(text || "").split(" ");
+  let line = "";
+  let lines = 0;
+  for (let n = 0; n < words.length; n++) {
+    const testLine = line + words[n] + " ";
+    if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+      ctx.fillText(line.trim(), cx, y);
+      line = words[n] + " ";
+      y += lineHeight;
+      lines++;
+      if (maxLines && lines >= maxLines - 1) break;
+    } else {
+      line = testLine;
+    }
+  }
+  ctx.fillText(line.trim(), cx, y);
+  return y + lineHeight;
 }
 
 function renderAdCanvas() {
   const cv = $("adBannerCanvas");
   if (!cv) return;
   const ctx = cv.getContext("2d");
-  const W = cv.width, H = cv.height;
-  const theme = ($("cv_theme") && $("cv_theme").value) || "cyber";
-  const head = ($("cv_head") && $("cv_head").value) || "⚡ Claim Your Exclusive Offer Today";
-  const sub = ($("cv_sub") && $("cv_sub").value) || "Verified 4.9★ Rated · Priority Booking";
-  const badge = ($("cv_badge") && $("cv_badge").value) || "LIMITED TIME OFFER";
-  const cta = ($("cv_cta") && $("cv_cta").value) || "Claim Offer Now →";
-
-  const palettes = {
-    cyber: [BRAND.primaryColor || "#7C3AED", "#141021", BRAND.accentColor || "#22D3EE"],
-    emerald: ["#059669", "#071712", "#34D399"],
-    blaze: ["#DC2626", "#180909", "#FACC15"],
-    luxury: ["#B45309", "#0B0B0F", "#FDE047"]
-  };
-  const pal = palettes[theme] || palettes.cyber;
-
-  // Deep radial gradient background
-  const grad = ctx.createLinearGradient(0, 0, W, H);
-  grad.addColorStop(0, pal[1]);
-  grad.addColorStop(0.55, "#1a1333");
-  grad.addColorStop(1, pal[0]);
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, W, H);
-
-  // Decorative glowing orbs
-  ctx.save();
-  ctx.globalAlpha = 0.22;
-  ctx.fillStyle = pal[2];
-  ctx.beginPath(); ctx.arc(W * 0.85, H * 0.18, 140, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = pal[0];
-  ctx.beginPath(); ctx.arc(W * 0.12, H * 0.82, 160, 0, Math.PI * 2); ctx.fill();
-  ctx.restore();
-
-  // Subtle grid lines
-  ctx.strokeStyle = "rgba(255,255,255,0.05)";
-  ctx.lineWidth = 1;
-  for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-  for (let y = 0; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-
-  // Glass card frame
-  ctx.fillStyle = "rgba(15, 11, 30, 0.72)";
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
-  ctx.lineWidth = 2;
-  roundRectCanvas(ctx, 36, 36, W - 72, H - 72, 24, true, true);
-
-  // Brand top bar
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "800 18px Inter, Segoe UI, sans-serif";
-  ctx.fillText((BRAND.faviconEmoji || "⚡") + " " + (BRAND.name || "FreakinADs"), 68, 86);
-
-  // Pill badge
-  ctx.fillStyle = pal[2];
-  roundRectCanvas(ctx, 68, 114, Math.min(W - 136, badge.length * 10 + 36), 34, 17, true, false);
-  ctx.fillStyle = "#08070c";
-  ctx.font = "800 13px Inter, Segoe UI, sans-serif";
-  ctx.fillText(badge.slice(0, 38), 86, 136);
-
-  // Wrapped Headline
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "800 34px Inter, Segoe UI, sans-serif";
-  const nextY = wrapCanvasText(ctx, head, 68, 206, W - 136, 42, 4);
-
-  // Wrapped Subtitle
-  ctx.fillStyle = "#cbd5e1";
-  ctx.font = "600 18px Inter, Segoe UI, sans-serif";
-  wrapCanvasText(ctx, sub, 68, nextY + 20, W - 136, 26, 3);
-
-  // CTA Button
-  const btnY = H - 132;
-  const btnGrad = ctx.createLinearGradient(68, btnY, W - 68, btnY + 56);
-  btnGrad.addColorStop(0, pal[0]);
-  btnGrad.addColorStop(1, pal[2]);
-  ctx.fillStyle = btnGrad;
-  roundRectCanvas(ctx, 68, btnY, W - 136, 58, 14, true, false);
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "800 20px Inter, Segoe UI, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText(cta, W / 2, btnY + 36);
-  ctx.textAlign = "left";
+  if (!ctx) return;
+  const st = readCanvasState();
+  const f = CREATIVE_FORMATS[st.format] || CREATIVE_FORMATS["1:1"];
+  if (cv.width !== f.pw || cv.height !== f.ph) {
+    cv.width = f.pw;
+    cv.height = f.ph;
+  }
+  drawLayoutToContext(ctx, cv.width, cv.height, st, SHOW_SAFE_ZONE);
 }
 
 function roundRectCanvas(ctx, x, y, w, h, r, fill, stroke) {
@@ -3100,45 +4694,83 @@ function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
 }
 
 function downloadAdCanvas() {
-  const cv = $("adBannerCanvas");
-  if (!cv) return;
+  const st = readCanvasState();
+  const f = CREATIVE_FORMATS[st.format] || CREATIVE_FORMATS["1:1"];
+  const off = document.createElement("canvas");
+  off.width = f.w;
+  off.height = f.h;
+  const ctx = off.getContext("2d");
+  if (!ctx) return;
+  drawLayoutToContext(ctx, f.w, f.h, st, false);
   const a = document.createElement("a");
-  a.download = (BRAND.name || "freakinads") + "-creative-1080p.png";
-  a.href = cv.toDataURL("image/png");
+  a.download = `${(BRAND.name || "freakinads").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${st.template}-${f.w}x${f.h}.png`;
+  a.href = off.toDataURL("image/png");
   a.click();
-  toast("Downloaded 1080p Ad Creative PNG ✔");
+  toast(`Exported full-resolution ${f.w}×${f.h} PNG ✔`);
+}
+
+function downloadCreativePackJSON() {
+  const pack = LAST_CREATIVE_PACK || buildLocalCreativeLayouts({});
+  const blob = new Blob([JSON.stringify(pack, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.download = `${(BRAND.name || "freakinads").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-creative-layouts.json`;
+  a.href = url;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast("Exported creative layout specs JSON 📦");
+}
+
+async function saveCreativeLayoutToVault() {
+  const st = readCanvasState();
+  const f = CREATIVE_FORMATS[st.format] || CREATIVE_FORMATS["1:1"];
+  const key = "creative_layout_" + Date.now().toString(36);
+  const payload = { ...st, width: f.w, height: f.h, offerSummary: ($("cl_offer") && $("cl_offer").value) || st.head };
+  await vaultSave(key, "creative", `Layout (${st.format}): ${st.head.slice(0, 28)}`, payload);
+  toast("Saved creative layout to Zero-Login Vault 💾");
 }
 
 async function generatePuterTxt2Img() {
   const box = $("puterImgBox");
   const head = ($("cv_head") && $("cv_head").value) || "Modern digital marketing ad banner";
   if (HAS_PUTER() && puter.authToken && puter.ai && typeof puter.ai.txt2img === "function") {
-    if (box) box.innerHTML = '<span class="hint">🪄 Generating via Puter.js <code>txt2img</code>…</span>';
+    if (box) box.innerHTML = '<span class="hint">🪄 Generating AI background layer…</span>';
     try {
       const img = await puter.ai.txt2img(head, true);
-      if (box && img) {
-        box.innerHTML = "";
-        img.style.cssText = "max-width:100%;border-radius:10px;margin-top:8px";
-        box.appendChild(img);
-        return toast("Generated via Puter.js txt2img ✨");
+      if (img) {
+        ACTIVE_BG_OVERLAY = img;
+        renderAdCanvas();
+        if (box) box.innerHTML = '<span class="hint" style="color:#4ade80">✔ AI background layer applied to live canvas</span>';
+        return toast("Applied AI background layer to canvas ✨");
       }
     } catch (_) {}
   }
-  // Zero-login instant variation shuffle on Canvas
-  const themes = ["cyber", "emerald", "blaze", "luxury"];
-  const cur = ($("cv_theme") && $("cv_theme").value) || "cyber";
-  const next = themes[(themes.indexOf(cur) + 1) % themes.length];
-  if ($("cv_theme")) $("cv_theme").value = next;
-  renderAdCanvas();
-  toast("Rendered fresh Zero-Login Ad Creative variation ✨");
+  shuffleCreativeVariation();
+}
+
+function sendCreativeToCampaign() {
+  const st = readCanvasState();
+  const plat = ($("cl_plat") && $("cl_plat").value) || (st.format === "9:16" ? "tiktok" : st.format === "16:9" ? "google" : "facebook");
+  const offer = ($("cl_offer") && $("cl_offer").value) || st.head;
+  const geo = ($("cl_geo") && $("cl_geo").value) || "";
+  openNewCamp(plat);
+  setTimeout(() => {
+    if ($("c_name")) $("c_name").value = `${st.head.slice(0, 36)} (${st.format})`;
+    if ($("c_offer")) $("c_offer").value = offer;
+    if ($("c_geo")) $("c_geo").value = geo;
+    if ($("c_headline")) $("c_headline").value = st.head;
+    if ($("c_copy")) $("c_copy").value = `${st.sub}\n\n${st.proof}`;
+    if ($("c_tags")) $("c_tags").value = `creative-${st.format}, ${st.template.replace(/_/g, "-")}`;
+    renderCampAdPreview();
+  }, 60);
 }
 
 function attachBannerToOrder() {
-  const head = ($("cv_head") && $("cv_head").value) || "";
-  const sub = ($("cv_sub") && $("cv_sub").value) || "";
+  const st = readCanvasState();
+  const f = CREATIVE_FORMATS[st.format] || CREATIVE_FORMATS["1:1"];
   openOrderModal("ad_creatives");
   setTimeout(() => {
-    if ($("o_req")) $("o_req").value = "AD CREATIVE BRIEF:\nHeadline: " + head + "\nSubtitle: " + sub + "\nFormat: 1080x1080 Feed + 1080x1920 Story/Reels.";
+    if ($("o_req")) $("o_req").value = `AD CREATIVE LAYOUT BRIEF:\nTemplate: ${st.template}\nFormat: ${st.format} (${f.w}×${f.h} px)\nHeadline: ${st.head}\nSubtitle: ${st.sub}\nBadge: ${st.badge}\nProof: ${st.proof}\nCTA: ${st.cta}\nTheme: ${st.theme}`;
   }, 80);
 }
 
@@ -3454,6 +5086,26 @@ async function restoreVaultItem(key) {
   const data = await vaultLoad(key);
   if (!data) return toast("Could not load item");
   if (key.startsWith("adpack")) { LAST_AD_PACK = data; setStudioTab("copy"); toast("Loaded Ad Pack from Vault ✔"); }
+  else if (key.startsWith("creative_layout_")) {
+    ACTIVE_CANVAS_FORMAT = CREATIVE_FORMATS[data.format] ? data.format : "1:1";
+    ACTIVE_LAYOUT_TEMPLATE = data.template || "split_hero";
+    ACTIVE_PROOF_LINE = data.proof || ACTIVE_PROOF_LINE;
+    ACTIVE_STAT_CALLOUT = data.stat || ACTIVE_STAT_CALLOUT;
+    ACTIVE_CREATIVE_SEED = Number(data.seed || 0);
+    setStudioTab("creative");
+    setTimeout(() => {
+      if ($("cv_head")) $("cv_head").value = data.head || "";
+      if ($("cv_badge")) $("cv_badge").value = data.badge || "";
+      if ($("cv_sub")) $("cv_sub").value = data.sub || "";
+      if ($("cv_cta")) $("cv_cta").value = data.cta || "Claim Offer Now →";
+      if ($("cv_theme")) $("cv_theme").value = data.theme || "cyber";
+      if ($("cv_proof")) $("cv_proof").value = ACTIVE_PROOF_LINE;
+      if ($("cv_stat")) $("cv_stat").value = ACTIVE_STAT_CALLOUT;
+      syncCreativeControlsUI();
+      renderAdCanvas();
+    }, 60);
+    toast("Loaded Creative Layout from Vault ✔");
+  }
   else if (key.startsWith("mediaplan")) { LAST_MEDIA_PLAN = data; setStudioTab("planner"); toast("Loaded Media Plan from Vault ✔"); }
   else if (key.startsWith("lp_")) { LAST_LANDING_PAGE = data; setStudioTab("landing"); toast("Loaded Landing Page from Vault ✔"); }
   else {
@@ -3562,7 +5214,10 @@ function applyAIBrandSuggestion(idx) {
   Object.entries(s).forEach(([k, v]) => {
     const el = document.querySelector('[data-brand="' + k + '"]');
     if (el) el.value = v;
+    const hex = $("bc_hex_" + k);
+    if (hex) hex.value = String(v).toUpperCase();
   });
+  updateBrandPreview();
   saveBrand();
 }
 
@@ -3575,6 +5230,15 @@ window.copyTextToClip = copyTextToClip;
 window.sendAdPackToOrderDesk = sendAdPackToOrderDesk;
 window.renderAdCanvas = renderAdCanvas;
 window.downloadAdCanvas = downloadAdCanvas;
+window.downloadCreativePackJSON = downloadCreativePackJSON;
+window.saveCreativeLayoutToVault = saveCreativeLayoutToVault;
+window.generateCreativeLayouts = generateCreativeLayouts;
+window.applyCreativeLayout = applyCreativeLayout;
+window.fillCreativePreset = fillCreativePreset;
+window.setCanvasFormat = setCanvasFormat;
+window.setLayoutTemplate = setLayoutTemplate;
+window.shuffleCreativeVariation = shuffleCreativeVariation;
+window.sendCreativeToCampaign = sendCreativeToCampaign;
 window.generatePuterTxt2Img = generatePuterTxt2Img;
 window.attachBannerToOrder = attachBannerToOrder;
 window.speakAdText = speakAdText;
@@ -4209,7 +5873,7 @@ function animateValuePipelineSVG() {
 const CMD_ACTIONS = [
   { icon: "✨", title: "Open AI Ad Studio (Zero-Login)", sub: "Generate Ad Copy, 1080p Banners, Voiceover & Funnels", kbd: "G S", run: () => smoothNavigateView("aistudio") },
   { icon: "✍️", title: "AI Generate Multi-Channel Ad Copy Pack", sub: "Google RSA + Meta FB/IG + TikTok UGC + LinkedIn", kbd: "A C", run: () => { smoothNavigateView("aistudio"); setTimeout(() => setStudioTab("copy"), 60); } },
-  { icon: "🖼", title: "1080p Ad Banner & Neural Voiceover Studio", sub: "HTML5 Canvas + puter.ai.txt2img + txt2speech", kbd: "A B", run: () => { smoothNavigateView("aistudio"); setTimeout(() => setStudioTab("creative"), 60); } },
+  { icon: "🖼", title: "Instant Ad Creative Layout Studio (Zero-Login)", sub: "Generate 1:1, 4:5, 9:16 & 16:9 ad layouts + PNG export & voiceover", kbd: "A B", run: () => { smoothNavigateView("aistudio"); setTimeout(() => setStudioTab("creative"), 60); } },
   { icon: "📐", title: "Interactive ROAS & Media Planner (USD + BDT ৳)", sub: "Simulate budget splits, CPL, Leads & ROAS", kbd: "A P", run: () => { smoothNavigateView("aistudio"); setTimeout(() => setStudioTab("planner"), 60); } },
   { icon: "🚀", title: "1-Click Offer Landing Page Builder", sub: "Generate & host live funnel at /lp/{slug}", kbd: "A L", run: () => { smoothNavigateView("aistudio"); setTimeout(() => setStudioTab("landing"), 60); } },
   { icon: "🧠", title: "Explore 1,020+ Live Puter.js AI Models", sub: "Switch between GPT-5.6, Claude 3.7, Gemini 2.5, DeepSeek V4", kbd: "A M", run: () => { smoothNavigateView("aistudio"); setTimeout(() => setStudioTab("models"), 60); } },
@@ -4218,7 +5882,7 @@ const CMD_ACTIONS = [
   { icon: "🛰", title: "Platform Health Board (Google · Meta · TikTok · LinkedIn)", sub: "Verify live GoHighLevel OAuth & API probes", kbd: "G P", run: () => smoothNavigateView("platforms") },
   { icon: "📈", title: "View & Manage Live Campaigns", sub: "Create, pause, activate or inspect GHL campaigns", kbd: "G C", run: () => smoothNavigateView("campaigns") },
   { icon: "💳", title: "FreakinWallet — BDT Ad Budget Hub", sub: "Pathao Pay, bKash, Nagad & Rocket ad funding", kbd: "G W", run: () => smoothNavigateView("wallet") },
-  { icon: "🛠", title: "Agency Ops Console (Fulfillment & SLA Queue)", sub: "Advance stages, verify Bangla QR payments & use Ops AI Co-Pilot", kbd: "G O", run: () => smoothNavigateView("ops") },
+  { icon: "🛠", title: "Ops Console (Sync Tasks, GHL Status & Webhook Logs)", sub: "Monitor server sync jobs, live GHL probes, webhook logs & fulfillment queue", kbd: "G O", run: () => smoothNavigateView("ops") },
   { icon: "🎨", title: "White-Label Branding Studio", sub: "Customize agency name, colors, domain & AI brand identities", kbd: "G B", run: () => smoothNavigateView("branding") },
   { icon: "🎯", title: "Start 60-Second Interactive Product Tour", sub: "Guided spotlight walkthrough of all platform superpowers", kbd: "T", run: () => startGuidedTour() },
   { icon: "🌐", title: "Toggle Three.js 3D WebGL Visuals On/Off", sub: "Switch between 3D GPU mode and Battery Saver mode", kbd: "3 D", run: () => toggleThreeFX() }

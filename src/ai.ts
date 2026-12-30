@@ -30,6 +30,42 @@ export interface AIChatReq {
   tone?: string;
   location?: string;
   orderId?: string;
+  format?: string;
+  brandName?: string;
+}
+
+export interface CreativeLayoutPalette {
+  bgStart: string;
+  bgEnd: string;
+  accent: string;
+  text: string;
+  mutedText: string;
+  cardBg: string;
+}
+
+export interface CreativeLayoutSpec {
+  id: string;
+  name: string;
+  style: "split_hero" | "bold_offer_card" | "social_proof_stack" | "urgency_spotlight" | "minimal_editorial" | "reel_vertical_hook";
+  format: "1:1" | "4:5" | "9:16" | "16:9";
+  width: number;
+  height: number;
+  headline: string;
+  subheadline: string;
+  badge: string;
+  cta: string;
+  proofLine: string;
+  statCallout: string;
+  themeKey: "cyber" | "emerald" | "blaze" | "luxury" | "ocean" | "monochrome";
+  palette: CreativeLayoutPalette;
+  estimatedCtr: string;
+  bestFor: string;
+  platform: string;
+  typography: {
+    headlineScale: string;
+    alignment: "left" | "center";
+  };
+  safeZoneHint: string;
 }
 
 export interface LandingPageDoc {
@@ -474,6 +510,230 @@ export class AIEngine {
         jobTitles: "Founder, CEO, CMO, Marketing Director, Operations Head, Practice Owner",
         leadMagnet: `Free ${niche} ROI Audit & Custom Implementation Roadmap`,
       },
+    };
+  }
+
+  async buildCreativeLayouts(req: AIChatReq, tok: string) {
+    const brand = this.getBrand();
+    const clean = (v: unknown, max: number, fallback: string) => {
+      const s = String(v ?? "").replace(/\s+/g, " ").trim();
+      return (s || fallback).slice(0, max);
+    };
+    const offer = clean(req.offer ?? req.prompt, 120, "Free Consultation + 20% Off First Campaign");
+    const niche = clean(req.niche, 64, detectNiche(offer));
+    const geo = clean(req.location, 64, "Dhaka & Local Metro");
+    const tone = clean(req.tone, 48, "Direct Response");
+    const platform = clean(req.platform, 24, "facebook").toLowerCase();
+    const brandName = clean(req.brandName, 48, brand.name || "FreakinADs");
+
+    const formatDims: Record<"1:1" | "4:5" | "9:16" | "16:9", { w: number; h: number }> = {
+      "1:1": { w: 1080, h: 1080 },
+      "4:5": { w: 1080, h: 1350 },
+      "9:16": { w: 1080, h: 1920 },
+      "16:9": { w: 1200, h: 628 },
+    };
+    const requestedFormatRaw = String(req.format ?? "").trim();
+    const requestedFormat: "1:1" | "4:5" | "9:16" | "16:9" | null =
+      requestedFormatRaw === "1:1" || requestedFormatRaw === "4:5" || requestedFormatRaw === "9:16" || requestedFormatRaw === "16:9"
+        ? requestedFormatRaw
+        : null;
+
+    let heroHeadline = offer.length <= 54 ? offer : `${offer.slice(0, 51)}...`;
+    let heroSub = `Tailored ${niche} growth offer in ${geo} with verified onboarding and zero hidden fees.`;
+    if (tok) {
+      const up = await this.callPuterDriver(tok, "puter-chat-completion", "ai-chat", "complete", {
+        model: req.model || "gpt-5.6-luna",
+        messages: [
+          {
+            role: "system",
+            content: "Return ONLY a JSON object with keys headline (max 48 chars) and subheadline (max 92 chars) for a paid social ad banner.",
+          },
+          { role: "user", content: `Offer: ${offer} | Niche: ${niche} | Geo: ${geo} | Tone: ${tone} | Platform: ${platform}` },
+        ],
+      });
+      const rawContent = (up?.result as { message?: { content?: string } } | undefined)?.message?.content;
+      if (rawContent && rawContent.trim()) {
+        try {
+          const match = rawContent.match(/\{[\s\S]*\}/);
+          if (match) {
+            const parsed = JSON.parse(match[0]) as { headline?: string; subheadline?: string };
+            if (parsed.headline) heroHeadline = clean(parsed.headline, 60, heroHeadline);
+            if (parsed.subheadline) heroSub = clean(parsed.subheadline, 110, heroSub);
+          }
+        } catch {
+          // keep deterministic fallback
+        }
+      }
+    }
+
+    const shortOffer = offer.length > 34 ? `${offer.slice(0, 31)}...` : offer;
+    const pctMatch =
+      offer.match(/\b(\d{1,2}%\s*OFF|\$\d[\d,]*\s*OFF|BOGO|2-FOR-1)/i) ||
+      offer.match(/\b(FREE\s+[A-Z]{3,})/i);
+    const statCallout = pctMatch ? pctMatch[0].toUpperCase().slice(0, 14) : "4.9★ RATED";
+
+    const fmtFor = (fallback: "1:1" | "4:5" | "9:16" | "16:9"): "1:1" | "4:5" | "9:16" | "16:9" =>
+      requestedFormat ?? fallback;
+
+    const primaryHex = sanitizeHex(brand.primaryColor || "#7C3AED");
+    const accentHex = sanitizeHex(brand.accentColor || "#22D3EE");
+
+    const buildPalette = (theme: CreativeLayoutSpec["themeKey"]): CreativeLayoutPalette => {
+      switch (theme) {
+        case "emerald":
+          return { bgStart: "#041611", bgEnd: "#059669", accent: "#34D399", text: "#FFFFFF", mutedText: "#D1FAE5", cardBg: "rgba(5, 28, 22, 0.78)" };
+        case "blaze":
+          return { bgStart: "#1A0808", bgEnd: "#DC2626", accent: "#FACC15", text: "#FFFFFF", mutedText: "#FEE2E2", cardBg: "rgba(28, 10, 10, 0.78)" };
+        case "luxury":
+          return { bgStart: "#0B0B10", bgEnd: "#78350F", accent: "#FDE047", text: "#FFFFFF", mutedText: "#FEF3C7", cardBg: "rgba(18, 16, 22, 0.84)" };
+        case "ocean":
+          return { bgStart: "#071426", bgEnd: "#0284C7", accent: "#38BDF8", text: "#FFFFFF", mutedText: "#E0F2FE", cardBg: "rgba(9, 24, 46, 0.78)" };
+        case "monochrome":
+          return { bgStart: "#0B0C10", bgEnd: "#27272A", accent: "#E4E4E7", text: "#FFFFFF", mutedText: "#A1A1AA", cardBg: "rgba(20, 20, 25, 0.86)" };
+        default:
+          return { bgStart: "#120D24", bgEnd: primaryHex, accent: accentHex, text: "#FFFFFF", mutedText: "#CBD5E1", cardBg: "rgba(15, 11, 30, 0.76)" };
+      }
+    };
+
+    const layouts: CreativeLayoutSpec[] = [
+      {
+        id: "layout_split_hero",
+        name: "Split Hero Spotlight",
+        style: "split_hero",
+        format: fmtFor("1:1"),
+        width: formatDims[fmtFor("1:1")].w,
+        height: formatDims[fmtFor("1:1")].h,
+        headline: heroHeadline,
+        subheadline: heroSub,
+        badge: `${geo.toUpperCase()} · ${niche.toUpperCase()}`.slice(0, 32),
+        cta: "Claim Offer Now →",
+        proofLine: "★★★★★ 4.9/5 · Verified Client Results",
+        statCallout,
+        themeKey: "cyber",
+        palette: buildPalette("cyber"),
+        estimatedCtr: "5.2% – 6.8%",
+        bestFor: "Meta Feed & Carousel Hero",
+        platform: platform === "all" ? "facebook" : platform,
+        typography: { headlineScale: "Bold 34–42px", alignment: "left" },
+        safeZoneHint: "Keep focal value badge in right 35% column.",
+      },
+      {
+        id: "layout_bold_offer",
+        name: "Bold Offer Card",
+        style: "bold_offer_card",
+        format: fmtFor("4:5"),
+        width: formatDims[fmtFor("4:5")].w,
+        height: formatDims[fmtFor("4:5")].h,
+        headline: `${shortOffer}`,
+        subheadline: `Exclusive ${tone.toLowerCase()} promo for ${geo}. Instant online booking with ${brandName}.`,
+        badge: "LIMITED BATCH OFFER",
+        cta: "Unlock My Spot →",
+        proofLine: "✔ Zero Hidden Fees · Priority Setup",
+        statCallout,
+        themeKey: "emerald",
+        palette: buildPalette("emerald"),
+        estimatedCtr: "5.8% – 7.4%",
+        bestFor: "Instagram 4:5 Portrait Feed",
+        platform: "facebook",
+        typography: { headlineScale: "Display 38–46px", alignment: "center" },
+        safeZoneHint: "Centered thumb-stopping offer stays clear of IG captions.",
+      },
+      {
+        id: "layout_social_proof",
+        name: "Social Proof Stack",
+        style: "social_proof_stack",
+        format: fmtFor("1:1"),
+        width: formatDims[fmtFor("1:1")].w,
+        height: formatDims[fmtFor("1:1")].h,
+        headline: `Why ${geo} Chooses Our ${niche}`,
+        subheadline: `"Booked out in our first 10 days — ${shortOffer} outperformed every agency we tried."`,
+        badge: "VERIFIED 4.9★ REVIEWS",
+        cta: "See Available Slots →",
+        proofLine: "240+ Happy Clients · Avg 8.4× ROAS",
+        statCallout: "4.9★",
+        themeKey: "ocean",
+        palette: buildPalette("ocean"),
+        estimatedCtr: "4.7% – 6.1%",
+        bestFor: "Retargeting & Trust Ads",
+        platform: "linkedin",
+        typography: { headlineScale: "Editorial 30–36px", alignment: "left" },
+        safeZoneHint: "Quote card + star strip build instant mid-funnel trust.",
+      },
+      {
+        id: "layout_urgency",
+        name: "Urgency Spotlight",
+        style: "urgency_spotlight",
+        format: fmtFor("4:5"),
+        width: formatDims[fmtFor("4:5")].w,
+        height: formatDims[fmtFor("4:5")].h,
+        headline: `Last Call: ${shortOffer}`,
+        subheadline: `Only a few priority ${niche.toLowerCase()} slots left in ${geo} this week. Reserve yours in 30 seconds.`,
+        badge: "ENDS IN 48 HOURS",
+        cta: "Reserve Before Gone →",
+        proofLine: "⚡ Fast Response · < 15 Min Confirmation",
+        statCallout: "48 HRS",
+        themeKey: "blaze",
+        palette: buildPalette("blaze"),
+        estimatedCtr: "6.1% – 8.2%",
+        bestFor: "Flash Promos & Lead Ads",
+        platform: "facebook",
+        typography: { headlineScale: "Impact 36–44px", alignment: "left" },
+        safeZoneHint: "Top ribbon + capacity meter drive immediate action.",
+      },
+      {
+        id: "layout_minimal_editorial",
+        name: "Minimal Editorial",
+        style: "minimal_editorial",
+        format: fmtFor("16:9"),
+        width: formatDims[fmtFor("16:9")].w,
+        height: formatDims[fmtFor("16:9")].h,
+        headline: heroHeadline,
+        subheadline: `${niche} · ${geo} — Crafted for measurable ROI & effortless conversion.`,
+        badge: `${brandName.toUpperCase()} EDITION`.slice(0, 28),
+        cta: "Book Briefing →",
+        proofLine: "Enterprise Ready · Verified Attribution",
+        statCallout: "ROI+",
+        themeKey: "luxury",
+        palette: buildPalette("luxury"),
+        estimatedCtr: "3.9% – 5.3%",
+        bestFor: "LinkedIn & Google Display 16:9",
+        platform: "google",
+        typography: { headlineScale: "Clean 32–40px", alignment: "left" },
+        safeZoneHint: "Wide horizontal rhythm optimized for 1200×628 feeds.",
+      },
+      {
+        id: "layout_vertical_hook",
+        name: "Vertical Hook Frame",
+        style: "reel_vertical_hook",
+        format: fmtFor("9:16"),
+        width: formatDims[fmtFor("9:16")].w,
+        height: formatDims[fmtFor("9:16")].h,
+        headline: `Stop Scrolling, ${geo}!`,
+        subheadline: `${offer} — Tap below to lock in your priority ${niche.toLowerCase()} voucher.`,
+        badge: "REELS & TIKTOK EXCLUSIVE",
+        cta: "Tap To Claim Voucher ↑",
+        proofLine: "🔥 Trending Hook · 9:16 Safe-Zone Tuned",
+        statCallout,
+        themeKey: "monochrome",
+        palette: buildPalette("monochrome"),
+        estimatedCtr: "5.9% – 7.9%",
+        bestFor: "TikTok, IG Reels & YT Shorts",
+        platform: "tiktok",
+        typography: { headlineScale: "Vertical 40–48px", alignment: "center" },
+        safeZoneHint: "Top 12% & bottom 18% kept clear for platform UI icons.",
+      },
+    ];
+
+    return {
+      offerSummary: offer,
+      niche,
+      targetGeo: geo,
+      tone,
+      platform,
+      recommendedFormat: requestedFormat ?? (platform === "tiktok" ? "9:16" : platform === "google" ? "16:9" : "1:1"),
+      zeroLogin: true,
+      generatedAt: new Date().toISOString(),
+      layouts,
     };
   }
 
